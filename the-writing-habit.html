@@ -1,0 +1,2266 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="color-scheme" content="light">
+<meta name="description" content="The Writing Habit is a practical guide to defining, drafting, revising, and finishing the book you keep meaning to write.">
+<title>The Writing Habit — A Practical Guide to Finishing Your Book</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<style>
+  :root{
+    --paper:#faf7f0;
+    --paper-soft:#f5efe3;
+    --ink:#232a26;
+    --muted:#5f685f;
+    --forest:#1e3b32;
+    --forest-2:#2c5144;
+    --sage:#8ea295;
+    --gold:#b0864f;
+    --gold-ink:#8a6a3f;
+    --gold-soft:#d8c3a0;
+    --rule:#ddd5c5;
+    --cream:#f7f1e4;
+    --serif:"Iowan Old Style","Palatino Linotype","Book Antiqua",Palatino,Georgia,"Times New Roman",serif;
+    --sans:ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+  }
+
+  html{
+    scroll-behavior:smooth;
+    -webkit-text-size-adjust:100%;
+  }
+
+  .book-body{
+    margin:0;
+    background-color:#e8e2d4;
+    background-image:
+      radial-gradient(1100px 560px at 8% -8%, #f4efe3 0%, rgba(244,239,227,0) 62%),
+      radial-gradient(900px 520px at 108% 6%, #dfe7df 0%, rgba(223,231,223,0) 58%);
+    color:var(--ink);
+    font-family:var(--serif);
+    font-size:17px;
+    line-height:1.72;
+    -webkit-font-smoothing:antialiased;
+    text-rendering:optimizeLegibility;
+  }
+
+  .book-body ::selection{
+    background:#d7e3d7;
+    color:#172e27;
+  }
+
+  .book{
+    padding:56px 20px 88px;
+  }
+
+  section[id],
+  nav[id]{
+    scroll-margin-top:24px;
+  }
+
+  /* ---------- Page shell ---------- */
+  .page{
+    position:relative;
+    width:100%;
+    max-width:860px;
+    margin:0 auto 44px;
+    padding:clamp(30px,6.2vw,78px);
+    background:var(--paper);
+    background-image:linear-gradient(180deg,#fbf8f1 0%,#faf7f0 62%,#f8f4ea 100%);
+    border:1px solid #e7dfcf;
+    border-radius:2px;
+    box-shadow:0 1px 2px rgba(35,42,38,.06),0 24px 60px -30px rgba(30,59,50,.42);
+    overflow-wrap:break-word;
+  }
+
+  .page:last-child{
+    margin-bottom:0;
+  }
+
+  .page p{
+    margin:0 0 1.05em;
+    text-wrap:pretty;
+  }
+
+  .page strong{
+    font-weight:600;
+    color:#1c241f;
+  }
+
+  .page em{
+    font-style:italic;
+  }
+
+  .page a{
+    color:var(--forest-2);
+    text-decoration-color:#c3b394;
+    text-underline-offset:3px;
+  }
+
+  .page a:hover{
+    color:var(--gold-ink);
+  }
+
+  /* ---------- Cover ---------- */
+  .cover{
+    display:flex;
+    flex-direction:column;
+    min-height:clamp(620px,132vw,1080px);
+    padding:clamp(30px,5.6vw,64px);
+    overflow:hidden;
+    color:#f6efdf;
+    background:
+      radial-gradient(120% 80% at 88% 0%, rgba(176,134,79,.24), transparent 56%),
+      radial-gradient(95% 75% at 0% 102%, rgba(142,162,149,.20), transparent 60%),
+      linear-gradient(158deg,#254a3e 0%,#1e3b32 46%,#172e27 100%);
+    border:0;
+  }
+
+  .cover-frame{
+    position:absolute;
+    inset:clamp(14px,2.4vw,22px);
+    border:1px solid rgba(216,195,160,.38);
+    pointer-events:none;
+  }
+
+  .cover-frame::before,
+  .cover-frame::after{
+    content:"";
+    position:absolute;
+    width:34px;
+    height:34px;
+    border:1px solid rgba(216,195,160,.55);
+  }
+
+  .cover-frame::before{
+    top:-1px;
+    left:-1px;
+    border-right:0;
+    border-bottom:0;
+  }
+
+  .cover-frame::after{
+    right:-1px;
+    bottom:-1px;
+    border-left:0;
+    border-top:0;
+  }
+
+  .cover-top,
+  .cover-foot{
+    position:relative;
+    z-index:2;
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    gap:16px;
+    font-family:var(--sans);
+    font-size:10px;
+    letter-spacing:.22em;
+    text-transform:uppercase;
+    color:#cdb68f;
+  }
+
+  .cover-brand{
+    display:flex;
+    align-items:center;
+    gap:12px;
+  }
+
+  .mark{
+    display:grid;
+    place-items:center;
+    width:36px;
+    height:36px;
+    border:1px solid rgba(216,195,160,.6);
+    border-radius:50%;
+    font-family:var(--serif);
+    font-size:16px;
+    letter-spacing:0;
+    color:#ecdfc6;
+  }
+
+  .cover-body{
+    position:relative;
+    z-index:2;
+    margin:auto 0;
+    padding:44px 0;
+  }
+
+  .cover-kicker{
+    margin:0;
+    font-family:var(--sans);
+    font-size:11px;
+    letter-spacing:.3em;
+    text-transform:uppercase;
+    color:#cdb68f;
+  }
+
+  .cover-title{
+    margin:18px 0 0;
+    font-family:var(--serif);
+    font-size:clamp(44px,8.6vw,88px);
+    font-weight:600;
+    line-height:1.02;
+    letter-spacing:-.025em;
+    color:#fbf5e7;
+    text-wrap:balance;
+  }
+
+  .cover-title em{
+    display:inline-block;
+    font-style:italic;
+    font-weight:400;
+    color:#e7d3ae;
+  }
+
+  .cover-rule{
+    width:68px;
+    height:1px;
+    margin:26px 0;
+    background:#b0864f;
+  }
+
+  .cover-sub{
+    margin:0;
+    max-width:30ch;
+    font-size:clamp(17px,2.3vw,22px);
+    line-height:1.5;
+    font-style:italic;
+    color:#e6ddca;
+  }
+
+  .cover-tag{
+    margin:18px 0 0;
+    max-width:40ch;
+    font-family:var(--sans);
+    font-size:12px;
+    line-height:1.85;
+    letter-spacing:.04em;
+    color:#bcc8bc;
+  }
+
+  .cover-foot{
+    align-items:flex-end;
+    padding-top:18px;
+    border-top:1px solid rgba(216,195,160,.28);
+    color:#c9b992;
+    line-height:1.7;
+  }
+
+  .cover-foot span:last-child{
+    text-align:right;
+  }
+
+  /* ---------- Contents ---------- */
+  .toc-head{
+    margin-bottom:34px;
+  }
+
+  .eyebrow{
+    margin:0;
+    font-family:var(--sans);
+    font-size:10.5px;
+    font-weight:600;
+    letter-spacing:.26em;
+    text-transform:uppercase;
+    color:var(--gold-ink);
+  }
+
+  .toc-title{
+    margin:12px 0 0;
+    font-size:clamp(32px,4.6vw,42px);
+    font-weight:600;
+    line-height:1.12;
+    letter-spacing:-.02em;
+    color:var(--forest);
+  }
+
+  .toc-intro{
+    margin:14px 0 0;
+    max-width:56ch;
+    color:var(--muted);
+    font-size:16px;
+  }
+
+  .toc-list{
+    list-style:none;
+    margin:0;
+    padding:0;
+    border-top:1px solid var(--rule);
+  }
+
+  .toc-item{
+    display:flex;
+    align-items:baseline;
+    gap:16px;
+    padding:13px 2px;
+    border-bottom:1px solid var(--rule);
+  }
+
+  .toc-num{
+    flex:none;
+    width:32px;
+    font-family:var(--sans);
+    font-size:11px;
+    letter-spacing:.1em;
+    color:var(--gold-ink);
+  }
+
+  .toc-title-line{
+    flex:1;
+    font-size:18px;
+    line-height:1.35;
+  }
+
+  .toc-title-line a{
+    color:var(--ink);
+    text-decoration:none;
+  }
+
+  .toc-title-line a:hover{
+    color:var(--forest-2);
+  }
+
+  .toc-sub{
+    display:block;
+    margin-top:2px;
+    font-family:var(--sans);
+    font-size:11.5px;
+    letter-spacing:.03em;
+    color:var(--muted);
+  }
+
+  .toc-note{
+    margin-top:36px;
+    padding:22px 24px;
+    background:#f2ede1;
+    border-left:3px solid var(--gold);
+  }
+
+  .toc-note p{
+    margin:0 0 .7em;
+    font-size:15.5px;
+    line-height:1.65;
+  }
+
+  .toc-note p:last-child{
+    margin-bottom:0;
+  }
+
+  .toc-note strong{
+    color:var(--forest);
+  }
+
+  /* ---------- Chapter opening ---------- */
+  .chapter-head{
+    position:relative;
+    margin-bottom:30px;
+    padding-bottom:26px;
+    border-bottom:1px solid var(--rule);
+  }
+
+  .chapter-eyebrow{
+    margin:0;
+    font-family:var(--sans);
+    font-size:10.5px;
+    font-weight:600;
+    letter-spacing:.28em;
+    text-transform:uppercase;
+    color:var(--gold-ink);
+  }
+
+  .chapter-title{
+    position:relative;
+    z-index:1;
+    max-width:21ch;
+    margin:12px 0 0;
+    font-size:clamp(30px,4.8vw,43px);
+    font-weight:600;
+    line-height:1.1;
+    letter-spacing:-.018em;
+    color:var(--forest);
+    text-wrap:balance;
+  }
+
+  .chapter-standfirst{
+    position:relative;
+    z-index:1;
+    max-width:54ch;
+    margin:16px 0 0;
+    font-size:17.5px;
+    line-height:1.62;
+    color:#4c574f;
+  }
+
+  .chapter-numeral{
+    position:absolute;
+    top:-22px;
+    right:-8px;
+    z-index:0;
+    font-size:clamp(64px,11vw,104px);
+    font-weight:600;
+    line-height:1;
+    letter-spacing:-.05em;
+    color:rgba(30,59,50,.07);
+    pointer-events:none;
+    user-select:none;
+  }
+
+  .lead{
+    font-size:18.5px;
+    line-height:1.68;
+    color:#38443c;
+  }
+
+  .dropcap::first-letter{
+    float:left;
+    margin:.06em .1em 0 0;
+    font-size:3.35em;
+    font-weight:600;
+    line-height:.82;
+    color:var(--forest);
+  }
+
+  /* ---------- Headings ---------- */
+  .section-title{
+    margin:2.4em 0 .7em;
+    font-size:22px;
+    font-weight:600;
+    line-height:1.3;
+    letter-spacing:-.012em;
+    color:var(--forest);
+    text-wrap:balance;
+  }
+
+  .section-title::before{
+    content:"";
+    display:block;
+    width:26px;
+    height:2px;
+    margin-bottom:12px;
+    background:var(--gold);
+  }
+
+  .sub-title{
+    margin:1.9em 0 .45em;
+    font-family:var(--sans);
+    font-size:15px;
+    font-weight:600;
+    line-height:1.45;
+    letter-spacing:.01em;
+    color:#2e3a33;
+  }
+
+  /* ---------- Lists ---------- */
+  .book-list{
+    list-style:none;
+    margin:0 0 1.4em;
+    padding:0;
+  }
+
+  .book-list li{
+    position:relative;
+    margin-bottom:.6em;
+    padding-left:22px;
+  }
+
+  .book-list li::before{
+    content:"";
+    position:absolute;
+    top:.62em;
+    left:2px;
+    width:7px;
+    height:7px;
+    border:1px solid var(--gold);
+    transform:rotate(45deg);
+  }
+
+  .steps{
+    list-style:none;
+    margin:0 0 1.5em;
+    padding:0;
+    counter-reset:step;
+  }
+
+  .steps li{
+    position:relative;
+    margin-bottom:.85em;
+    padding-left:40px;
+    counter-increment:step;
+  }
+
+  .steps li::before{
+    content:counter(step);
+    position:absolute;
+    top:.12em;
+    left:0;
+    display:grid;
+    place-items:center;
+    width:24px;
+    height:24px;
+    border-radius:50%;
+    background:var(--forest);
+    color:#f7f1e4;
+    font-family:var(--sans);
+    font-size:11px;
+    font-weight:600;
+  }
+
+  /* ---------- Callouts ---------- */
+  .callout{
+    margin:2.1em 0;
+    padding:22px 24px 20px;
+    background:#f6f0e2;
+    border-left:3px solid var(--gold);
+    break-inside:avoid;
+  }
+
+  .callout-label{
+    display:block;
+    margin-bottom:8px;
+    font-family:var(--sans);
+    font-size:10px;
+    font-weight:700;
+    letter-spacing:.2em;
+    text-transform:uppercase;
+    color:#8a6a3f;
+  }
+
+  .callout p{
+    margin-bottom:.8em;
+    font-size:16px;
+    line-height:1.68;
+  }
+
+  .callout p:last-child{
+    margin-bottom:0;
+  }
+
+  .callout--note{
+    padding:18px 0;
+    background:transparent;
+    border-left:0;
+    border-top:1px solid var(--rule);
+    border-bottom:1px solid var(--rule);
+  }
+
+  .callout--note .callout-label{
+    color:var(--forest-2);
+  }
+
+  .callout--exercise{
+    background:#eef2ee;
+    border-left:3px solid var(--forest);
+  }
+
+  .callout--exercise .callout-label{
+    color:var(--forest-2);
+  }
+
+  /* ---------- Key takeaways ---------- */
+  .takeaways{
+    margin:2.4em 0 0;
+    padding:24px 26px 22px;
+    background:#edf1ec;
+    border:1px solid #d8e0d8;
+    border-top:3px solid var(--forest);
+    break-inside:avoid;
+  }
+
+  .takeaways h3{
+    margin:0 0 12px;
+    font-family:var(--sans);
+    font-size:11px;
+    font-weight:700;
+    letter-spacing:.2em;
+    text-transform:uppercase;
+    color:var(--forest);
+  }
+
+  .takeaways ul{
+    list-style:none;
+    margin:0;
+    padding:0;
+  }
+
+  .takeaways li{
+    position:relative;
+    margin-bottom:.5em;
+    padding-left:24px;
+    font-size:15.5px;
+    line-height:1.6;
+  }
+
+  .takeaways li:last-child{
+    margin-bottom:0;
+  }
+
+  .takeaways li::before{
+    content:"✓";
+    position:absolute;
+    left:0;
+    top:0;
+    font-family:var(--sans);
+    font-size:12px;
+    color:var(--forest-2);
+  }
+
+  /* ---------- Pull quote ---------- */
+  .pullquote{
+    margin:2.3em 0;
+    padding:26px 8px;
+    border-top:1px solid var(--rule);
+    border-bottom:1px solid var(--rule);
+    font-size:22px;
+    font-style:italic;
+    line-height:1.45;
+    text-align:center;
+    color:var(--forest);
+    break-inside:avoid;
+    text-wrap:balance;
+  }
+
+  .pullquote p{
+    margin:0;
+    font-size:inherit;
+    line-height:inherit;
+  }
+
+  /* ---------- Definition list (book brief) ---------- */
+  .brief{
+    margin:1.8em 0;
+    padding:6px 24px;
+    border:1px solid var(--rule);
+    background:#fbf8f1;
+    break-inside:avoid;
+  }
+
+  .brief dt{
+    margin-top:14px;
+    font-family:var(--sans);
+    font-size:10.5px;
+    font-weight:700;
+    letter-spacing:.16em;
+    text-transform:uppercase;
+    color:var(--gold-ink);
+  }
+
+  .brief dd{
+    margin:3px 0 14px;
+    font-size:15.5px;
+    line-height:1.62;
+    color:#3b463e;
+  }
+
+  .brief dd:last-child{
+    margin-bottom:14px;
+  }
+
+  /* ---------- Tables ---------- */
+  .table-wrap{
+    margin:2em 0;
+    overflow-x:auto;
+    break-inside:avoid;
+  }
+
+  .data-table{
+    width:100%;
+    min-width:540px;
+    border-collapse:collapse;
+    font-family:var(--sans);
+    font-size:12.5px;
+    line-height:1.55;
+  }
+
+  .data-table th{
+    padding:10px 12px 8px;
+    border-bottom:2px solid var(--forest);
+    font-size:10px;
+    font-weight:700;
+    letter-spacing:.12em;
+    text-align:left;
+    text-transform:uppercase;
+    color:var(--forest);
+    vertical-align:bottom;
+  }
+
+  .data-table td{
+    padding:12px;
+    border-bottom:1px solid var(--rule);
+    color:#3b463e;
+    vertical-align:top;
+  }
+
+  .data-table tr:last-child td{
+    border-bottom:0;
+  }
+
+  .data-table td:first-child{
+    font-weight:600;
+    color:#243029;
+    white-space:nowrap;
+  }
+
+  /* ---------- Footer ---------- */
+  .page-footer{
+    display:flex;
+    justify-content:space-between;
+    gap:12px;
+    margin-top:44px;
+    padding-top:14px;
+    border-top:1px solid var(--rule);
+    font-family:var(--sans);
+    font-size:9.5px;
+    letter-spacing:.14em;
+    text-transform:uppercase;
+    color:#8a918a;
+  }
+
+  /* ---------- Print control ---------- */
+  .print-btn{
+    position:fixed;
+    right:22px;
+    bottom:22px;
+    z-index:50;
+    display:inline-flex;
+    align-items:center;
+    gap:8px;
+    padding:11px 16px;
+    border:1px solid #3a5a4e;
+    border-radius:999px;
+    background:var(--forest);
+    color:#f7f1e4;
+    font-family:var(--sans);
+    font-size:12px;
+    font-weight:500;
+    letter-spacing:.08em;
+    text-transform:uppercase;
+    box-shadow:0 10px 24px -8px rgba(23,46,39,.6);
+    cursor:pointer;
+    transition:background .18s ease,transform .18s ease;
+  }
+
+  .print-btn:hover{
+    background:#274c40;
+    transform:translateY(-1px);
+  }
+
+  .print-btn:focus-visible{
+    outline:2px solid var(--gold);
+    outline-offset:3px;
+  }
+
+  /* ---------- Responsive ---------- */
+  @media (max-width:640px){
+    .book{
+      padding:0;
+    }
+
+    .page{
+      margin:0 0 1px;
+      padding:34px 22px 46px;
+      border:0;
+      border-radius:0;
+      box-shadow:none;
+    }
+
+    .cover{
+      min-height:640px;
+      padding:30px 24px;
+    }
+
+    .cover-title{
+      font-size:clamp(40px,12vw,54px);
+    }
+
+    .cover-tag{
+      display:none;
+    }
+
+    .chapter-numeral{
+      top:-8px;
+      right:0;
+      font-size:64px;
+    }
+
+    .page-footer{
+      margin-top:34px;
+    }
+
+    .print-btn{
+      right:14px;
+      bottom:14px;
+      width:46px;
+      height:46px;
+      justify-content:center;
+      padding:0;
+      border-radius:50%;
+    }
+
+    .print-btn span{
+      display:none;
+    }
+
+    .print-btn svg{
+      width:18px;
+      height:18px;
+    }
+  }
+
+  @media (prefers-reduced-motion:reduce){
+    html{
+      scroll-behavior:auto;
+    }
+
+    .print-btn{
+      transition:none;
+    }
+  }
+
+  /* ---------- Print ---------- */
+  @page{
+    size:A4;
+    margin:20mm 21mm 22mm;
+  }
+
+  @media print{
+    html,
+    .book-body{
+      background:#fff !important;
+    }
+
+    .book-body{
+      font-size:10.9pt;
+      line-height:1.62;
+      color:#1f2723;
+    }
+
+    .book{
+      padding:0;
+    }
+
+    .page{
+      width:auto;
+      max-width:none;
+      min-height:0;
+      margin:0;
+      padding:0;
+      border:0;
+      border-radius:0;
+      background:#fff !important;
+      box-shadow:none;
+      break-after:page;
+    }
+
+    .page:last-child{
+      break-after:auto;
+    }
+
+    .print-btn{
+      display:none !important;
+    }
+
+    a{
+      color:inherit !important;
+      text-decoration:none !important;
+    }
+
+    /* Cover, printed as a clean title page */
+    .cover{
+      min-height:236mm;
+      padding:14mm;
+      overflow:visible;
+      background:#fff !important;
+      border:1px solid #c6b48f;
+      color:var(--forest) !important;
+      break-after:page;
+    }
+
+    .cover-frame{
+      inset:4mm;
+      border-color:#d8c3a0;
+    }
+
+    .cover-frame::before,
+    .cover-frame::after{
+      border-color:#b0864f;
+    }
+
+    .cover-top,
+    .cover-foot{
+      color:#8a6a3f;
+    }
+
+    .cover-foot{
+      border-color:#c6b48f;
+    }
+
+    .cover-kicker{
+      color:#8a6a3f;
+    }
+
+    .cover-title{
+      color:#1e3b32;
+    }
+
+    .cover-title em{
+      color:#8a6a3f;
+    }
+
+    .cover-sub{
+      color:#3f4a43;
+    }
+
+    .cover-tag{
+      color:#5f685f;
+    }
+
+    .mark{
+      color:#1e3b32;
+      border-color:#b0864f;
+    }
+
+    .chapter-title{
+      font-size:26pt;
+    }
+
+    .toc-head{
+      margin-bottom:6mm;
+    }
+
+    .toc-title{
+      font-size:22pt;
+    }
+
+    .toc-intro{
+      font-size:10pt;
+    }
+
+    .toc-item{
+      padding:2.6mm 0;
+    }
+
+    .toc-title-line{
+      font-size:12pt;
+    }
+
+    .toc-sub{
+      font-size:8.5pt;
+    }
+
+    .toc-note{
+      margin-top:6mm;
+      padding:4mm 5mm;
+    }
+
+    .toc-note p{
+      font-size:9.5pt;
+    }
+
+    .chapter-standfirst{
+      font-size:11.5pt;
+      color:#3f4a43;
+    }
+
+    .lead{
+      font-size:11.6pt;
+    }
+
+    .section-title{
+      margin-top:1.6em;
+      font-size:14pt;
+    }
+
+    .sub-title{
+      font-size:10.8pt;
+    }
+
+    .callout{
+      padding:5mm 6mm;
+      background:#f7f3e9 !important;
+      print-color-adjust:exact;
+      -webkit-print-color-adjust:exact;
+    }
+
+    .callout--exercise{
+      background:#eef2ee !important;
+    }
+
+    .takeaways{
+      background:#edf1ec !important;
+      print-color-adjust:exact;
+      -webkit-print-color-adjust:exact;
+    }
+
+    .toc-note{
+      background:#f2ede1 !important;
+      print-color-adjust:exact;
+      -webkit-print-color-adjust:exact;
+    }
+
+    .data-table{
+      min-width:0;
+      font-size:9pt;
+    }
+
+    .table-wrap{
+      overflow:visible;
+    }
+
+    .pullquote{
+      font-size:14pt;
+    }
+
+    .page-footer{
+      display:none;
+    }
+
+    h1,
+    h2,
+    h3,
+    h4{
+      break-after:avoid;
+      break-inside:avoid;
+    }
+
+    .chapter-head,
+    .callout,
+    .takeaways,
+    .pullquote,
+    .table-wrap,
+    .brief,
+    .toc-item{
+      break-inside:avoid;
+    }
+
+    p,
+    li{
+      orphans:3;
+      widows:3;
+    }
+
+    .final-line{
+      break-inside:avoid;
+      orphans:1;
+      widows:1;
+    }
+
+    .conclusion p{
+      margin-bottom:.8em;
+    }
+
+    .conclusion .section-title{
+      margin-top:1em;
+    }
+
+    .conclusion .pullquote{
+      margin:1.6em 0;
+      padding:18px 8px;
+    }
+
+    .chapter-standfirst{
+      break-after:avoid;
+    }
+  }
+</style>
+</head>
+<body class="book-body antialiased">
+<button class="print-btn" id="printBtn" type="button" aria-label="Save this e-book as a PDF" title="Save as PDF">
+  <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+    <path d="M6 9V3h12v6"></path>
+    <path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"></path>
+    <rect x="6" y="14" width="12" height="8"></rect>
+  </svg>
+  <span>Save as PDF</span>
+</button>
+
+<main class="book">
+
+  <!-- ================= COVER ================= -->
+  <header class="page cover" aria-label="Cover">
+    <div class="cover-frame" aria-hidden="true"></div>
+
+    <div class="cover-top">
+      <div class="cover-brand">
+        <span class="mark" aria-hidden="true">B</span>
+        <span>Bookora Guides</span>
+      </div>
+      <span>Edition One</span>
+    </div>
+
+    <div class="cover-body">
+      <p class="cover-kicker">A practical handbook for writers</p>
+      <h1 class="cover-title">The Writing<br> <em>Habit</em></h1>
+      <div class="cover-rule" aria-hidden="true"></div>
+      <p class="cover-sub">A practical guide to finishing the book you keep meaning to write.</p>
+      <p class="cover-tag">Eight chapters. One manuscript. A process built for ordinary weeks, limited time, and the days when the work does not feel inspired.</p>
+    </div>
+
+    <div class="cover-foot">
+      <span>Eight chapters<br>One manuscript</span>
+      <span>Write &middot; Revise<br>Finish</span>
+    </div>
+  </header>
+
+  <!-- ================= CONTENTS ================= -->
+  <nav class="page" id="contents" aria-labelledby="contents-title">
+    <div class="toc-head">
+      <p class="eyebrow">Contents</p>
+      <h2 class="toc-title" id="contents-title">What this book will ask of you</h2>
+      <p class="toc-intro">Read it once from beginning to end, then keep it open beside your draft. Each chapter ends with an exercise you can finish in one sitting and a short list of ideas worth remembering.</p>
+    </div>
+
+    <ol class="toc-list">
+      <li class="toc-item">
+        <span class="toc-num">00</span>
+        <span class="toc-title-line"><a href="#introduction">The Book Behind the Book</a><span class="toc-sub">Why finishing is a process, not a personality trait</span></span>
+      </li>
+      <li class="toc-item">
+        <span class="toc-num">01</span>
+        <span class="toc-title-line"><a href="#chapter-1">The Book You&rsquo;re Actually Writing</a><span class="toc-sub">Premise, reader, promise, and the edges of your subject</span></span>
+      </li>
+      <li class="toc-item">
+        <span class="toc-num">02</span>
+        <span class="toc-title-line"><a href="#chapter-2">A Practice That Survives Real Life</a><span class="toc-sub">Time, triggers, minimum sessions, and returning after a break</span></span>
+      </li>
+      <li class="toc-item">
+        <span class="toc-num">03</span>
+        <span class="toc-title-line"><a href="#chapter-3">Plan Enough to Start</a><span class="toc-sub">A spine, a stack of cards, and permission to discover</span></span>
+      </li>
+      <li class="toc-item">
+        <span class="toc-num">04</span>
+        <span class="toc-title-line"><a href="#chapter-4">The First Draft Is Supposed to Be Bad</a><span class="toc-sub">Momentum, permission, and the discipline of writing forward</span></span>
+      </li>
+      <li class="toc-item">
+        <span class="toc-num">05</span>
+        <span class="toc-title-line"><a href="#chapter-5">Making It Vivid</a><span class="toc-sub">Clarity, concrete detail, scenes, and sentences that move</span></span>
+      </li>
+      <li class="toc-item">
+        <span class="toc-num">06</span>
+        <span class="toc-title-line"><a href="#chapter-6">Voice, Style, and the Sound of You</a><span class="toc-sub">Stance, register, tics, and the courtesy of readability</span></span>
+      </li>
+      <li class="toc-item">
+        <span class="toc-num">07</span>
+        <span class="toc-title-line"><a href="#chapter-7">Revision: Making the Book Good</a><span class="toc-sub">Three passes, useful feedback, and knowing when to stop</span></span>
+      </li>
+      <li class="toc-item">
+        <span class="toc-num">08</span>
+        <span class="toc-title-line"><a href="#chapter-8">Finishing: From Manuscript to Book</a><span class="toc-sub">Defining done, choosing a path, and starting the next one</span></span>
+      </li>
+      <li class="toc-item">
+        <span class="toc-num">09</span>
+        <span class="toc-title-line"><a href="#conclusion">The Last Page Is a Beginning</a><span class="toc-sub">What to keep, what to do next, and how to begin again</span></span>
+      </li>
+    </ol>
+
+    <div class="toc-note">
+      <p><strong>Three phases, one project.</strong> Chapters one to three help you decide what the book is. Chapters four to six help you draft it with momentum and craft. Chapters seven and eight help you refine it and bring it into the world.</p>
+      <p>You can read ahead, but do not skip the exercises. They are where the book stops being advice and becomes your plan.</p>
+    </div>
+  </nav>
+
+  <!-- ================= INTRODUCTION ================= -->
+  <section class="page" id="introduction" aria-labelledby="introduction-title">
+    <header class="chapter-head">
+      <p class="chapter-eyebrow">Before you begin</p>
+      <span class="chapter-numeral" aria-hidden="true">00</span>
+      <h2 class="chapter-title" id="introduction-title">The Book Behind the Book</h2>
+      <p class="chapter-standfirst">You do not need more ideas. You need a process that turns one idea into a manuscript you can hold.</p>
+    </header>
+
+    <p class="lead dropcap">Almost every unfinished book begins the same way: with a sentence that arrives at an inconvenient moment. You are walking, washing dishes, waiting for a train, and suddenly there it is&mdash;a line, a character, an argument, a title. You type it into your phone or scribble it on the back of a receipt. For a few days it glows. Then life resumes, and the note settles into a folder called <em>Ideas</em>, where it waits until it stops feeling like a possibility and starts feeling like a reproach.</p>
+
+    <p>This book is about the distance between that sentence and a finished manuscript. Not the distance of talent, which is harder to measure than we pretend, and not the distance of inspiration, which arrives on its own schedule. The distance that matters is made of decisions: what the book is, who it is for, when you will write it, how you will get through the middle, and how you will know when it is done.</p>
+
+    <p>Most writing advice describes the destination. It tells you to write every day, to read widely, to kill your darlings, to show rather than tell. None of that is wrong. But advice without sequence is hard to use. A writer staring at an empty document does not need a principle. They need to know what to do in the next thirty minutes.</p>
+
+    <p>So this book is organized around the sequence a book actually requires. First you decide. Then you draft. Then you refine. Then you finish. Each phase has its own problems, and each problem has practical responses. You will not do these things perfectly, and you do not need to. You need to keep moving through them in roughly the right order.</p>
+
+    <h3 class="section-title">What you will learn</h3>
+
+    <ul class="book-list">
+      <li>How to turn a broad interest into a specific premise with a reader, a promise, and a boundary.</li>
+      <li>How to build a writing practice around the time and energy you actually have, not the schedule you wish you had.</li>
+      <li>How to outline enough to start without outlining the life out of the book.</li>
+      <li>How to draft forward, tolerate imperfect pages, and get unstuck without restarting.</li>
+      <li>How to make scenes, sections, and sentences clearer and more vivid.</li>
+      <li>How to develop a voice that sounds like a person rather than a performance.</li>
+      <li>How to revise in the right order, gather useful feedback, and stop at the right time.</li>
+      <li>How to define &ldquo;done&rdquo; and choose a path from manuscript to finished book.</li>
+    </ul>
+
+    <h3 class="section-title">How to use this book</h3>
+
+    <p>Read it straight through once. That gives you the shape of the whole project and makes the later chapters less abstract. Then work through it again chapter by chapter, with your own book open beside it. The exercises are deliberately small. Most take twenty to forty minutes. They are not homework to be graded; they are decisions made visible, so you can act on them.</p>
+
+    <p>If you are writing nonfiction, the examples about argument, structure, and reader promise will map directly onto your work. If you are writing fiction, the examples about scenes, desire, and revision will do the same. Where the two forms diverge, I will say so. The underlying discipline is shared: a book is a long promise, kept one ordinary session at a time.</p>
+
+    <div class="callout callout--note">
+      <span class="callout-label">A note on honesty</span>
+      <p>This book will not promise that you will be published, that the process will be fast, or that every idea deserves a manuscript. It will not replace reading widely or working with an editor. What it can do is help you stop circling an idea and start making something from it. That is a smaller promise than some writing books make, and a more useful one.</p>
+    </div>
+
+    <h3 class="section-title">What &ldquo;finished&rdquo; means here</h3>
+
+    <p>A finished manuscript is not a perfect one. It is a manuscript you can show someone without explaining what it is supposed to be. The argument holds. The story lands. The sentences are clear enough to disappear. There are still things you would change, but they are improvements rather than rescues.</p>
+
+    <p>That standard is reachable. It is also demanding, because it requires you to move between two modes that feel incompatible: the generous mode that produces material and the ruthless mode that removes what does not belong. Most writers are good at one and uncomfortable with the other. The chapters ahead will ask you to practice both, on purpose, at different times.</p>
+
+    <p>If you do the work in each chapter, by the last page you will not merely feel motivated. You will have a premise you can state, a practice you can keep, a plan you can start, a method for drafting, a craft checklist, a revision sequence, and a definition of done. That is the book behind the book&mdash;the apparatus that makes the visible one possible.</p>
+
+    <p>Let us begin with the book itself.</p>
+
+    <footer class="page-footer">
+      <span>The Writing Habit</span>
+      <span>Introduction</span>
+    </footer>
+  </section>
+
+  <!-- ================= CHAPTER 1 ================= -->
+  <section class="page chapter" id="chapter-1" aria-labelledby="chapter-1-title">
+    <header class="chapter-head">
+      <p class="chapter-eyebrow">Chapter One</p>
+      <span class="chapter-numeral" aria-hidden="true">01</span>
+      <h2 class="chapter-title" id="chapter-1-title">The Book You&rsquo;re Actually Writing</h2>
+      <p class="chapter-standfirst">A book begins as a promise to a reader. Before you write a chapter, make that promise specific enough to keep.</p>
+    </header>
+
+    <p class="lead dropcap">Every book begins twice. The first beginning is the idea&mdash;the sentence that arrives while you are walking or washing dishes, bright and apparently complete. The second beginning is quieter and far more useful: the moment you decide what the book is for, who it serves, and what it will not attempt. Most abandoned projects never reach the second beginning. They stay in the glow of the first, where everything is possible and nothing is decided.</p>
+
+    <p>This chapter is about that second beginning. It asks you to trade a subject for a premise, an audience for a reader, and an ambition for a boundary. None of these trades makes the book smaller in the way that matters. They make it writable.</p>
+
+    <h3 class="section-title">An idea is not yet a book</h3>
+
+    <p>Ideas are abundant. Books are made of decisions. Two writers can start from the same idea&mdash;a book about creativity, a novel about grief, a guide to better sleep&mdash;and produce completely different manuscripts because they decide different things: how wide the subject will be, whose problem it solves, what tone it speaks in, how long it will run, and what it refuses to cover.</p>
+
+    <p>&ldquo;I want to write about creativity&rdquo; is a subject. It is a territory, not a route. A territory can be interesting for years without producing a book, because every direction is equally valid. A premise is a route through the territory. It says: this path, for this traveler, toward this view.</p>
+
+    <p>The practical difference shows up on a Tuesday night when you have forty minutes and no energy. With a subject, you open the document and wonder which part of the vast territory to visit. With a premise, you know the next step: draft the section on the fear of starting, because that is the obstacle this chapter promised to remove.</p>
+
+    <h3 class="section-title">Write the promise in one sentence</h3>
+
+    <p>You need a sentence you can say out loud without reaching for a slide deck. It does not have to be elegant. It has to be specific. A useful pattern for nonfiction is:</p>
+
+    <div class="callout">
+      <span class="callout-label">A working formula</span>
+      <p>This book helps <strong>[specific reader]</strong> move from <strong>[starting point]</strong> to <strong>[outcome]</strong> by <strong>[approach]</strong>.</p>
+    </div>
+
+    <p>Here is a weak version: &ldquo;This book helps people be more creative.&rdquo; It is warm, broad, and almost impossible to finish, because every chapter could belong to a dozen different books. Here is a stronger version: &ldquo;This book helps freelancers who keep abandoning personal projects move from a folder of false starts to a finished first project by treating the first thirty days as a series of small, scheduled decisions.&rdquo; Now you know who is reading, what they have tried, what they want, and how the book intends to get them there.</p>
+
+    <p>Fiction makes a different kind of promise, but it still makes one. Readers of fiction are promised an experience and a question. A useful sentence might be: &ldquo;This novel puts the reader inside a small coastal town where a widowed mapmaker discovers that her husband&rsquo;s final survey describes a place that does not exist, and asks how much of a life we are willing to rebuild from incomplete evidence.&rdquo; That sentence does not summarize the plot. It identifies the pressure the story will apply and the pleasure the reader can expect.</p>
+
+    <p>Treat the sentence as a compass, not a contract. It will change as the book teaches you what it is. The point is to have something to steer by now, when the draft is still shapeless and every choice feels equally plausible.</p>
+
+    <h3 class="section-title">Picture one reader</h3>
+
+    <p>&ldquo;Everyone&rdquo; is not an audience. It is a way of avoiding the decisions that make writing useful. When you write for everyone, you cannot decide what to explain, what to leave out, how formal to be, or which examples will land. You end up writing for an imaginary average person who is interested in everything and needs nothing in particular.</p>
+
+    <p>Choose one reader you can picture. Not a demographic category, but a person with a situation. What do they already know? What have they tried? What are they afraid of? What would make them put the book down? What do they need to believe by the end?</p>
+
+    <p>For a nonfiction book, this might be: &ldquo;A first-time writer with a full-time job who has started two drafts and abandoned both around the third chapter. They are not lazy. They are overwhelmed by conflicting advice and have never finished anything long. They need a sequence they can trust and permission to write imperfect pages.&rdquo; That reader tells you to keep the chapters short, define terms, avoid inspirational abstraction, and include a plan for bad weeks.</p>
+
+    <p>For fiction, the reader is shaped partly by genre. That is not a commercial compromise; it is a promise about the kind of experience the book offers. A reader who picks up a mystery expects a question, clues, and a resolution. A reader who picks up a literary novel expects attention to language and interior life. You can bend expectations, but you should know which ones you are bending and why.</p>
+
+    <p>Write half a page about your reader. Keep it concrete. If you find yourself writing &ldquo;anyone who enjoys a good story,&rdquo; start again with a person you have actually met or can imagine clearly.</p>
+
+    <h3 class="section-title">Scope is a kindness</h3>
+
+    <p>The unfinishable book is the one that contains everything. Every new chapter suggests another chapter. Every example opens a related subject. Every question you answer reveals two more. This is not a sign of depth; it is a sign that the book has no edges.</p>
+
+    <p>Give it edges. One promise, one primary reader, one length, one form. Then make an <em>out of scope</em> list. This book, for example, does not cover publishing contracts, marketing funnels, or the finer points of grammar. Those are real subjects, but they are not this book&rsquo;s job. Naming the exclusions protects the center.</p>
+
+    <p>Scope creep rarely announces itself. It looks like enthusiasm. You think, <em>I should also explain&hellip;</em> and add a section that requires new research, a new tone, and a new reader. Soon the manuscript is three books in a trench coat, and none of them fits.</p>
+
+    <p>Use one test on every proposed addition: <strong>Does this serve the promise?</strong> If it does, find its place. If it serves a different, equally interesting promise, write it on a separate list and save it for another project. You are not throwing the idea away. You are refusing to let it dilute the book you are trying to finish.</p>
+
+    <h3 class="section-title">The one-page brief</h3>
+
+    <p>Before you write a chapter, write a one-page brief. It is the single most useful document in the project, because it holds the decisions you will otherwise forget or contradict at page two hundred. Keep it where you can see it. Revise it deliberately, not accidentally.</p>
+
+    <dl class="brief">
+      <dt>Working title</dt>
+      <dd>A placeholder is fine. Choose something that points at the subject rather than something clever that hides it.</dd>
+
+      <dt>Premise</dt>
+      <dd>One or two sentences. Who is this for, what changes for them, and how does the book bring that change about?</dd>
+
+      <dt>Reader</dt>
+      <dd>A specific person with a situation, a history, and a reason to keep reading. Include what they already know and what they are tired of hearing.</dd>
+
+      <dt>Promise</dt>
+      <dd>What will be true for the reader by the last page that was not true at the first? Be honest. Not &ldquo;they will be inspired,&rdquo; but &ldquo;they will have a draft plan and three completed chapters.&rdquo;</dd>
+
+      <dt>Scope</dt>
+      <dd>What the book covers, and what it deliberately leaves out. The second list matters as much as the first.</dd>
+
+      <dt>Form</dt>
+      <dd>Approximate length, structure, and tone. A short practical guide is a different object from a long narrative history, and both are different from a novel.</dd>
+
+      <dt>Why this book, why you</dt>
+      <dd>Not a credentials page. The perspective, experience, or obsession that makes this book yours rather than a generic treatment of the subject.</dd>
+
+      <dt>Finish line</dt>
+      <dd>What &ldquo;done&rdquo; will look like: a complete draft of a certain length, a revision pass, a readable manuscript. Write it down before you are tired.</dd>
+    </dl>
+
+    <p>If the brief spills onto three pages, you do not have a brief. You have a cluster of possible books. That is useful information. Choose the one you can promise most clearly, and park the others.</p>
+
+    <h3 class="section-title">Three tests before you commit</h3>
+
+    <p>A premise is not a prison. You can change it later. But before you spend months inside it, run three quick tests.</p>
+
+    <ol class="steps">
+      <li><strong>The say-it test.</strong> Describe the book to an interested friend in two sentences, without notes. If you keep reaching for &ldquo;and also,&rdquo; the scope is still unclear. If you can say it plainly and the other person asks a real question about it, you are close.</li>
+      <li><strong>The shelf test.</strong> Where would this book sit, and what does it add to that shelf? This is not market research; it is clarity. If you cannot name the shelf, your reader cannot find you. If everything on the shelf already does what you plan to do, you need a sharper angle or a different promise.</li>
+      <li><strong>The eight-hundred-word test.</strong> Write the opening. Not the perfect opening&mdash;the honest one. Energy is information. If the pages feel dead, try a different entry point before you conclude the idea is dead. Sometimes the book is fine and the doorway is wrong.</li>
+    </ol>
+
+    <p>A flat first page does not always mean a bad premise. First pages are often stiff because you are still learning the voice. The test is whether you have something to say, not whether the prose is polished. Give yourself two or three openings before you judge.</p>
+
+    <h3 class="section-title">Titles and honest subtitles</h3>
+
+    <p>A title attracts. A subtitle explains. A clever title without a clear subtitle asks the reader to do work they did not agree to do. If your title is metaphorical, let the subtitle name the subject plainly. If the title is plain, the subtitle can carry the promise.</p>
+
+    <p>Keep a running list of titles as you work. Do not marry the first one. The right title often becomes visible only after the draft exists, because by then you know what the book is actually about rather than what you intended it to be about. A working title is a tool for opening the file, not a verdict on the book.</p>
+
+    <div class="callout">
+      <span class="callout-label">In practice: two versions of the same idea</span>
+      <p>Writer A says, &ldquo;I&rsquo;m writing a book about creativity and productivity.&rdquo; Six months later she has forty thousand words, five introductions, and no ending. Each new idea feels relevant, so each one gets a section. The book cannot end because it was never given a shape.</p>
+      <p>Writer B says, &ldquo;I&rsquo;m writing a short practical guide for freelancers who start personal projects and abandon them. It covers the first thirty days: choosing one project, scheduling it, surviving the boring middle, and deciding when it is finished.&rdquo; She can name her chapters. She can name what is out of scope. Her book may still fail, but it can be finished&mdash;and a finished book can be improved.</p>
+      <p>Specificity is not a smaller ambition. It is a usable one.</p>
+    </div>
+
+    <div class="callout callout--exercise">
+      <span class="callout-label">Try this &middot; The one-page brief</span>
+      <p>Set a timer for twenty-five minutes. Answer the eight fields above in a single document. Do not research. Do not outline. Do not write the opening. Just decide.</p>
+      <p>When the timer ends, read the brief aloud. Circle the sentence you are least sure about. That sentence is your first real question about the book, and you will answer it by writing, not by thinking.</p>
+    </div>
+
+    <div class="takeaways">
+      <h3>Key takeaways</h3>
+      <ul>
+        <li>A subject is a territory; a premise is a route through it.</li>
+        <li>One reader, one promise, one boundary is not a limitation&mdash;it is what makes the book finishable.</li>
+        <li>The one-page brief is a decision tool, not a contract with the future.</li>
+        <li>Test the premise by saying it aloud, placing it on a shelf, and writing eight hundred words.</li>
+        <li>You can change the book later. You cannot finish a book that has no edges.</li>
+      </ul>
+    </div>
+
+    <footer class="page-footer">
+      <span>The Writing Habit</span>
+      <span>Chapter One</span>
+    </footer>
+  </section>
+
+  <!-- ================= CHAPTER 2 ================= -->
+  <section class="page chapter" id="chapter-2" aria-labelledby="chapter-2-title">
+    <header class="chapter-head">
+      <p class="chapter-eyebrow">Chapter Two</p>
+      <span class="chapter-numeral" aria-hidden="true">02</span>
+      <h2 class="chapter-title" id="chapter-2-title">A Practice That Survives Real Life</h2>
+      <p class="chapter-standfirst">The writers who finish are rarely the ones with the most time. They are the ones who made starting easier than avoiding.</p>
+    </header>
+
+    <p class="lead dropcap">There is a version of the writing life that exists mostly in interviews: long uninterrupted mornings, a quiet room, a cup of coffee that stays warm. It is a pleasant image, and for most people it is useless. Books are written in fragments&mdash;forty minutes before work, a lunch break, a Saturday morning carved out of a busy week, a notebook on a train. The practice has to fit the life you have, not the life you wish you had.</p>
+
+    <p>This is not a compromise. It is the actual method. A sustainable practice is not a lesser version of a serious one. It is the only kind that produces a manuscript, because it is the only kind that survives a bad week, a sick child, a demanding job, and the ordinary human reluctance to begin.</p>
+
+    <h3 class="section-title">Motivation is an unreliable manager</h3>
+
+    <p>Waiting to feel like writing is a strategy with a poor success rate. Mood is a consequence of action as often as a cause of it. The first five minutes are the cost of entry: the resistance is highest before you start and drops once the sentence is underway. If you wait for the resistance to disappear, you will wait a long time.</p>
+
+    <p>What replaces motivation is a system. Not a complicated one. Three decisions, made in advance: <strong>when</strong> you will write, <strong>where</strong> you will write, and <strong>what the first action will be</strong>. When those decisions are already made, you do not have to negotiate with yourself at the moment you are least equipped to win.</p>
+
+    <p>A system also protects you from your own standards. On a good day, you might write for two hours. On a bad day, the system asks for twenty minutes. Both count. The point is not to perform consistency for an audience; it is to keep the project alive long enough to become something.</p>
+
+    <h3 class="section-title">Find the window you actually have</h3>
+
+    <p>Before you design a schedule, audit a week. Not an ideal week&mdash;the one you just lived. Divide your time into three rough categories: committed time, flexible time, and the hours when your mind is genuinely sharp. Then look for a window that appears more than once.</p>
+
+    <p>A real window is a time you can protect repeatedly, not a heroic time you can manage once. If you are not a morning person, a five a.m. session will become a source of guilt rather than pages. If your evenings are unpredictable, do not build the plan around them. Choose the unglamorous slot that actually exists.</p>
+
+    <p>Some writers have one long weekly session and several short ones. Others write in twenty-minute blocks during commutes, using a phone or a small notebook, and type the pages up later. Neither is more legitimate. The question is: which arrangement can you repeat without needing a special week?</p>
+
+    <div class="callout callout--note">
+      <span class="callout-label">A useful distinction</span>
+      <p>Separate <em>writing time</em> from <em>thinking time</em>. Thinking happens in the shower, on a walk, while cooking. It is valuable, but it is not a substitute for the session. The session is where the thinking becomes sentences you can revise.</p>
+    </div>
+
+    <h3 class="section-title">Design a minimum session</h3>
+
+    <p>A minimum session is the smallest unit of work that still moves the project. For many writers it is twenty-five minutes and one clear task. Not &ldquo;work on the book,&rdquo; which is too vague to start, but &ldquo;draft the scene where she opens the letter&rdquo; or &ldquo;write the section on why outlines fail.&rdquo;</p>
+
+    <p>Define two versions: a normal session and a bad-day session. The normal session might be forty-five minutes and six hundred words. The bad-day session is ten minutes, one paragraph, or even one sentence. The bad-day version exists so that a difficult day does not become a lost week. Opening the file and writing a single line keeps the thread intact. It is not about the output; it is about remaining someone who writes.</p>
+
+    <p>This is sometimes called a &ldquo;never zero&rdquo; rule. The phrasing matters less than the principle: on the worst days, lower the bar rather than abandoning the practice. You are building a relationship with the work, and relationships survive on small acts of maintenance.</p>
+
+    <h3 class="section-title">Make starting easy</h3>
+
+    <p>Most resistance is friction in disguise. The file is buried. The desk is covered. You cannot remember what you were going to write. You open the document and spend ten minutes rereading, then five minutes deciding, and by the time you are ready the session is over.</p>
+
+    <p>Remove the friction in advance:</p>
+
+    <ul class="book-list">
+      <li>Keep one working document open, or pinned where you can find it in two clicks.</li>
+      <li>End each session by writing a note to tomorrow: the next sentence, the next scene, the question you are trying to answer.</li>
+      <li>Keep research, notes, and outlines in separate files so the drafting document stays a place for prose.</li>
+      <li>Decide the first action before you sit down. &ldquo;Reread the last paragraph and write one sentence&rdquo; is a start. &ldquo;Work on chapter four&rdquo; is a decision you have to make again.</li>
+      <li>Put the phone in another room, or at least out of reach. The cost of checking it should be higher than the cost of continuing.</li>
+    </ul>
+
+    <p>A short ritual helps more than it seems. The same drink, the same chair, the same three-minute warm-up: reread the last paragraph, write one sentence, set a timer. Rituals reduce the number of decisions between you and the work. They signal to your attention that this is the part of the day when writing happens.</p>
+
+    <h3 class="section-title">Separate generating from judging</h3>
+
+    <p>Drafting and editing are different jobs that use different standards. Drafting asks, <em>What could happen next?</em> Editing asks, <em>Is this the best way to say it?</em> If you ask both questions at once, the second one usually wins, and the draft stops moving.</p>
+
+    <p>Schedule the modes separately. A drafting session has one rule: no editing. If you notice a problem, write a note and keep going. An editing session has the opposite rule: no new material unless it is needed to fix something already on the page. Most slow books are not slow because the writer lacks discipline. They are slow because the writer is trying to write and edit the same paragraph at the same time.</p>
+
+    <p>This separation is especially important in the first draft, when the material is still soft. You cannot judge the strength of a scene that does not exist yet. You can only judge the sentences you have, which is why writers who edit early often produce beautiful openings and no endings.</p>
+
+    <h3 class="section-title">Track sessions, not inspiration</h3>
+
+    <p>Keep a simple record: the date, the time, and one line about what you did. Not a word count to beat yourself with&mdash;a log to learn from. After two or three weeks, patterns appear. You write better at a certain time. A particular kind of session drains you. A certain environment produces more pages.</p>
+
+    <p>Once a week, spend ten minutes reviewing the log. Ask three questions: What worked? What got in the way? What is one adjustment for next week? Then make the adjustment and move on. This is not productivity optimization for its own sake. It is how a practice becomes yours rather than a borrowed ideal.</p>
+
+    <p>Do not turn the log into a streak you are afraid to break. A missed day is data, not a verdict. The useful rule is to return quickly: within forty-eight hours if you can. The longer you stay away, the more the project starts to feel like a reproach, and the harder re-entry becomes.</p>
+
+    <h3 class="section-title">When the streak breaks</h3>
+
+    <p>It will break. Illness, travel, a deadline at work, a family crisis, a week of poor sleep&mdash;life does not consult your writing schedule. The danger is not the break itself. The danger is the story you tell about it: <em>I missed a week, so I am not really a writer, so there is no point starting again.</em></p>
+
+    <p>Use a re-entry protocol instead. On the first day back, do a ten-minute session. Reread the last paragraph. Rewrite it once. Write one new sentence. Stop. Do not try to make up for lost time. Catching up is a fantasy that turns a small return into a large, intimidating task. The goal is to become someone who is writing again, not to repay a debt.</p>
+
+    <p>If the break was long, lower the target for the first week. Three short sessions are enough to rebuild the habit. You are not starting from zero; you are returning to a project that has been waiting. The manuscript does not hold a grudge.</p>
+
+    <h3 class="section-title">Build a small support structure</h3>
+
+    <p>Writing is solitary, but it does not have to be secret. One accountability partner can be enough: someone who expects a short message on the days you write, or a weekly check-in about what moved. The purpose is not to impress them. It is to make the work slightly more real.</p>
+
+    <p>Deadlines help too, if they are real. A self-imposed deadline with no consequence is easy to move. A deadline with a reader attached&mdash;a friend waiting for the first chapter, a writing group meeting, a paid editor booked for a later date&mdash;has weight. Use that weight deliberately, but do not book an editor before you have a draft unless the commitment genuinely helps you write.</p>
+
+    <p>Community is fuel, not progress. A writing group can keep you going, but attending a group is not the same as writing. Protect the session first. Then add the people who make the session easier to keep.</p>
+
+    <div class="callout">
+      <span class="callout-label">In practice: the forty-minute book</span>
+      <p>A writer with a full-time job and a young child has forty minutes before the household wakes. She writes four mornings a week, not seven, because seven is not realistic. At roughly three hundred words a session, that is about twelve hundred words a week. A sixty-thousand-word draft is therefore roughly a year of ordinary weeks&mdash;before revision.</p>
+      <p>That number can look discouraging, or it can look like a plan. The arithmetic is not a promise, and some weeks will produce more while others produce nothing. But it shows the central point: a book does not require a heroic life. It requires a protected window and the willingness to return to it.</p>
+    </div>
+
+    <div class="callout callout--exercise">
+      <span class="callout-label">Try this &middot; Design your writing week</span>
+      <p>Open your calendar. Choose three sessions for the coming week. Put them in as appointments with a start and end time. For each one, write a single sentence describing the task: &ldquo;Draft the opening of chapter two,&rdquo; not &ldquo;write.&rdquo;</p>
+      <p>Then define your bad-day session: the smallest action that still counts. Write it down. Decide now, while you are calm, what you will do when the week goes wrong.</p>
+    </div>
+
+    <div class="takeaways">
+      <h3>Key takeaways</h3>
+      <ul>
+        <li>Motivation follows action more reliably than it precedes it.</li>
+        <li>Build the practice around a real window, not an idealized schedule.</li>
+        <li>Define a minimum session and a bad-day version so the habit can survive imperfect weeks.</li>
+        <li>Keep drafting and editing in separate sessions with separate standards.</li>
+        <li>Track sessions to learn from them, not to punish yourself with them.</li>
+        <li>After a break, return small. Re-entry matters more than repayment.</li>
+      </ul>
+    </div>
+
+    <footer class="page-footer">
+      <span>The Writing Habit</span>
+      <span>Chapter Two</span>
+    </footer>
+  </section>
+
+  <!-- ================= CHAPTER 3 ================= -->
+  <section class="page chapter" id="chapter-3" aria-labelledby="chapter-3-title">
+    <header class="chapter-head">
+      <p class="chapter-eyebrow">Chapter Three</p>
+      <span class="chapter-numeral" aria-hidden="true">03</span>
+      <h2 class="chapter-title" id="chapter-3-title">Plan Enough to Start</h2>
+      <p class="chapter-standfirst">An outline is not a cage. It is a map you can redraw when the terrain turns out to be different.</p>
+    </header>
+
+    <p class="lead dropcap">There is a moment in every project when planning becomes a way of not writing. The outline grows more detailed. The research pile gets taller. The structure is reorganized for the fifth time. It feels like progress because it is adjacent to progress, but no sentences are being made.</p>
+
+    <p>The opposite failure is just as common: starting with no plan at all, writing forty thousand words, and discovering that the book has three beginnings and no center. Planning is not the enemy of discovery. <em>Too much</em> planning is. The goal is to know enough about the shape of the book that the next session is obvious, while leaving enough unknown that writing still feels like discovery.</p>
+
+    <h3 class="section-title">The outline debate is a false choice</h3>
+
+    <p>Writers often describe themselves as planners or discovery writers, as if these were permanent identities. In practice, most people move along a spectrum. Some need a detailed beat sheet before they can relax. Others need a single sentence and a destination. Some outline the whole book and then ignore the outline by chapter three. Others start with nothing and build a structure in reverse during revision.</p>
+
+    <p>The useful question is not &ldquo;Which kind of writer am I?&rdquo; but &ldquo;How much structure do I need to keep moving without dreading the next session?&rdquo; If you are staring at the page wondering what happens next, you need more structure. If the outline feels like a checklist you are dutifully filling in, you need less. Adjust the level of detail to the problem in front of you.</p>
+
+    <h3 class="section-title">Start with the spine</h3>
+
+    <p>Every book has a spine: the underlying logic that holds the chapters together. It is not the plot, exactly, and it is not the table of contents. It is the movement from one state to another.</p>
+
+    <p>For nonfiction, the spine often looks like this: the reader arrives with a problem, the book removes the obstacles to solving it one by one, and the final chapter shows the reader living with the solution. The chapters are not topics; they are steps in that movement. A chapter that does not change the reader&rsquo;s understanding or ability is probably an article, not a chapter.</p>
+
+    <p>For fiction, the spine is built from desire and consequence: a character wants something, an obstacle prevents them from getting it, the attempt costs them something, and they are changed by the pursuit. The change may be growth, deterioration, or a deeper understanding of what they actually wanted. Without a spine, a series of vivid scenes can still feel like a book that is not going anywhere.</p>
+
+    <p>Write the spine in four sentences or fewer. If you cannot, the book may still be a collection of interesting material rather than a whole. That is not fatal at this stage, but it is worth knowing before you draft.</p>
+
+    <h3 class="section-title">The minimum viable outline</h3>
+
+    <p>A minimum viable outline is the smallest plan that lets you start. For many writers, that is ten to fifteen lines. It might include the opening situation, the first major turn, the midpoint shift, the lowest point, the final push, and the resolution. For nonfiction, it might be a list of the obstacles the reader must overcome, in the order that makes them easiest to overcome.</p>
+
+    <p>The outline does not need to be balanced or beautiful. It needs to be specific enough that you can tell whether a scene or section belongs. &ldquo;Chapter four: obstacles&rdquo; is not specific. &ldquo;Chapter four: the reader has tried and failed alone; show why willpower is the wrong tool and introduce the practice&rdquo; is specific enough to write from.</p>
+
+    <p>Leave a few gaps on purpose. Mark them as questions: <em>What does she do when the money runs out? What is the strongest objection to this argument, and where do I answer it?</em> A gap is not a failure of planning. It is a place where the writing will teach you something.</p>
+
+    <h3 class="section-title">Cards, not chapters</h3>
+
+    <p>A chapter is a container. Scenes and sections are the units that actually do the work. Plan at the level of the unit, and the chapter structure becomes easier to see.</p>
+
+    <p>Use one card per scene or section. On each card, write: who is present and where; what they want; what blocks them; what changes by the end; and one line about why the unit exists. For nonfiction, replace &ldquo;who&rdquo; with the reader&rsquo;s situation and &ldquo;what changes&rdquo; with the shift in understanding or ability.</p>
+
+    <div class="callout">
+      <span class="callout-label">A scene card, filled in</span>
+      <p><strong>Where:</strong> The kitchen, late evening. <strong>Who:</strong> Elena and her brother.<br>
+      <strong>Wants:</strong> Elena needs him to sign the sale papers.<br>
+      <strong>Obstacle:</strong> He believes the house should stay in the family.<br>
+      <strong>Turn:</strong> He reveals he has been paying the overdue taxes for a year.<br>
+      <strong>Changes:</strong> Elena stops seeing him as irresponsible and starts seeing herself as the one who left.<br>
+      <strong>Why it exists:</strong> It complicates the book&rsquo;s question about who owes what to a place.</p>
+    </div>
+
+    <p>Cards have two advantages. First, you can move them before you write sixty thousand words in the wrong order. Second, a card that is impossible to fill in is a warning: the scene may not have enough conflict or purpose yet. Better to discover that on an index card than in a draft.</p>
+
+    <h3 class="section-title">Research just in time</h3>
+
+    <p>Research can be generous or avoidant. Generous research serves the chapter you are writing. Avoidant research serves the feeling of being productive without the risk of making sentences. The difference is usually timing.</p>
+
+    <p>Keep a research parking lot: a single list of questions, sources to check, and facts to verify. When you are drafting, add to the list instead of chasing the answer. When you are preparing a chapter, do the research that chapter actually needs. This keeps the drafting session focused and prevents an innocent question about train schedules from consuming an afternoon.</p>
+
+    <p>Distinguish between facts that must be accurate and details that are merely nice to know. A historical novel needs its chronology to hold. A personal essay may need a date, a name, and a quotation checked, but not a complete history of the town. Mark the must-haves clearly so you do not spend equal effort on everything.</p>
+
+    <p>Capture sources as you go. A note with the fact and where it came from is enough at the drafting stage. Reconstructing sources later is tedious and, worse, tempting to skip. Accuracy is part of the promise you made to the reader.</p>
+
+    <h3 class="section-title">Write toward the unknowns</h3>
+
+    <p>A good outline contains a few things you do not know yet. These are not holes to be embarrassed about; they are the places where the book is still alive. If you know everything in advance, the writing can become transcription, and transcription is hard to sustain for a year.</p>
+
+    <p>Keep a visible list of unknowns: questions the book must answer, scenes you are not sure how to stage, an argument you suspect is weaker than it looks. Choose one unknown to write toward in each session. The structure holds the book together; the unknowns give you a reason to return.</p>
+
+    <h3 class="section-title">When the plan breaks</h3>
+
+    <p>Plans break. A character refuses to do what the outline requires. An argument that seemed strong in the proposal collapses under research. A subplot becomes more interesting than the main story. This is normal, and it is not evidence that planning was a mistake.</p>
+
+    <p>Watch for the warning signs: boredom with a section you were once excited about; chapters that restate what earlier chapters already established; characters who act stupidly because the plot needs them to; a middle that feels like filler between two better ideas. These are structural signals, not moral failures.</p>
+
+    <p>When the plan breaks, make the smallest change that solves the problem. Often that means keeping the ending and changing the route. Sometimes it means changing the ending and re-outlining the last third. What it rarely means is repainting the entire book at twenty thousand words because one chapter is wrong. Protect the momentum you have. Fix the map, not the whole country.</p>
+
+    <p>Ask two questions of the broken section: What did the reader expect here? What would surprise them in a way that still pays off what the book promised? The answers usually reveal whether you need a new scene, a cut, or a clearer consequence.</p>
+
+    <div class="callout">
+      <span class="callout-label">In practice: a chapter reduced to a job</span>
+      <p>Chapter four of this book is not &ldquo;the chapter about drafting.&rdquo; Its job is narrower: convince you that drafting and editing are separate jobs, then give you rules that keep the draft moving. Every section either supports that job or belongs somewhere else.</p>
+      <p>When a chapter has a job, decisions get easier. A funny aside that does not help the job is cut or moved. A useful example that supports it stays. The chapter stops being a container for everything you know about the subject and becomes a step in the reader&rsquo;s progress.</p>
+    </div>
+
+    <div class="callout callout--exercise">
+      <span class="callout-label">Try this &middot; Twelve cards</span>
+      <p>Take twelve index cards or twelve lines in a document. Write one scene or section per card, using the fields above. Do not aim for a perfect structure. Aim for twelve units that each change something.</p>
+      <p>Lay them out and read the sequence. Mark the card where the book currently has the most energy, and the card where it sags. Move one card. Then write a one-sentence spine for the whole sequence. You now have enough plan to start&mdash;and enough uncertainty to be curious.</p>
+    </div>
+
+    <div class="takeaways">
+      <h3>Key takeaways</h3>
+      <ul>
+        <li>Planning is useful up to the point where the next session becomes obvious; beyond that, it can become avoidance.</li>
+        <li>The spine is the movement of the book, not its table of contents.</li>
+        <li>Plan at the level of scenes and sections, where the actual work happens.</li>
+        <li>Research just in time, and keep a parking lot for everything else.</li>
+        <li>Leave deliberate unknowns so the writing still has discovery in it.</li>
+        <li>When the plan breaks, make the smallest structural change that restores momentum.</li>
+      </ul>
+    </div>
+
+    <footer class="page-footer">
+      <span>The Writing Habit</span>
+      <span>Chapter Three</span>
+    </footer>
+  </section>
+
+  <!-- ================= CHAPTER 4 ================= -->
+  <section class="page chapter" id="chapter-4" aria-labelledby="chapter-4-title">
+    <header class="chapter-head">
+      <p class="chapter-eyebrow">Chapter Four</p>
+      <span class="chapter-numeral" aria-hidden="true">04</span>
+      <h2 class="chapter-title" id="chapter-4-title">The First Draft Is Supposed to Be Bad</h2>
+      <p class="chapter-standfirst">A first draft is not a bad book. It is the raw material without which no good book can exist.</p>
+    </header>
+
+    <p class="lead dropcap">The blank page is not the real enemy. The real enemy is the belief that the first sentence must be worth keeping. That belief turns every sentence into a test, and every test into a reason to stop. The writers who finish are not the ones who produce perfect first sentences. They are the ones who have learned to produce imperfect ones quickly enough to find the good ones later.</p>
+
+    <p>This chapter is about the drafting phase: the stretch between a plan and a complete manuscript. Its central claim is simple. Drafting and editing are different jobs, and confusing them is the most common reason a book stalls.</p>
+
+    <h3 class="section-title">Two jobs, one desk</h3>
+
+    <p>Drafting is generative. It asks what could happen, what the argument needs next, what this character would do under pressure. Editing is evaluative. It asks whether the sentence is clear, whether the section earns its place, whether the claim is supported. Both are necessary. They are not compatible at the same moment.</p>
+
+    <p>When you edit while drafting, you apply a standard the material cannot yet meet. A half-formed scene looks bad next to a finished chapter you admire. A rough argument looks weak next to the version you imagined. So you stop to fix it, and the forward motion dies. The draft becomes a series of polished fragments with no connective tissue.</p>
+
+    <p>Give the draft one job: to exist. A draft is allowed to be clumsy, repetitive, uncertain, and incomplete. It is not allowed to be blank. You cannot revise a page you have not written, and you cannot discover the real shape of the book until there is enough material to see it.</p>
+
+    <h3 class="section-title">The ugly draft contract</h3>
+
+    <p>Make yourself a contract before you begin. It does not need to be solemn. It needs to be clear enough to consult when you are tempted to break it.</p>
+
+    <ol class="steps">
+      <li><strong>I will write forward even when I know the sentence is weak.</strong> The weak sentence can be fixed. The missing sentence delays everything after it.</li>
+      <li><strong>I will use [TK] for anything I do not have.</strong> A fact, a name, a transition, a better verb&mdash;mark it and keep moving. [TK] is a promise to return, not a failure.</li>
+      <li><strong>I will keep a &ldquo;fix later&rdquo; list instead of fixing now.</strong> One line per problem. The list protects the drafting session and gives the editing session a starting point.</li>
+      <li><strong>I will not reread from page one every session.</strong> Reread the last paragraph to find your place, then move. Reading the whole draft each time is a sophisticated form of procrastination.</li>
+      <li><strong>I will count sessions, not judge pages.</strong> The session is the unit you control. The quality of the pages is a question for later.</li>
+      <li><strong>I will not show anyone this draft yet.</strong> Early feedback shapes the book toward someone else&rsquo;s expectations before you know your own. Wait until there is a whole to respond to.</li>
+      <li><strong>I will finish even if the ending is wrong.</strong> A wrong ending can be rewritten. An unfinished book cannot be evaluated.</li>
+    </ol>
+
+    <h3 class="section-title">Momentum beats quality</h3>
+
+    <p>Momentum is not a motivational slogan. It is a practical property of a draft. When you keep moving, each scene leaves a hook for the next one. You know what the character wants because you just wrote the scene where she admitted it. You know what the argument needs because you just wrote the section that exposed its weakness.</p>
+
+    <p>When you stop to polish, you break that chain. The next session begins with a reread, then a revision, then a doubt about the whole direction. The book becomes a series of isolated passages, each judged against an impossible standard, none of them connected.</p>
+
+    <p>There is a time for quality. It is called revision, and it works far better when there is a complete draft to revise. A rough whole is more useful than a perfect fragment. The whole tells you what the fragments are for.</p>
+
+    <h3 class="section-title">Set a scene target, not just a word count</h3>
+
+    <p>Word counts are useful for rhythm. They give a session a shape and make progress visible on days when the work feels formless. But a word count can also encourage padding. If the target is five hundred words and the scene is finished in three hundred, the temptation is to add a paragraph that does not belong.</p>
+
+    <p>Pair the word count with a scene target. &ldquo;Finish the argument in this section&rdquo; or &ldquo;get her to the station and let him speak&rdquo; is a better unit of progress than a number. When the scene is done, stop, even if you are under the word count. When the scene needs more room, keep going, even if you are over it.</p>
+
+    <p>The best session ends with a clear accomplishment and a clear next step. That combination is worth more than a perfect daily average.</p>
+
+    <h3 class="section-title">The five-minute bridge</h3>
+
+    <p>Getting stuck is normal. The mistake is treating it as a signal to stop. Most stuckness is a problem with the next sentence, not the whole book. Build a small set of bridges you can try for five minutes before you decide the session is over.</p>
+
+    <ul class="book-list">
+      <li><strong>Write the next physical action.</strong> Not the meaning of the scene&mdash;the action. She opens the door. He puts down the cup. The room is cold. Action gives the imagination something to follow.</li>
+      <li><strong>Interview the character or the idea.</strong> Ask: What do you want right now? What are you afraid I will make you do? What would you never say out loud? Write the answer in their voice, then delete the interview and keep the insight.</li>
+      <li><strong>Write the scene badly on purpose.</strong> Give yourself permission to write the version you would be embarrassed to show anyone. Bad writing is easier to fix than no writing.</li>
+      <li><strong>Skip ahead.</strong> Move to the scene you are excited about. The gap can be filled later. Momentum matters more than order in a first draft.</li>
+      <li><strong>Explain the problem in plain language.</strong> Write: &ldquo;I am stuck because I don&rsquo;t know whether she has already told him about the money.&rdquo; The sentence often contains the answer. Then delete the explanation and write the scene.</li>
+    </ul>
+
+    <p>Choose one bridge and use it for five minutes. If it does not work, try another. What you are avoiding is not the difficulty of the sentence; it is the decision about what happens next. Make any decision, even a wrong one, and keep moving.</p>
+
+    <h3 class="section-title">The inner critic needs a calendar</h3>
+
+    <p>The inner critic is not a sign that you are untalented. It is a sign that you can evaluate, which is a useful skill in the right season. The problem is that it arrives during the drafting season, uninvited, with opinions.</p>
+
+    <p>Do not argue with it mid-draft. Write the criticism down. &ldquo;This chapter is boring.&rdquo; &ldquo;The argument is too obvious.&rdquo; &ldquo;The voice sounds like a bad podcast.&rdquo; Put it on the fix-later list or in a note. Then schedule a time to consider it. Giving the critic an appointment acknowledges the concern without letting it take over the session.</p>
+
+    <p>Learn to distinguish signal from fear. Signal sounds specific: <em>I don&rsquo;t understand why she agrees to go</em>, or <em>this section repeats the previous one</em>. Fear sounds global: <em>this is bad</em>, <em>I am not a writer</em>, <em>no one will care</em>. Specific problems can be fixed. Global judgments can only be postponed.</p>
+
+    <h3 class="section-title">The middle is where books die</h3>
+
+    <p>The beginning has energy because everything is still possible. The ending has energy because it is in sight. The middle is where the book has to justify itself. The initial idea has been used up, the ending is still far away, and the scenes begin to blur.</p>
+
+    <p>Middle sag has recognizable symptoms: the stakes become vague, subplots multiply, the protagonist keeps reacting instead of deciding, and the reader is told things are important rather than shown why. The writer feels bored, which is often a signal that the book is repeating itself.</p>
+
+    <p>Treat the middle as a structural problem, not a motivation problem. Return to the spine. Cut a subplot that does not complicate the main desire. Raise a cost. Add a deadline. Make a character choose between two things they cannot both have. Keep a simple middle map: the promises you have made to the reader and the promises you have paid off. If the map is all promises and no payments, the middle will feel like delay.</p>
+
+    <h3 class="section-title">Finishing the draft</h3>
+
+    <p>The last ten percent of a draft is disproportionately hard. The end is close enough to judge and far enough to feel unearned. Many writers stall here and start a new project, which is a way of avoiding the judgment the ending will require.</p>
+
+    <p>Write the ending even if it is wrong. A wrong ending gives you something to react to. You may discover that the book was always heading somewhere else, and the wrong ending is the evidence. Then rewrite it. The point is to complete the arc so the draft becomes a whole.</p>
+
+    <p>When you reach the end, declare it &ldquo;draft zero&rdquo; and stop. Do not start revising the same day. Do not send it to a friend. Do not decide it is terrible. Put it away for a week or two and work on something else. The cooling-off period is part of the method, not a reward. It gives you the distance you need to read the book as a reader rather than as the person who just survived writing it.</p>
+
+    <div class="callout">
+      <span class="callout-label">In practice: the sentence you leave behind</span>
+      <p>End each session in the middle of a sentence, with a note about where it was going. Tomorrow, you do not have to decide what to write. You only have to finish the sentence you already started. The decision was made yesterday, by a version of you who still had momentum.</p>
+      <p>This is a small trick with a large effect. It lowers the cost of starting, which is the only cost that reliably stops a practice.</p>
+    </div>
+
+    <div class="callout callout--exercise">
+      <span class="callout-label">Try this &middot; A seven-day sprint</span>
+      <p><strong>Day one:</strong> choose five scenes or sections and write one line about what changes in each. <strong>Days two to six:</strong> write for thirty minutes a day, forward only. No rereading from the beginning, no polishing. <strong>Day seven:</strong> read what you have without editing it. Make a list of what is missing and what you are curious about.</p>
+      <p>At the end, compare the draft to the plan. Do not judge the prose. Judge whether the book moved. Then choose the next five units and repeat.</p>
+    </div>
+
+    <div class="takeaways">
+      <h3>Key takeaways</h3>
+      <ul>
+        <li>Drafting and editing are separate jobs; doing them together slows both.</li>
+        <li>The first draft&rsquo;s only obligation is to exist.</li>
+        <li>Write forward, use [TK], and keep a fix-later list.</li>
+        <li>When stuck, make a decision and keep moving rather than waiting for clarity.</li>
+        <li>Give the inner critic a scheduled appointment instead of an open microphone.</li>
+        <li>Finish the draft, even with a wrong ending, then let it cool before revising.</li>
+      </ul>
+    </div>
+
+    <footer class="page-footer">
+      <span>The Writing Habit</span>
+      <span>Chapter Four</span>
+    </footer>
+  </section>
+
+  <!-- ================= CHAPTER 5 ================= -->
+  <section class="page chapter" id="chapter-5" aria-labelledby="chapter-5-title">
+    <header class="chapter-head">
+      <p class="chapter-eyebrow">Chapter Five</p>
+      <span class="chapter-numeral" aria-hidden="true">05</span>
+      <h2 class="chapter-title" id="chapter-5-title">Making It Vivid</h2>
+      <p class="chapter-standfirst">Craft is not decoration. It is the set of choices that let a reader see, feel, and follow.</p>
+    </header>
+
+    <p class="lead dropcap">A reader does not experience your outline, your themes, or your intentions. They experience one sentence at a time, in order, without the benefit of the notes in your head. Craft is the discipline of making that experience clear and alive. It is not about sounding literary. It is about removing everything that stands between the reader and the thing you are trying to show them.</p>
+
+    <p>This chapter moves from the sentence outward: verbs and nouns, detail and scene, dialogue and rhythm. None of it replaces the structural work of the earlier chapters. A beautifully written scene in a book that is going nowhere is still a scene in a book that is going nowhere. But once the structure holds, craft is what makes the reader want to keep going.</p>
+
+    <h3 class="section-title">Clarity is the first luxury</h3>
+
+    <p>If a sentence has to be read twice, something has gone wrong. That does not mean the idea is simple. It means the sentence is carrying more weight than its shape can bear. Clarity is not the opposite of depth; it is the condition that lets depth arrive.</p>
+
+    <p>Most unclear sentences share a common problem: the actor has been removed from the subject, and the action has been turned into an abstract noun. Consider:</p>
+
+    <div class="callout">
+      <span class="callout-label">Before and after</span>
+      <p><strong>Before:</strong> The implementation of the new scheduling process resulted in a significant improvement in the efficiency of the team&rsquo;s workflow, which enabled a reduction in the amount of time spent on administrative tasks.</p>
+      <p><strong>After:</strong> The team changed how it scheduled its week. Requests moved faster, and the paperwork that used to eat Friday afternoons nearly disappeared.</p>
+    </div>
+
+    <p>The second version is not simpler because the idea is simpler. It is clearer because the actors are present, the verbs are doing work, and the abstractions have been replaced with things a reader can picture. &ldquo;Implementation,&rdquo; &ldquo;efficiency,&rdquo; and &ldquo;reduction&rdquo; are not wrong words. They are just doing jobs that stronger words could do better.</p>
+
+    <h3 class="section-title">Verbs do the work</h3>
+
+    <p>Verbs are the engine of a sentence. When they are weak, writers often compensate with adverbs, which is like pushing a car and honking. &ldquo;She walked quickly&rdquo; can become &ldquo;she hurried&rdquo; or &ldquo;she strode.&rdquo; &ldquo;He said angrily&rdquo; can become &ldquo;he snapped.&rdquo; The replacement is not always better&mdash;sometimes the adverb carries a nuance the verb misses&mdash;but the exercise forces you to ask what the action actually is.</p>
+
+    <p>Watch for nominalizations: verbs that have been turned into nouns. &ldquo;The decision was made&rdquo; hides who decided. &ldquo;The implementation of the policy&rdquo; hides who implemented it. &ldquo;There was an improvement&rdquo; hides what improved. Find the buried action and put it back in the verb.</p>
+
+    <p>Also watch for &ldquo;there is&rdquo; and &ldquo;it is&rdquo; openings. They delay the subject and flatten the sentence. &ldquo;There is a reason the book fails&rdquo; becomes &ldquo;The book fails for a reason.&rdquo; &ldquo;It is important to note that&rdquo; usually becomes nothing at all.</p>
+
+    <p>None of this is an absolute rule. Passive voice has legitimate uses: when the actor is unknown, unimportant, or deliberately hidden. The point is to choose it, not to drift into it.</p>
+
+    <h3 class="section-title">Concrete nouns, specific detail</h3>
+
+    <p>Abstraction is efficient and forgettable. Concreteness is slower and memorable. &ldquo;Tree&rdquo; gives the reader a category. &ldquo;Plane tree&rdquo; gives them a shape, a bark, a shade. &ldquo;Food&rdquo; is a concept. &ldquo;Cold rice and pickled plum&rdquo; is a meal.</p>
+
+    <p>Specific detail creates presence because it gives the reader&rsquo;s imagination something to hold. It also signals that the writer has been paying attention. A single precise detail can do more than five adjectives. &ldquo;The office was depressing&rdquo; tells the reader what to feel. &ldquo;The carpet had a dark track worn from the door to the copier&rdquo; lets them feel it for themselves.</p>
+
+    <p>But detail is not a shopping list. Adding sensory information to every sentence does not make prose vivid; it makes it crowded. Choose the detail that carries meaning in this moment. A character notices the worn carpet because she is thinking about staying in a job she has outgrown. The detail is not decoration; it is characterization.</p>
+
+    <h3 class="section-title">Showing and telling are a dial</h3>
+
+    <p>&ldquo;Show, don&rsquo;t tell&rdquo; is useful advice that has been repeated into uselessness. Some things should be shown. Some things should be told. A book that dramatizes everything becomes exhausting; a book that summarizes everything becomes distant. The skill is knowing which mode the moment needs.</p>
+
+    <p>Scene is immersive. It puts the reader in a place with a person who wants something and encounters resistance. Summary is efficient. It covers time, context, and information that the reader needs but does not need to live through. A funeral can be summarized in a sentence or staged over five pages. The choice depends on what the book is about.</p>
+
+    <p>Show the moments where something changes. Summarize the passages that get the reader to the next moment of change. If a scene does not alter the reader&rsquo;s understanding, the character&rsquo;s situation, or the argument&rsquo;s direction, it may be summary wearing a costume.</p>
+
+    <h3 class="section-title">Build a scene in four beats</h3>
+
+    <p>Most scenes can be understood through four elements: place, desire, obstacle, and turn. The place grounds the reader. The desire gives the scene direction. The obstacle creates pressure. The turn changes something&mdash;small or large&mdash;so the scene is not static.</p>
+
+    <div class="callout">
+      <span class="callout-label">A scene in miniature</span>
+      <p>At the counter, Elias counted the coins twice. The clerk had already pushed the receipt across the laminate. &ldquo;It&rsquo;s short,&rdquo; she said, not unkindly. He put the bread back and kept the milk. Outside, the rain had started again, and he stood under the awning with the bag against his chest, as if it might be taken from him too.</p>
+    </div>
+
+    <p>The place is the counter and the rain. The desire is to buy groceries. The obstacle is the missing money. The turn is the small humiliation of putting the bread back&mdash;and the gesture of holding the bag as if it might be taken. Nothing dramatic happens, but something changes in the reader&rsquo;s understanding of Elias&rsquo;s situation. That is enough for a scene.</p>
+
+    <p>When a scene feels flat, check which beat is missing. Often there is a place and a conversation but no obstacle, or an obstacle but no turn. A scene without a turn is a report.</p>
+
+    <h3 class="section-title">Dialogue that earns its space</h3>
+
+    <p>Dialogue is expensive. It takes up space, slows the pace, and asks the reader to infer tone from text. Every line should do at least one of three things: reveal character, advance conflict, or deliver information the reader needs in a way that feels natural.</p>
+
+    <p>Cut the greetings. Cut the throat-clearing. Start where the pressure starts. &ldquo;Hello, how are you?&rdquo; &ldquo;Fine, and you?&rdquo; is how people talk and how scenes die. Enter the conversation after the pleasantries, or make the pleasantries carry subtext.</p>
+
+    <p>Let characters talk past each other sometimes. Real conversation is full of misdirection, interruption, and things left unsaid. Subtext&mdash;what a character means but does not say&mdash;is often more revealing than a direct statement. If a character says, &ldquo;I&rsquo;m fine,&rdquo; the reader should be able to hear whether that is true.</p>
+
+    <p>Use &ldquo;said&rdquo; more than you think you should. It is nearly invisible, which is what you want. Elaborate tags (&ldquo;he interjected,&rdquo; &ldquo;she opined&rdquo;) draw attention to the writer. Adverbs in tags (&ldquo;she said angrily&rdquo;) often repeat what the line already conveys.</p>
+
+    <h3 class="section-title">Rhythm and the read-aloud test</h3>
+
+    <p>Prose has a pulse. A page of sentences with the same length and shape becomes a drone, no matter how interesting the content. Vary the rhythm deliberately. Follow a long, winding sentence with a short one. Let a paragraph end on a strong word.</p>
+
+    <p>Read your work aloud. This is not a metaphor. Your ear catches things your eye forgives: accidental rhymes, repeated sounds, sentences that run out of breath, transitions that clunk. If you stumble while reading, the reader will stumble too.</p>
+
+    <p>Punctuation is pacing. A comma is a small pause, a period is a full stop, a dash is a turn. Use them to control how the sentence moves, not to decorate it. If a sentence needs three dashes and two semicolons to survive, it probably needs to be two sentences.</p>
+
+    <h3 class="section-title">Transitions in nonfiction</h3>
+
+    <p>Nonfiction has a particular challenge: the reader needs to know where they are and why the next section follows. Signposting helps, but clumsy signposting reads like a corporate presentation. &ldquo;In this section, we will examine&hellip;&rdquo; announces the container instead of carrying the idea.</p>
+
+    <p>Better transitions carry an argument. &ldquo;But that advice assumes you have uninterrupted time.&rdquo; &ldquo;The harder question is what happens when the plan fails.&rdquo; &ldquo;Consider the opposite case.&rdquo; These sentences do two jobs at once: they move the reader and they make a claim.</p>
+
+    <p>Use headings as transitions too. A heading should tell the reader what the next section will do, not merely name its topic. &ldquo;Scope is a kindness&rdquo; does more than &ldquo;Scope.&rdquo; It makes a promise about the argument that follows.</p>
+
+    <div class="callout callout--exercise">
+      <span class="callout-label">Try this &middot; Revise two hundred words</span>
+      <p>Take two hundred words from your draft. Read them once for sense. Then read them again with a pencil, looking for three things: every form of the verb <em>to be</em>, every adverb, and every abstract noun.</p>
+      <p>Rewrite five sentences so that an actor does something concrete. Do not try to make the prose fancy. Try to make it impossible to misunderstand. Read the result aloud. Keep what got clearer; revert what got louder.</p>
+    </div>
+
+    <div class="takeaways">
+      <h3>Key takeaways</h3>
+      <ul>
+        <li>Clarity is not the opposite of depth; it is how depth reaches the reader.</li>
+        <li>Put actors in subjects and actions in verbs; cut the abstractions that hide both.</li>
+        <li>Specific detail creates presence, but only the detail that carries meaning.</li>
+        <li>Scene and summary are tools to be chosen, not a moral hierarchy.</li>
+        <li>Every scene needs a turn; every line of dialogue needs a job.</li>
+        <li>Read aloud to hear rhythm, repetition, and sentences that have lost their breath.</li>
+      </ul>
+    </div>
+
+    <footer class="page-footer">
+      <span>The Writing Habit</span>
+      <span>Chapter Five</span>
+    </footer>
+  </section>
+
+  <!-- ================= CHAPTER 6 ================= -->
+  <section class="page chapter" id="chapter-6" aria-labelledby="chapter-6-title">
+    <header class="chapter-head">
+      <p class="chapter-eyebrow">Chapter Six</p>
+      <span class="chapter-numeral" aria-hidden="true">06</span>
+      <h2 class="chapter-title" id="chapter-6-title">Voice, Style, and the Sound of You</h2>
+      <p class="chapter-standfirst">Voice is what remains when you stop trying to sound like a writer and start trying to be understood.</p>
+    </header>
+
+    <p class="lead dropcap">Voice is often treated as a mystery, something you either have or do not. In practice, it is a pattern of choices. The words you reach for, the length of your sentences, the distance you keep from the reader, the things you find funny, the details you notice&mdash;together these create the impression of a person on the page. You can shape that impression without inventing a personality.</p>
+
+    <p>The goal is not a voice that announces itself on every line. It is a voice that fits the book: clear enough to trust, distinctive enough to remember, and consistent enough that the reader stops noticing it and starts hearing the ideas.</p>
+
+    <h3 class="section-title">Voice is a pattern of choices</h3>
+
+    <p>Think of voice as a set of levers. <strong>Diction</strong> is the level of vocabulary: plain, technical, lyrical, colloquial. <strong>Syntax</strong> is the shape of sentences: short and declarative, long and accumulating, fragmentary, balanced. <strong>Distance</strong> is how close the narrator stands to the reader and the subject: confiding, detached, authoritative, intimate. <strong>Humor</strong> is whether the book is willing to be funny, and at whose expense. <strong>Attention</strong> is what the voice notices and what it ignores.</p>
+
+    <p>No single choice defines a voice. It is the combination, repeated consistently, that creates the effect. A writer who uses plain diction, long sentences, and a confiding distance will sound different from one who uses plain diction, short sentences, and a detached distance&mdash;even if both are writing about the same subject.</p>
+
+    <p>This is good news. You do not have to wait for a voice to descend. You can make decisions, test them on the page, and adjust. The voice will emerge from the accumulation of those decisions.</p>
+
+    <h3 class="section-title">Choose your stance toward the reader</h3>
+
+    <p>Every book implies a relationship. The writer is a guide, a companion, an expert, or a provocateur, and the reader is a traveler, a peer, a student, or a challenger. Each stance has a contract.</p>
+
+    <ul class="book-list">
+      <li><strong>The guide</strong> knows the path and walks it with the reader. &ldquo;Here is what I have learned; let me save you some time.&rdquo; The risk is condescension. The remedy is respect for the reader&rsquo;s intelligence and experience.</li>
+      <li><strong>The companion</strong> is figuring it out alongside the reader. &ldquo;Here is what I noticed; let us think about it together.&rdquo; The risk is vagueness. The remedy is a clear structure and a willingness to arrive somewhere.</li>
+      <li><strong>The expert</strong> presents evidence and method. &ldquo;Here is what the field knows and how to use it.&rdquo; The risk is distance. The remedy is concrete examples and plain language.</li>
+      <li><strong>The provocateur</strong> challenges the reader&rsquo;s assumptions. &ldquo;The thing you believe is the problem.&rdquo; The risk is performance. The remedy is evidence, fairness, and a point beyond the provocation.</li>
+    </ul>
+
+    <p>You can shift stance between chapters, but not between sentences without a reason. A book that is warm and confiding for ten pages and then suddenly bureaucratic feels like a different person entered the room. Consistency is less about a single tone than about a stable relationship.</p>
+
+    <h3 class="section-title">Register and the contract with the reader</h3>
+
+    <p>Register is the level of formality. A memoir can be conversational. A technical guide can be warm but precise. A literary novel can move between lyric and plain. The register should match the promise you made on the cover and in the first pages.</p>
+
+    <p>Problems arise when register shifts without warning. A sudden contraction in a formal argument, a joke in a tragedy, a technical term in a personal essay&mdash;each can be effective if it is deliberate. If it is accidental, it reads as inconsistency, and the reader&rsquo;s trust wobbles.</p>
+
+    <p>Ask of any passage: would the person who wrote the opening pages have written this? If the answer is no, decide whether the book has changed on purpose or the passage has drifted.</p>
+
+    <h3 class="section-title">The tics that weaken prose</h3>
+
+    <p>Most writers have habits they cannot see. These are not failures of talent; they are the residue of how we talk. In prose, they dilute the voice.</p>
+
+    <ul class="book-list">
+      <li><strong>Hedges.</strong> &ldquo;I think,&rdquo; &ldquo;perhaps,&rdquo; &ldquo;somewhat,&rdquo; &ldquo;a bit,&rdquo; &ldquo;it seems.&rdquo; One is a nuance; five in a paragraph is a lack of conviction.</li>
+      <li><strong>Throat-clearing.</strong> &ldquo;It is important to note that,&rdquo; &ldquo;In today&rsquo;s world,&rdquo; &ldquo;When it comes to.&rdquo; These phrases delay the sentence without adding meaning.</li>
+      <li><strong>Clich&eacute;s.</strong> &ldquo;At the end of the day,&rdquo; &ldquo;a double-edged sword,&rdquo; &ldquo;the tip of the iceberg.&rdquo; They are comfortable because they are familiar, which is also why they are invisible.</li>
+      <li><strong>Stacked adverbs.</strong> &ldquo;She quietly, carefully, almost reluctantly closed the door.&rdquo; Choose the one that matters, or find a verb that carries the rest.</li>
+      <li><strong>Abstraction.</strong> &ldquo;Growth,&rdquo; &ldquo;journey,&rdquo; &ldquo;authenticity,&rdquo; &ldquo;impact.&rdquo; Useful words, but they can become a fog. Replace them with the specific thing you mean.</li>
+    </ul>
+
+    <p>Make a personal banned list. Search the draft for each item during revision. The goal is not to eliminate every hedge&mdash;sometimes uncertainty is honest&mdash;but to make the habit visible so you can choose it.</p>
+
+    <h3 class="section-title">Learn by imitation, then leave</h3>
+
+    <p>One of the fastest ways to understand sentence mechanics is to copy a page by hand from a writer you admire. Not to publish it, and not to adopt their voice, but to feel how the sentences are built: where they pause, how they vary, what they leave out. The exercise is closer to learning a piece of music than to imitation.</p>
+
+    <p>Then write your own page on a different subject. Notice what you absorbed&mdash;a sense of rhythm, a way of entering a scene, a habit of ending paragraphs. Keep what serves you. Leave the rest. The goal is range, not disguise.</p>
+
+    <p>Be careful not to confuse pastiche with voice. A paragraph that sounds like someone else is a party trick. A paragraph that sounds like you&mdash;clear, specific, and consistent&mdash;is a contribution.</p>
+
+    <h3 class="section-title">Readability is a courtesy</h3>
+
+    <p>A reader who has to work to understand you is not being challenged; they are being inconvenienced. Readability is not dumbing down. It is respecting the reader&rsquo;s time and attention.</p>
+
+    <p>Keep paragraphs manageable. Define technical terms the first time they appear. Use examples after abstractions. Signpost the structure. Leave white space on the page. Assume an intelligent reader who is busy, not an ignorant one who needs to be impressed.</p>
+
+    <p>Jargon is sometimes necessary, especially in specialist books. The test is whether it saves the reader work or shifts the work onto them. A term that names a precise concept is useful. A term that signals membership in a group is usually a barrier.</p>
+
+    <h3 class="section-title">Build a style sheet</h3>
+
+    <p>A style sheet is a running list of decisions about consistency: spelling variant, capitalization, numbers, hyphenation, terminology, character names, italics, and anything else the book needs to keep straight. Start one on the first day and add to it as you go.</p>
+
+    <p>It saves time later, when you are trying to remember whether the town is &ldquo;Cold Harbor&rdquo; or &ldquo;Cold Harbour,&rdquo; whether the company is &ldquo;the Firm&rdquo; or &ldquo;the firm,&rdquo; and whether you decided to spell out numbers under ten. Give the sheet to your editor and proofreader. Consistency is a quiet form of professionalism, and readers notice its absence even when they cannot name it.</p>
+
+    <div class="callout">
+      <span class="callout-label">Three versions of the same paragraph</span>
+      <p><strong>Plain:</strong> Writing a book takes time. Most people underestimate how long it takes.</p>
+      <p><strong>Warm:</strong> You already know a book takes time. What surprises most writers is how much of that time is spent not writing.</p>
+      <p><strong>Authoritative:</strong> A book is a long project. Treat it as one, and the schedule stops being a mystery.</p>
+      <p>None of these is better in the abstract. The plain version is neutral and efficient. The warm version creates companionship and speaks directly to the reader. The authoritative version makes a claim and offers control. The test is which one keeps the contract the book has already made&mdash;and whether you can sustain it for three hundred pages.</p>
+    </div>
+
+    <div class="callout callout--exercise">
+      <span class="callout-label">Try this &middot; A voice audit</span>
+      <p>Take three hundred words of your own writing. Mark every sentence longer than thirty words. Count the hedges. Read the passage aloud and notice where you run out of breath or lose the thread.</p>
+      <p>Then rewrite one paragraph in a stance that is not your default&mdash;if you usually guide, try companion; if you usually explain, try provoking. Read both versions aloud. Choose the one that fits the book, not the one that sounds most impressive.</p>
+    </div>
+
+    <div class="takeaways">
+      <h3>Key takeaways</h3>
+      <ul>
+        <li>Voice is a consistent pattern of choices, not a mysterious gift.</li>
+        <li>Choose a stance toward the reader and keep the contract it implies.</li>
+        <li>Match register to the book&rsquo;s promise; sudden shifts read as inconsistency.</li>
+        <li>Find your tics, list them, and search for them during revision.</li>
+        <li>Imitation is a useful exercise, not a destination.</li>
+        <li>Readability is a courtesy; clarity is not the same as simplicity.</li>
+      </ul>
+    </div>
+
+    <footer class="page-footer">
+      <span>The Writing Habit</span>
+      <span>Chapter Six</span>
+    </footer>
+  </section>
+
+  <!-- ================= CHAPTER 7 ================= -->
+  <section class="page chapter" id="chapter-7" aria-labelledby="chapter-7-title">
+    <header class="chapter-head">
+      <p class="chapter-eyebrow">Chapter Seven</p>
+      <span class="chapter-numeral" aria-hidden="true">07</span>
+      <h2 class="chapter-title" id="chapter-7-title">Revision: Making the Book Good</h2>
+      <p class="chapter-standfirst">Revision is where a draft becomes a book. It is not polishing sentences; it is making decisions in the right order.</p>
+    </header>
+
+    <p class="lead dropcap">The draft exists. Now the real writing begins. This is the sentence that annoys writers who have just finished a first draft, because it makes the achievement sound like a preliminary. It is not a preliminary. It is a genuine milestone. But a draft is a promise of a book, not yet the book itself, and revision is how the promise is kept.</p>
+
+    <p>The most common revision mistake is doing it in the wrong order. Writers start with commas because commas are manageable. They polish paragraphs they will later delete, and they avoid the larger questions&mdash;whether the chapter has a job, whether the argument holds, whether the ending earns its cost&mdash;because those questions are harder and less satisfying. The result is a manuscript with beautiful sentences and a structure that does not bear weight.</p>
+
+    <h3 class="section-title">Let it cool</h3>
+
+    <p>Do not revise the moment you finish. Put the draft away for a week or two, longer if you can. Work on something else: a short piece, research for the next project, the admin you ignored. The point is to create enough distance that you can read the book as a reader rather than as the person who just survived writing it.</p>
+
+    <p>When you return, read it in one sitting if possible. Not with a red pen&mdash;with a notebook and a single question: <em>What is this book doing?</em> Mark where you get bored, where you get confused, where you feel impatient, and where the book suddenly becomes more than the sum of its parts. Those reactions are your first real feedback.</p>
+
+    <h3 class="section-title">Three passes, in order</h3>
+
+    <p>Revision works best in layers, from largest to smallest. Attempting all three at once is like renovating a house while arguing about the paint colors.</p>
+
+    <ol class="steps">
+      <li><strong>The structural pass.</strong> Does the book keep its promise? Does the spine hold? Does each chapter do a distinct job? Is anything missing, repeated, or in the wrong order? This is where you add, cut, merge, and reorder.</li>
+      <li><strong>The scene and section pass.</strong> Within each unit, does something change? Is the pacing right? Is the point of view consistent? Does the section begin where the pressure begins and end when the change has landed?</li>
+      <li><strong>The line pass.</strong> Sentences, paragraphs, transitions, word choice, rhythm, consistency. This is the pass most people think of as revision, and it is the last one for a reason: line-editing material you may cut is wasted work.</li>
+    </ol>
+
+    <p>You will move back and forth between passes, especially if a line-level problem reveals a structural one. That is fine. The sequence is a default, not a law. What matters is that you do not spend your first week polishing chapter one while a later chapter is still missing.</p>
+
+    <h3 class="section-title">Structural revision</h3>
+
+    <p>Structural revision is where the book becomes a book. Start with the promise: by the end, has the reader arrived where the opening implied they would? If the book promises a practical method, does it deliver one? If it promises a mystery, is there a question worth following and an answer that pays off the clues?</p>
+
+    <p>Then examine the chapters. Each one should have a job that no other chapter does. A chapter that restates an earlier insight is not a chapter; it is a reminder. A chapter that introduces a new subject without connecting it to the spine is a detour. A chapter that promises a payoff and never delivers is a broken contract.</p>
+
+    <p>A reverse outline makes these problems visible. Write one line for each chapter or scene: what happens, what changes, what the reader learns. Then read the list without the manuscript. You will see repetition, gaps, and pacing problems that were invisible while you were inside the prose.</p>
+
+    <p>Pay attention to the midpoint and the ending. The midpoint is where the book&rsquo;s central question should become more complicated, not merely more urgent. The ending is where the cost of the journey should be visible. An ending that arrives without cost feels unearned, even if every sentence is polished.</p>
+
+    <h3 class="section-title">Feedback that helps</h3>
+
+    <p>Feedback is useful when it is specific and about the reader&rsquo;s experience. It is less useful when it is about the reader&rsquo;s preferred version of your book. Ask for the former.</p>
+
+    <p>Choose two or three readers, not twelve. Give them questions: Where did you get bored? Where were you confused? What did you expect to happen next? Which part felt like the author talking to themselves? What would you cut? Ask them to mark the places, not to rewrite the book.</p>
+
+    <p>Separate taste from craft. &ldquo;I don&rsquo;t like stories about the sea&rdquo; is taste. &ldquo;I lost track of who was speaking in chapter six&rdquo; is craft. Taste can be useful information about audience, but it should not automatically change the book. Craft problems usually repeat across readers; that pattern is the signal.</p>
+
+    <p>Do not argue with feedback in the moment. Write it down, thank the reader, and look for the pattern later. If three people are confused by the same transition, the transition is probably unclear, even if you can explain it. The reader does not have your explanation.</p>
+
+    <h3 class="section-title">The line edit</h3>
+
+    <p>Once the structure holds, turn to the sentences. A useful target is to cut about ten percent, not because shorter is always better, but because most drafts contain repetition, throat-clearing, and explanation that the reader does not need.</p>
+
+    <p>Do separate passes for separate problems. One pass for repetition. One for weak verbs and abstractions. One for transitions. One for consistency. Trying to catch everything at once means catching very little.</p>
+
+    <p>Read aloud. Your ear will catch what your eye skips: a sentence that runs out of breath, a phrase repeated three paragraphs apart, a rhythm that has gone flat. Check facts and quotations. Verify names, dates, and titles. Accuracy is part of the reading experience; a single wrong detail can undermine trust in everything else.</p>
+
+    <h3 class="section-title">Proofreading and formatting</h3>
+
+    <p>Proofreading is the last line of defense, not the first. By the time you reach it, the book should be structurally sound and stylistically consistent. Now you are looking for typos, missing words, doubled words, inconsistent capitalization, and formatting errors.</p>
+
+    <p>Spellcheck is not enough. It will miss the wrong word that is spelled correctly. Read aloud, or read backwards sentence by sentence, to break the brain&rsquo;s habit of autocorrecting. Check headings, chapter breaks, the table of contents, and any front or back matter. If you use quotations or images, confirm permissions and credits.</p>
+
+    <p>Formatting is part of readability. Consistent spacing, clear headings, and a sensible hierarchy help the reader move through the book. A manuscript that is hard to navigate feels less professional, even when the prose is strong.</p>
+
+    <h3 class="section-title">When to stop</h3>
+
+    <p>Revision can continue forever because improvement is always possible. At some point, the changes stop solving problems and start creating new ones. Sentences that were clear become self-conscious. Passages that worked are rewritten into something smoother and less alive. This is the signal that you are no longer revising; you are worrying.</p>
+
+    <p>Use three tests. First, the <strong>no-new-problems</strong> test: your last pass fixed more than it broke. Second, the <strong>reader</strong> test: someone can follow the book without you in the room. Third, the <strong>deadline</strong> test: you set a date, and the book is good enough to meet it. Perfection is not a finish line. It is a direction.</p>
+
+    <div class="callout">
+      <span class="callout-label">In practice: the reverse outline</span>
+      <p>A writer reverse-outlines a chapter and finds: an opening about why outlines are boring; a section on why outlines fail; a section on a better outline; a second section on why outlines fail, in different words; a section on cards; and a conclusion. The chapter never shows how to revise an outline after the draft begins, even though the introduction promised it.</p>
+      <p>The diagnosis is clear. One of the &ldquo;why outlines fail&rdquo; sections is repetition, and the promised section is missing. The fix is not to rewrite every sentence. It is to cut one section and add a short one on updating the map. Structure first; prose later.</p>
+    </div>
+
+    <div class="callout callout--exercise">
+      <span class="callout-label">Try this &middot; Build a revision plan</span>
+      <p>Make a table with three columns: <strong>Problem</strong>, <strong>Pass</strong>, <strong>Action</strong>. List five problems you already suspect in your draft&mdash;not sentences you dislike, but things a reader might experience. For each, name the pass it belongs to (structure, scene, line) and one concrete action.</p>
+      <p>Order the list by pass, not by anxiety. Start with the structural problem. Give yourself a session for each action, and do not move to the line edit until the structure is settled.</p>
+    </div>
+
+    <div class="takeaways">
+      <h3>Key takeaways</h3>
+      <ul>
+        <li>Let the draft cool before you judge it.</li>
+        <li>Revise in passes: structure, then scene and section, then line.</li>
+        <li>A reverse outline reveals repetition, gaps, and a weak middle faster than rereading.</li>
+        <li>Ask readers about their experience, not their preferred version of the book.</li>
+        <li>Cut repetition, throat-clearing, and explanation the reader does not need.</li>
+        <li>Stop when revisions stop solving problems and start creating them.</li>
+      </ul>
+    </div>
+
+    <footer class="page-footer">
+      <span>The Writing Habit</span>
+      <span>Chapter Seven</span>
+    </footer>
+  </section>
+
+  <!-- ================= CHAPTER 8 ================= -->
+  <section class="page chapter" id="chapter-8" aria-labelledby="chapter-8-title">
+    <header class="chapter-head">
+      <p class="chapter-eyebrow">Chapter Eight</p>
+      <span class="chapter-numeral" aria-hidden="true">08</span>
+      <h2 class="chapter-title" id="chapter-8-title">Finishing: From Manuscript to Book</h2>
+      <p class="chapter-standfirst">Finishing is not a mood. It is a decision you make before you are tired, and then keep.</p>
+    </header>
+
+    <p class="lead dropcap">There is a strange moment after revision when the book is technically done and emotionally unfinished. The pages are there. The structure holds. But the book keeps expanding in your mind, because &ldquo;done&rdquo; was never defined. Without a finish line, every manuscript can absorb another month, another chapter, another round of second-guessing.</p>
+
+    <p>This final chapter is about crossing the line. It covers how to define done, how to choose a path from manuscript to book, and how to begin the next project without waiting for the first one to feel perfect. It is also about the quieter question underneath all of it: what do you want the book to do, and what will you do after it does?</p>
+
+    <h3 class="section-title">Define done in advance</h3>
+
+    <p>A finish line is a document, not a feeling. Write it before you are exhausted, when you can still think clearly about what the book needs and what it does not. Include the non-negotiables and, just as importantly, the things you are choosing not to require.</p>
+
+    <p>A useful finish line has five parts:</p>
+
+    <ol class="steps">
+      <li><strong>The shape.</strong> A word count range, a chapter count, a complete beginning, middle, and end. Ranges are better than exact numbers because books breathe.</li>
+      <li><strong>The quality bar.</strong> What must be true? Every chapter has a job. The argument holds. A reader can follow it without you. Two trusted readers have responded to the whole.</li>
+      <li><strong>The production tasks.</strong> Proofreading, formatting, cover, metadata, files. These are not writing, but they are part of finishing.</li>
+      <li><strong>The date.</strong> A real date, with a consequence attached. A launch, a submission window, a printed copy for someone you love.</li>
+      <li><strong>The exclusions.</strong> What you are not doing this time. Not every marketing platform. Not a perfect ending. Not a blurb from someone famous. Naming the exclusions prevents the finish line from moving every time you learn about a new possibility.</li>
+    </ol>
+
+    <p>When you reach the line, stop. Not because the book is perfect, but because you decided in advance what enough would mean. A finished book can be revised in a second edition. An unfinished one cannot be read.</p>
+
+    <h3 class="section-title">Choose a path with your eyes open</h3>
+
+    <p>There is no morally superior route to publication. Traditional, self-published, hybrid, and private books can all reach readers. The right choice depends on your goals, temperament, resources, and the kind of book you have written. What matters is that you understand the trade-offs before you commit.</p>
+
+    <div class="table-wrap">
+      <table class="data-table">
+        <thead>
+          <tr>
+            <th scope="col">Path</th>
+            <th scope="col">Control</th>
+            <th scope="col">Timeline</th>
+            <th scope="col">Upfront cost</th>
+            <th scope="col">Often suits</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>Traditional</td>
+            <td>Shared with publisher</td>
+            <td>Long, with little certainty</td>
+            <td>No fee to the author at a reputable press</td>
+            <td>Writers who want a publishing team, distribution, and editorial gatekeeping</td>
+          </tr>
+          <tr>
+            <td>Self-publishing</td>
+            <td>High</td>
+            <td>Shorter, set by you</td>
+            <td>Variable; editing, cover, and formatting are real costs</td>
+            <td>Writers who want control and are willing to manage production</td>
+          </tr>
+          <tr>
+            <td>Hybrid</td>
+            <td>Mixed</td>
+            <td>Moderate</td>
+            <td>Fee-based</td>
+            <td>Writers who want paid expertise while keeping more control</td>
+          </tr>
+          <tr>
+            <td>Private or limited</td>
+            <td>Full</td>
+            <td>Immediate</td>
+            <td>Low to moderate</td>
+            <td>Family histories, legacy projects, internal guides, and community books</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h3 class="section-title">Traditional publishing, plainly</h3>
+
+    <p>Traditional publishing usually means finding an agent, who submits the manuscript to editors at publishing houses, who bring it to an acquisitions meeting. Nonfiction is often sold on a proposal rather than a complete manuscript; fiction usually needs the whole novel. The process is slow, the competition is real, and rejection is a normal part of it, not a verdict on your worth.</p>
+
+    <p>What you control is the quality of the work, the care of your submission list, the professionalism of your materials, and your willingness to keep writing while you wait. What you do not control is timing, taste, or the market. A good book can go unpublished; a published book is not automatically a good one. Keep the two facts in view and neither will distort your decisions.</p>
+
+    <p>If you choose this path, research agents who represent your kind of book, follow their submission guidelines exactly, and keep a simple record of what was sent where. Then start the next project. Waiting is easier when you are not idle.</p>
+
+    <h3 class="section-title">Self-publishing, plainly</h3>
+
+    <p>Self-publishing makes you the project manager. You are responsible for editing, cover design, interior layout, file conversion, distribution, metadata, pricing, and the launch. That is a lot of work, and some of it is better hired out. The control is genuine, and so is the workload.</p>
+
+    <p>The biggest risk is not that readers will reject a self-published book. It is that the book will be under-edited, poorly formatted, or hard to find, and the writer will conclude that self-publishing does not work. It can work. It requires the same standard of quality as any other path, plus a willingness to learn the production side or pay someone who already knows it.</p>
+
+    <p>Start with the essentials: a professional edit, a cover that reads clearly at thumbnail size, clean formatting, a clear description, and a price that makes sense for your genre and length. Then learn the rest as you go. You do not need to master every platform before you publish the first book.</p>
+
+    <h3 class="section-title">Hybrid and private paths</h3>
+
+    <p>Hybrid publishing is a broad label. It can mean a publisher that shares costs and revenue, or a service provider that offers editing, design, and distribution for a fee. The quality and ethics vary widely. Ask what you are paying for, who owns the rights, how royalties work, and what happens if you want to leave. A legitimate hybrid arrangement should be transparent about all four.</p>
+
+    <p>Private publishing is often overlooked and often the right choice. A family history, a memoir for a small circle, an internal guide for a team, a community cookbook&mdash;these books have readers even if they never appear in a bookstore. Define the audience, choose a simple production path, and give the book the care it deserves. A small audience is still an audience.</p>
+
+    <h3 class="section-title">A launch is a series of small, clear acts</h3>
+
+    <p>Launch advice can become a second job. You do not need a complex funnel, a daily content calendar, or a personal brand to introduce a book to readers. You need clarity and a few deliberate acts.</p>
+
+    <ul class="book-list">
+      <li><strong>One sentence.</strong> Be able to say what the book is, who it is for, and why it matters, without a script.</li>
+      <li><strong>One page.</strong> A simple place where interested readers can learn more and get the book. It does not need to be elaborate.</li>
+      <li><strong>A few champions.</strong> People who already trust you and will tell others. Ask them directly, and make it easy for them to help.</li>
+      <li><strong>An event or a moment.</strong> A reading, a conversation, a launch note, a small gathering. Something that marks the book as real.</li>
+      <li><strong>A follow-up.</strong> Most attention arrives in waves. Stay available for the readers who come later.</li>
+    </ul>
+
+    <p>Do not confuse visibility with worth. A quiet book that reaches the right readers can matter more than a loud one that reaches no one. Measure the launch by whether the book found its people, not by whether it briefly occupied a feed.</p>
+
+    <h3 class="section-title">The next book</h3>
+
+    <p>Finishing changes your sense of what is possible. The first book is proof that the process works&mdash;that the ordinary sessions accumulate, that the middle can be survived, that the ending can be written and rewritten. The second book is easier in some ways and harder in others. You know more, which means you can see more of what might go wrong.</p>
+
+    <p>Keep the practice. The same window, the same minimum session, the same separation of drafting and editing. The subject may change; the discipline does not. Start before the launch dust settles, even if the new project is only a page of notes. Momentum is easier to maintain than to rebuild.</p>
+
+    <h3 class="section-title">The quiet part</h3>
+
+    <p>Ambition is useful. It gets you to the desk, pushes you to revise one more time, and makes you care about the reader. But ambition can also turn the book into a verdict on your life. If it sells, you are worthy; if it does not, you are not. That is a terrible deal for a piece of work you spent a year making.</p>
+
+    <p>The book is a thing you made. It is not a measure of your value. It may change your life in ways you did not predict, or it may change a few readers in ways you never see. Both are real outcomes. The practice&mdash;the attention, the discipline, the willingness to make something and improve it&mdash;is the part that stays with you.</p>
+
+    <p>Finish the book. Then write the next one. That is the whole secret, and it is not a secret at all.</p>
+
+    <div class="callout">
+      <span class="callout-label">In practice: a finish line that holds</span>
+      <p><strong>Shape:</strong> 55,000&ndash;65,000 words; the planned chapters; a complete arc.<br>
+      <strong>Quality:</strong> every chapter has a job; two readers have responded to the whole; a professional proofread is complete.<br>
+      <strong>Production:</strong> cover chosen, files formatted, description written.<br>
+      <strong>Date:</strong> a specific launch or submission date, with a real consequence.<br>
+      <strong>Not required:</strong> a perfect ending, a famous blurb, every platform, or a launch that looks like someone else&rsquo;s.</p>
+      <p>The exclusions are the part that keeps the line from moving. Without them, every new piece of advice becomes another reason to delay.</p>
+    </div>
+
+    <div class="callout callout--exercise">
+      <span class="callout-label">Try this &middot; Write your finish line</span>
+      <p>Write the five parts of your finish line on one page: shape, quality bar, production tasks, date, and exclusions. Then choose the path that fits this book&mdash;not the path that sounds most prestigious or most independent.</p>
+      <p>Put the date somewhere visible. Tell one person. The book is no longer an idea; it is a project with an end.</p>
+    </div>
+
+    <div class="takeaways">
+      <h3>Key takeaways</h3>
+      <ul>
+        <li>&ldquo;Done&rdquo; must be defined before you are tired, or it will keep moving.</li>
+        <li>No publishing path is morally superior; choose the one that fits your goals and resources.</li>
+        <li>Traditional publishing rewards patience and professionalism; rejection is not a verdict.</li>
+        <li>Self-publishing trades institutional support for control and a production workload.</li>
+        <li>A launch is a few clear acts, not a second career.</li>
+        <li>The book is something you made, not a measure of your worth.</li>
+      </ul>
+    </div>
+
+    <footer class="page-footer">
+      <span>The Writing Habit</span>
+      <span>Chapter Eight</span>
+    </footer>
+  </section>
+
+  <!-- ================= CONCLUSION ================= -->
+  <section class="page conclusion" id="conclusion" aria-labelledby="conclusion-title">
+    <header class="chapter-head">
+      <p class="chapter-eyebrow">Conclusion</p>
+      <span class="chapter-numeral" aria-hidden="true">09</span>
+      <h2 class="chapter-title" id="conclusion-title">The Last Page Is a Beginning</h2>
+      <p class="chapter-standfirst">You have the method. What remains is the ordinary hour in which you use it.</p>
+    </header>
+
+    <p class="lead dropcap">A book about writing ends where the writing begins. You have read the sequence: decide, practice, plan, draft, craft, revise, finish. None of it is exotic. None of it requires a different personality or a quieter life. It requires a series of ordinary hours, protected and used.</p>
+
+    <div class="pullquote">
+      <p>A finished book is not a perfect book. It is a promise kept in public.</p>
+    </div>
+
+    <p>Look back at the path. In the beginning, you traded a subject for a premise and an audience for a reader. You gave the book edges. You built a practice around the time you actually have, not the time you wish you had. You planned enough to start and left room to discover. You wrote forward when the pages were bad, kept a list of what to fix later, and finished a draft that was allowed to be imperfect.</p>
+
+    <p>Then you learned to make it vivid: actors in subjects, actions in verbs, detail that carries meaning, scenes with a turn, dialogue that earns its space. You found a voice by making consistent choices rather than performing a personality. You revised in layers&mdash;structure, scene, line&mdash;and asked readers about their experience instead of their preferred version of your book. You defined done, chose a path, and crossed the line.</p>
+
+    <p>The through-line is not inspiration. It is decision-making in the presence of resistance. Every phase asks you to choose before you feel ready: a premise before you know the whole book, a session before you feel like writing, a scene before you understand it, a cut before you are sure, a finish line before you are finished. The confidence comes after the decision, not before it.</p>
+
+    <h3 class="section-title">Start with one ordinary hour</h3>
+
+    <p>If you do only a few things after closing this book, make them these. Open your one-page brief and read it aloud. Put three writing sessions in your calendar, with a specific task for each. Write two hundred words in the first session, and do not reread them until the week is over.</p>
+
+    <p>That is enough to begin. Not enough to finish, but enough to stop the project from being theoretical. The rest is repetition, adjustment, and the slow accumulation of pages.</p>
+
+    <h3 class="section-title">A first month, roughly</h3>
+
+    <ul class="book-list">
+      <li><strong>Week one:</strong> write or revise the one-page brief. Choose one reader, one promise, and one boundary. Say the premise out loud to someone.</li>
+      <li><strong>Week two:</strong> build a twelve-card outline and choose three writing sessions. Draft the first unit, even if it is rough.</li>
+      <li><strong>Week three:</strong> keep the sessions. Draft two more units. Use [TK] for anything you do not know. Do not edit.</li>
+      <li><strong>Week four:</strong> read what you have. Make a fix-later list. Choose the next three units and set the next month&rsquo;s sessions.</li>
+    </ul>
+
+    <p>Adjust the numbers to your life. The point is not the schedule; it is the rhythm. A book is built by returning, not by never leaving.</p>
+
+    <h3 class="section-title">What to keep</h3>
+
+    <p>Keep the brief. Keep the practice. Keep the fix-later list, the style sheet, and the finish line. These are not training wheels; they are the working apparatus of a writer who finishes. You will refine them with each book, but you will not outgrow the need for them.</p>
+
+    <p>Keep the reader, too. Not the imaginary average reader, but the specific person you pictured at the beginning. They are the reason the book has edges, the reason a chapter gets cut, the reason a sentence gets rewritten. When you are tired of the manuscript, they are the one who still needs it.</p>
+
+    <p>And keep the ordinary hour. The hour is where everything in this book becomes real. It is not glamorous. It is not guaranteed to produce good pages. But it is the only place where a book can be written, and it is available more often than it feels.</p>
+
+    <p class="final-line">The book you keep meaning to write is waiting for the next ordinary hour. Use it.</p>
+
+    <footer class="page-footer">
+      <span>The Writing Habit</span>
+      <span>Conclusion</span>
+    </footer>
+  </section>
+
+</main>
+
+<script>
+  (function () {
+    var printButton = document.getElementById('printBtn');
+    if (!printButton) {
+      return;
+    }
+    printButton.addEventListener('click', function () {
+      window.print();
+    });
+  })();
+</script>
+</body>
+</html>

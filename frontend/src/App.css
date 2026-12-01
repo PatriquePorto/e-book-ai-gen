@@ -1,0 +1,4 @@
+/* Global styling lives in index.css. App-level additions stay here. */
+#root {
+  min-height: 100dvh;
+}
