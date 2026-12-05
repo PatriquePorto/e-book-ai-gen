@@ -24,53 +24,53 @@ function BookStack() {
 
       <div className="relative flex items-center justify-center -space-x-4">
         <Cover className="-rotate-[7deg] translate-y-3 bg-[#EDE6D7]">
-          <p className="text-[6.5px] font-semibold uppercase tracking-[0.28em] text-pine-900/55">
-            A novel
+          <p className="text-[6.5px] font-semibold uppercase tracking-[0.28em] text-pine-900/80">
+            Romance
           </p>
           <div>
             <span className="mx-auto mb-2 block h-px w-5 bg-pine-900/25" />
             <p className="font-display text-[21px] leading-[1.02] text-pine-950">
-              The Quiet
+              As horas
               <br />
-              Hours
+              silenciosas
             </p>
           </div>
-          <p className="text-[6px] font-medium uppercase tracking-[0.24em] text-pine-900/55">
+          <p className="text-[6px] font-medium uppercase tracking-[0.24em] text-pine-900/80">
             Mara Voss
           </p>
         </Cover>
 
         <Cover className="z-10 -translate-y-1.5 bg-pine-800">
           <p className="text-[6px] font-semibold uppercase tracking-[0.26em] text-clay-300">
-            Field notes
+            Notas de campo
           </p>
           <div>
             <p className="font-display text-[21px] italic leading-[1.03] text-paper-50">
-              On Making
+              Sobre fazer
               <br />
-              Things
+              coisas
             </p>
           </div>
           <div className="space-y-1.5">
             <span className="mx-auto block h-px w-6 bg-paper-100/25" />
-            <p className="text-[6px] font-medium uppercase tracking-[0.22em] text-paper-100/50">
+            <p className="text-[6px] font-medium uppercase tracking-[0.22em] text-paper-100/80">
               E-bookFlow Press
             </p>
           </div>
         </Cover>
 
         <Cover className="rotate-[7deg] translate-y-3 bg-[#B97850]">
-          <p className="text-[6.5px] font-semibold uppercase tracking-[0.24em] text-paper-50/65">
-            A short guide
+          <p className="text-[6.5px] font-semibold uppercase tracking-[0.24em] text-night-950">
+            Um guia breve
           </p>
           <div>
             <p className="font-display text-[21px] leading-[1.02] text-paper-50">
-              The Art of
+              A arte de
               <br />
-              Noticing
+              notar
             </p>
           </div>
-          <p className="text-[6px] font-medium uppercase tracking-[0.24em] text-paper-50/60">
+          <p className="text-[6px] font-medium uppercase tracking-[0.24em] text-night-950">
             Vol. 01
           </p>
         </Cover>
@@ -78,7 +78,7 @@ function BookStack() {
 
       <div className="absolute right-0 top-0 z-20 flex items-center gap-1.5 rounded-full border border-white/10 bg-paper-50 px-3 py-1.5 text-[10.5px] font-medium tracking-[-0.005em] text-pine-900 shadow-soft motion-safe:animate-float-soft">
         <Sparkles size={11} strokeWidth={2} className="text-clay-500" />
-        Cover generated
+        Capa gerada
       </div>
     </div>
   )
@@ -97,37 +97,40 @@ export default function AuthAside() {
 
       <div className="relative z-10 max-w-[440px]">
         <div className="auth-reveal" style={{ animationDelay: '60ms' }}>
-          <p className="flex items-center gap-2.5 text-[10px] font-medium uppercase tracking-[0.2em] text-paper-100/45">
+          <p className="flex items-center gap-2.5 text-[10px] font-medium uppercase tracking-[0.2em] text-paper-100/75">
             <span className="h-px w-6 bg-clay-400/70" />
-            AI-powered publishing
+            Publicação com IA
           </p>
-          <h1 className="mt-5 text-balance font-display text-[clamp(2.6rem,4.1vw,4rem)] leading-[0.98] tracking-[-0.015em] text-paper-50">
-            From one idea to a{' '}
-            <span className="italic text-clay-300">finished book.</span>
-          </h1>
-          <p className="mt-5 max-w-[390px] text-[14px] leading-[1.7] text-paper-100/55">
-            Turn a single idea into a beautifully designed e-book. Generate,
-            refine, and export — all in one calm workspace.
+          <p className="auth-aside-heading mt-5 text-balance font-display text-[clamp(2.6rem,4.1vw,4rem)] leading-[0.98] tracking-[-0.015em] text-paper-50">
+            De uma ideia a um{' '}
+            <span className="italic text-clay-300">livro inteiro.</span>
+          </p>
+          <p className="mt-5 max-w-[390px] text-[14px] leading-[1.7] text-paper-100/75">
+            Transforme uma única ideia em um ebook belamente desenhado.
+            Gere, refine e exporte — tudo em um só espaço tranquilo.
           </p>
         </div>
 
-        <div className="auth-reveal" style={{ animationDelay: '140ms' }}>
+        <div
+          className="auth-reveal auth-aside-art"
+          style={{ animationDelay: '140ms' }}
+        >
           <BookStack />
         </div>
       </div>
 
       <div
-        className="auth-reveal relative z-10 flex flex-wrap items-center gap-x-5 gap-y-2 text-[11px] text-paper-100/40"
+        className="auth-reveal relative z-10 flex flex-wrap items-center gap-x-5 gap-y-2 text-[11px] text-paper-100/70"
         style={{ animationDelay: '220ms' }}
       >
         <span className="inline-flex items-center gap-1.5">
           <ShieldCheck size={13} strokeWidth={1.7} />
-          Private by default
+          Privado por padrão
         </span>
         <span className="h-1 w-1 rounded-full bg-paper-100/20" />
         <span className="inline-flex items-center gap-1.5">
           <FileDown size={13} strokeWidth={1.7} />
-          HTML &amp; PDF export
+          Exportação em PDF e EPUB
         </span>
       </div>
     </aside>

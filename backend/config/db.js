@@ -1,17 +1,13 @@
-require("dotenv").config();
+const path = require('path')
+require('dotenv').config({ path: path.join(__dirname, '..', '.env') })
 
-let mongoose = require("mongoose");
+const mongoose = require('mongoose')
 
-let dbURI = process.env.DBURI || "mongodb://localhost:27017/EbookFlow";
+const dbURI = process.env.DBURI || 'mongodb://127.0.0.1:27017/EbookFlow'
 
-const connectDB = async () => {
-    try {
-
-        await mongoose.connect(dbURI);
-        console.log("MongoDB connected!");
-    } catch (error) {
-        return {success: false, msg:error.message}
-    }
+async function connectDB() {
+  await mongoose.connect(dbURI, { serverSelectionTimeoutMS: 5000 })
+  console.log(`MongoDB connected: ${mongoose.connection.name}`)
 }
 
-module.exports = connectDB;
+module.exports = connectDB

@@ -29,7 +29,7 @@ export default function PasswordField({
       label={label}
       labelAction={labelAction}
       error={error}
-      notice={capsLock ? 'Caps Lock is on' : undefined}
+      notice={capsLock ? 'Caps Lock está ativado' : undefined}
       hint={hint}
       type={visible ? 'text' : 'password'}
       value={value}
@@ -46,9 +46,9 @@ export default function PasswordField({
         <button
           type="button"
           onClick={() => setVisible((current) => !current)}
-          aria-label={visible ? 'Hide password' : 'Show password'}
+          aria-label={visible ? 'Ocultar senha' : 'Mostrar senha'}
           aria-pressed={visible}
-          className="grid h-10 w-10 place-items-center rounded-lg text-ink-400 transition-[color,background-color,transform] duration-150 ease-smooth hover:bg-paper-100 hover:text-ink-700 active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-pine-800/20 sm:h-9 sm:w-9"
+          className="grid h-10 w-10 place-items-center rounded-lg text-ink-400 transition-[color,background-color,transform] duration-150 ease-smooth hover:bg-paper-100 hover:text-ink-700 active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-pine-800/70 sm:h-9 sm:w-9"
         >
           {visible ? (
             <EyeOff size={17} strokeWidth={1.8} />

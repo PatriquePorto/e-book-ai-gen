@@ -14,7 +14,7 @@ export default function Button({
       type={type}
       disabled={disabled || loading}
       aria-busy={loading || undefined}
-      className={`group relative inline-flex h-12 w-full items-center justify-center gap-2 overflow-hidden rounded-xl bg-pine-800 px-5 text-[14.5px] font-medium tracking-[-0.005em] text-paper-50 shadow-button transition-[background-color,transform,box-shadow] duration-200 ease-smooth hover:bg-pine-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-pine-800/35 focus-visible:ring-offset-2 focus-visible:ring-offset-paper-50 active:scale-[0.985] disabled:pointer-events-none disabled:opacity-70 ${className}`}
+      className={`group relative inline-flex h-12 w-full items-center justify-center gap-2 overflow-hidden rounded-xl bg-pine-800 px-5 text-[14.5px] font-medium tracking-[-0.005em] text-paper-50 shadow-button transition-[background-color,transform,box-shadow] duration-200 ease-smooth hover:bg-pine-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-pine-800/70 focus-visible:ring-offset-2 focus-visible:ring-offset-paper-50 active:scale-[0.985] disabled:pointer-events-none disabled:opacity-70 ${className}`}
       {...props}
     >
       <span

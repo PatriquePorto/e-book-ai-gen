@@ -1,44 +1,37 @@
 const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/
 
-export function isValidEmail(value) {
-  return EMAIL_PATTERN.test(value.trim())
+function emailError(value) {
+  if (!value.trim()) return 'Informe seu e-mail.'
+  if (!EMAIL_PATTERN.test(value.trim())) return 'Esse e-mail não parece válido.'
+  return undefined
 }
 
 export function validateLogin(values) {
   const errors = {}
+  const email = emailError(values.email)
 
-  if (!values.email.trim()) {
-    errors.email = 'Enter your email address.'
-  } else if (!isValidEmail(values.email)) {
-    errors.email = 'That email address doesn’t look right.'
-  }
-
-  if (!values.password) {
-    errors.password = 'Enter your password.'
-  }
+  if (email) errors.email = email
+  if (!values.password) errors.password = 'Informe sua senha.'
 
   return errors
 }
 
 export function validateSignUp(values) {
   const errors = {}
+  const email = emailError(values.email)
 
   if (!values.fullName.trim()) {
-    errors.fullName = 'Enter your full name.'
+    errors.fullName = 'Informe seu nome completo.'
   } else if (values.fullName.trim().length < 2) {
-    errors.fullName = 'Use at least 2 characters.'
+    errors.fullName = 'Use pelo menos 2 caracteres.'
   }
 
-  if (!values.email.trim()) {
-    errors.email = 'Enter your email address.'
-  } else if (!isValidEmail(values.email)) {
-    errors.email = 'That email address doesn’t look right.'
-  }
+  if (email) errors.email = email
 
   if (!values.password) {
-    errors.password = 'Create a password.'
+    errors.password = 'Crie uma senha.'
   } else if (values.password.length < 8) {
-    errors.password = 'Use at least 8 characters.'
+    errors.password = 'Use pelo menos 8 caracteres.'
   }
 
   return errors
@@ -55,7 +48,7 @@ export function passwordStrength(password) {
   if (/\d/.test(password) && /[^A-Za-z0-9]/.test(password)) score += 1
 
   const normalized = Math.max(1, Math.min(4, score))
-  const labels = { 1: 'Weak', 2: 'Fair', 3: 'Good', 4: 'Strong' }
+  const labels = { 1: 'Fraca', 2: 'Razoável', 3: 'Boa', 4: 'Forte' }
 
   return { score: normalized, label: labels[normalized] }
 }

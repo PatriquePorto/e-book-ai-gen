@@ -1,6 +1,6 @@
 import { Link } from 'react-router-dom'
 
-export function LogoMark({ className = 'h-8 w-8', inverted = false }) {
+function LogoMark({ className = 'h-8 w-8', inverted = false }) {
   return (
     <svg
       viewBox="0 0 32 32"
@@ -34,12 +34,12 @@ export function LogoMark({ className = 'h-8 w-8', inverted = false }) {
   )
 }
 
-export default function Logo({ className = '', inverted = false, to = '/login' }) {
+export default function Logo({ className = '', inverted = false, to = '/landing' }) {
   return (
     <Link
       to={to}
-      aria-label="E-bookFlow — go to sign in"
-      className={`inline-flex items-center gap-2.5 rounded-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-clay-300/60 ${className}`}
+      aria-label="E-bookFlow — página inicial"
+      className={`inline-flex items-center gap-2.5 rounded-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-clay-500 focus-visible:ring-offset-2 focus-visible:ring-offset-paper-50 ${className}`}
     >
       <LogoMark inverted={inverted} className="h-8 w-8 shrink-0" />
       <span
