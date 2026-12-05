@@ -1,6 +1,8 @@
 .env
 .env.*
 !.env.example
+.cursor/
+.vscode/
 
 *.pem
 *.key
