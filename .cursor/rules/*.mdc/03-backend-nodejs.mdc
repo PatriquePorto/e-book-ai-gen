@@ -1,0 +1,14 @@
+---
+description: Professional standards for services, BFFs, and workers in Node.js with TypeScript
+globs: ["services/**/*.ts", "packages/**/*.ts"]
+alwaysApply: false
+---
+
+# Node.js & TypeScript Backend Standards
+
+- Enforce TypeScript `strict: true`. Never use `any`; use `unknown` with runtime schema validation (`zod`) at boundaries.
+- Structure services cleanly: `routes/controllers` (HTTP/transport) -> `services/use-cases` (business logic) -> `repositories` (DB/external APIs).
+- Validate all incoming payloads, environment variables, and external webhook signatures before processing.
+- Use structured logging (`pino` or equivalent) with correlation IDs; never use `console.log` in production code.
+- Handle async rejections properly, enforce timeouts on outbound HTTP calls (`AbortSignal.timeout`), and implement `SIGTERM`/`SIGINT` graceful shutdown.
+- Isolate side effects so business logic can be unit-tested without spinning up HTTP servers.

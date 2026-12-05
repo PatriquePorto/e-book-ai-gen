@@ -1,0 +1,20 @@
+---
+description: Frontend architecture patterns, UI/UX, TailwindCSS, and performance in React/Next.js
+globs: ["apps/**/*.tsx", "apps/**/*.ts", "apps/**/*.css"]
+alwaysApply: false
+---
+
+# Frontend Architecture & TypeScript
+
+- Use strict TypeScript with explicit prop and API response types.
+- Prefer Server Components by default in Next.js; add `"use client"` only when browser APIs, state, or event handlers are required.
+- Separate data fetching/state management from presentational components.
+- Avoid unnecessary `useEffect`; derive state during render or handle events directly in handlers.
+- Always implement complete UI states: **loading** (skeletons), **empty** (clear CTA), **error** (actionable recovery), and **success**.
+
+# Styling, UI/UX & i18n
+
+- Style with TailwindCSS using semantic design tokens and CSS variables (`--bg-surface`, `--text-primary`, `--accent`) to support dark/light themes cleanly.
+- Avoid hardcoded user-facing strings when i18n (`pt-BR` / `en`) is configured; keep translation keys structured by feature.
+- Ensure semantic HTML (`<main>`, `<nav>`, `<section>`, `<button>`), keyboard navigation, focus states, and WCAG AA contrast.
+- When using animations (GSAP or CSS transitions), animate only GPU-composited properties (`transform`, `opacity`), clean up contexts/listeners on unmount, and respect `prefers-reduced-motion`.

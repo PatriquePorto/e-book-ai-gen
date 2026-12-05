@@ -1,0 +1,20 @@
+---
+description: Core principles of software engineering, architecture, and execution flow
+alwaysApply: true
+---
+
+# Core Engineering Standards
+
+- Write clean, modular, production-ready code with clear domain boundaries (lightweight DDD).
+- Prefer explicit, readable solutions over clever abstractions.
+- Never modify files outside the scope of the requested task.
+- Never add new external dependencies without explaining why existing tools cannot solve the problem.
+- Preserve backwards compatibility on public APIs and database schemas unless a breaking migration is explicitly requested.
+
+# Execution & Verification Protocol
+
+1. **Inspect first:** Read relevant files and existing patterns before proposing changes.
+2. **Plan complex work:** For multi-file features or schema changes, outline the plan and affected files before editing.
+3. **Implement incrementally:** Keep changes cohesive and small.
+4. **Verify before finishing:** Run the appropriate test, lint, and type-check commands (`go test`, `npm test`, `tsc`, `eslint`). Never claim checks passed without running them.
+5. **Report clearly:** Summarize changed files, architectural trade-offs, and exact validation outputs.

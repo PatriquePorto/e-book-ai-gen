@@ -1,0 +1,13 @@
+---
+description: Mandatory security and multi-tenant isolation requirements for SaaS
+alwaysApply: true
+---
+
+# Multi-Tenant & SaaS Security
+
+- **Strict Tenant Isolation:** Every query, mutation, cache key, and background job touching tenant data MUST explicitly filter by `tenant_id` (or `organization_id`) extracted from verified server-side auth context—never from untrusted client payloads.
+- **Zero Secret Exposure:** Never hardcode API keys, JWT secrets, database credentials, or private keys. Never read or print `.env` files.
+- **Input Validation:** Validate and sanitize all HTTP params, headers, query strings, webhooks, and request bodies at the transport boundary.
+- **SQL & Injection Safety:** Use parameterized queries exclusively (`$1, $2` in SQL). Never concatenate user input into SQL, shell commands, or file paths.
+- **Idempotency & Rate Limiting:** Enforce idempotency keys on billing, payment, and webhook endpoints. Apply rate limiting on auth and public endpoints.
+- **Safe Logging:** Never log passwords, tokens, session cookies, credit card data, or full PII payloads.

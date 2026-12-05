@@ -1,0 +1,21 @@
+---
+description: Standards for automated testing, Dockerfiles, Compose, and CI/CD pipelines
+globs:
+  [
+    "**/*_test.go",
+    "**/*.spec.ts",
+    "**/*.test.ts",
+    "**/Dockerfile*",
+    "docker-compose*.yml",
+    ".github/workflows/*.yml",
+    "Makefile",
+  ]
+alwaysApply: false
+---
+
+# Testing & DevOps Standards
+
+- **Docker:** Use multi-stage builds, pin base image tags (e.g., `golang:1.23-alpine`, `node:22-alpine`), run containers as non-root users, and include `HEALTHCHECK` instructions.
+- **Compose:** Define `healthcheck` and `depends_on: condition: service_healthy` for PostgreSQL and Redis so services start deterministically.
+- **Tests:** Keep unit tests fast and deterministic; isolate database integration tests with transactions or dedicated test containers/schemas.
+- **CI/CD:** Pipelines must run lint, type-check, unit tests with race detector (`go test -race`), and build checks before allowing merges.

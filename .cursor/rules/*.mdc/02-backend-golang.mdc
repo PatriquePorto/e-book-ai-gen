@@ -1,0 +1,26 @@
+---
+description: Professional architecture and code standards for backend services in Golang
+globs: ["**/*.go", "go.mod", "go.sum"]
+alwaysApply: false
+---
+
+# Golang Backend Standards
+
+- Follow idiomatic Go, _Effective Go_, and standard project layout (`cmd/`, `internal/domain/`, `internal/application/`, `internal/infrastructure/`, `internal/transport/`).
+- Keep `domain` free of HTTP, SQL, and third-party framework dependencies.
+- Define small, consumer-oriented interfaces (`io.Reader` style) at the boundary where they are used.
+- Pass `context.Context` as the first parameter in all I/O, database, cache, and outbound HTTP functions.
+- Handle every error explicitly and wrap with context using `fmt.Errorf("operation description: %w", err)`. Never discard errors with `_` without a comment justifying why.
+
+# PostgreSQL, Redis & Concurrency
+
+- Use `pgx/v5` (with `pgxpool`) for PostgreSQL access; manage schema changes exclusively through versioned SQL migrations.
+- Wrap multi-step state mutations in explicit ACID transactions (`BeginTx`) and use `SELECT ... FOR UPDATE` where race conditions can occur (e.g., balances, quotas, subscriptions).
+- Namespace Redis keys predictably (`saas:{tenant_id}:{entity}:{id}`) and always set TTLs.
+- Protect goroutines against leaks: tie lifecycles to `context.Context`, use `errgroup` for coordinated concurrent tasks, and implement graceful HTTP server shutdown.
+
+# Observability & Testing
+
+- Use `log/slog` for structured JSON logging with `request_id` and `tenant_id` attributes.
+- Expose health checks (`/healthz`, `/readyz`) and Prometheus metrics where applicable.
+- Write table-driven unit tests (`*_test.go`) for domain/application logic and run `go test -race ./...` and `go vet ./...`.

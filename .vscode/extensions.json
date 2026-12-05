@@ -1,0 +1,16 @@
+{
+    "recommendations": [
+      "golang.go",
+      "esbenp.prettier-vscode",
+      "dbaeumer.vscode-eslint",
+      "bradlc.vscode-tailwindcss",
+      "eamodio.gitlens",
+      "usernamehw.errorlens",
+      "yoavbls.pretty-ts-errors",
+      "humao.rest-client",
+      "docker.docker",
+      "ms-playwright.playwright",
+      "redhat.vscode-yaml",
+      "EditorConfig.EditorConfig"
+    ]
+  }
