@@ -9,12 +9,16 @@ const PROVIDERS = {
     model: 'gemini-3.8-flash',
     apiKeyEnv: 'GEMINI_API_KEY',
     reasoningEffort: 'low',
+    // The free tier of 3.8 Flash allows 20 requests/day, which is less than
+    // one e-book. Fall back to a higher-quota model before failing.
+    fallbackModels: ['gemini-3.5-flash-lite'],
   },
   openrouter: {
     baseUrl: 'https://openrouter.ai/api/v1',
     model: 'deepseek/deepseek-v4.1-flash-1017',
     apiKeyEnv: 'OPEN_ROUTER_API_KEY',
     reasoningEffort: '',
+    fallbackModels: [],
   },
 }
 
@@ -39,6 +43,31 @@ function firstEnv(env, keys) {
 function toNumber(value, fallback) {
   const parsed = Number(value)
   return Number.isFinite(parsed) ? parsed : fallback
+}
+
+function parseModelList(value) {
+  if (Array.isArray(value)) {
+    return value.map((model) => String(model).trim()).filter(Boolean)
+  }
+
+  return String(value || '')
+    .split(',')
+    .map((model) => model.trim())
+    .filter(Boolean)
+}
+
+function resolveFallbackModels(env, overrides, preset, model) {
+  let candidates
+
+  if (hasOverride(overrides, 'fallbackModels')) {
+    candidates = parseModelList(overrides.fallbackModels)
+  } else if (Object.prototype.hasOwnProperty.call(env, 'AI_FALLBACK_MODELS')) {
+    candidates = parseModelList(env.AI_FALLBACK_MODELS)
+  } else {
+    candidates = [...preset.fallbackModels]
+  }
+
+  return [...new Set(candidates)].filter((candidate) => candidate !== model)
 }
 
 function normalizeReasoningEffort(value) {
@@ -148,10 +177,13 @@ function resolveAiConfig(env = process.env, overrides = {}) {
           )
       : ''
 
+  const fallbackModels = resolveFallbackModels(env, overrides, preset, model)
+
   return {
     provider,
     baseUrl,
     model,
+    fallbackModels,
     apiKey,
     apiKeyEnv: preset.apiKeyEnv,
     timeoutMs,

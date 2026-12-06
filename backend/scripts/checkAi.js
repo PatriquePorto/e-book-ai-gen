@@ -25,7 +25,7 @@ async function main() {
   const startedAt = Date.now()
   const text = await sendPrompt({
     input: 'Responda apenas com a palavra OK.',
-    maxOutputTokens: 32,
+    maxOutputTokens: 512,
     temperature: 0,
     label: 'connectivity check',
   })

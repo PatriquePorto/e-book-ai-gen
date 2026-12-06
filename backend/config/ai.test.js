@@ -309,6 +309,80 @@ describe('sendPrompt', () => {
           },
         ),
       (error) => {
+        assert.equal(error.name, 'AbortError')mpt(
+          { input: 'x' },
+          {
+            ...BASE_DEPS,
+            fetchImpl: async () =>
+              jsonResponse(200, {
+                choices: [
+                  { message: { content: '   ' }, finish_reason: 'stop' },
+                ],
+              }),
+          },
+        ),
+      (error) => {
+        assert.equal(error.code, 'AI_EMPTY')
+        return true
+      },
+    )
+  })
+
+  it('rejects truncated completions', async () => {
+    await assert.rejects(
+      () =>
+        sendPrompt(
+          { input: 'x' },
+          {
+            ...BASE_DEPS,
+            fetchImpl: async () =>
+              jsonResponse(200, {
+                choices: [
+                  { message: { content: 'partial' }, finish_reason: 'length' },
+                ],
+              }),
+          },
+        ),
+      (error) => {
+        assert.equal(error.code, 'AI_INCOMPLETE')
+        return true
+      },
+    )
+  })
+
+  it('requires an API key', async () => {
+    await assert.rejects(
+      () =>
+        sendPrompt(
+          { input: 'x' },
+          { ...BASE_DEPS, provider: 'gemini', apiKey: '' },
+        ),
+      (error) => {
+        assert.equal(error.code, 'AI_NOT_CONFIGURED')
+        assert.match(error.message, /GEMINI_API_KEY/)
+        return true
+      },
+    )
+  })
+
+  it('propagates an aborted signal without calling the provider', async () => {
+    const controller = new AbortController()
+    controller.abort()
+    let called = false
+
+    await assert.rejects(
+      () =>
+        sendPrompt(
+          { input: 'x', signal: controller.signal },
+          {
+            ...BASE_DEPS,
+            fetchImpl: async () => {
+              called = true
+              return jsonResponse(200, {})
+            },
+          },
+        ),
+      (error) => {
         assert.equal(error.name, 'AbortError')
         return true
       },
