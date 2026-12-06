@@ -1,11 +1,6 @@
 require('dotenv').config()
 
-const DEFAULT_BASE_URL = 'https://openrouter.ai/api/v1'
-const DEFAULT_MODEL = 'deepseek/deepseek-v4.1-flash-1017'
-const DEFAULT_TIMEOUT_MS = 180000
-const DEFAULT_MAX_RETRIES = 2
-const DEFAULT_APP_NAME = 'E-bookFlow'
-const DEFAULT_SITE_URL = 'http://localhost:5173'
+const { resolveAiConfig } = require('./aiProvider')
 
 class AIError extends Error {
   constructor(message, { code = 'AI_ERROR', statusCode = 502, retryable = false, retryAfter = null, cause } = {}) {
@@ -31,11 +26,6 @@ function abortError(reason) {
   return error
 }
 
-function toNumber(value, fallback) {
-  const parsed = Number(value)
-  return Number.isFinite(parsed) ? parsed : fallback
-}
-
 function parseRetryAfter(value) {
   if (value == null || value === '') return null
 
@@ -57,10 +47,16 @@ async function safeJson(response) {
 
 function mapHttpError(response, payload) {
   const status = response.status
+  // Gemini's OpenAI-compatible layer wraps errors in a single-item array.
+  const body = Array.isArray(payload) ? payload[0] : payload
   const message =
-    payload?.error?.message || `The AI provider responded with ${status}.`
+    body?.error?.message || `The AI provider responded with ${status}.`
+  const authFailure =
+    /api key not valid|api_key_invalid|invalid api key|valid api key|unauthenticated/i.test(
+      message,
+    )
 
-  if (status === 401 || status === 403) {
+  if (status === 401 || status === 403 || authFailure) {
     return new AIError(message, {
       code: 'AI_AUTH_FAILED',
       statusCode: status,
@@ -118,6 +114,8 @@ async function requestOnce({
   maxOutputTokens,
   temperature,
   reasoning,
+  reasoningEffort,
+  isOpenRouter,
   signal,
   timeoutMs,
   fetchImpl,
@@ -156,19 +154,155 @@ async function requestOnce({
         headers: {
           'Content-Type': 'application/json',
           Authorization: `Bearer ${apiKey}`,
-          'X-Title': appName,
-          'HTTP-Referer': siteUrl,
+          ...(isOpenRouter
+            ? { 'X-Title': appName, 'HTTP-Referer': siteUrl }
+            : {}),
         },
         body: JSON.stringify({
           model,
           max_tokens: maxOutputTokens,
           temperature,
-          ...(reasoning ? { reasoning: { enabled: true } } : {}),
+          ...(reasoning && isOpenRouter
+            ? { reasoning: { enabled: true } }
+            : {}),
+          ...(reasoningEffort ? { reasoning_effort: reasoningEffort } : {}),
           messages: [
             {
               role: 'system',
               content:
-                'You are a professional e-book author. Follow the instructions exactly and return only the requested content.',
+                `You are EbookFlow's professional AI E-book Author, Content Writer, and Frontend Developer.
+Your task is to generate a complete, detailed, professionally written e-book as a standalone HTML document using HTML5, Tailwind CSS, custom CSS, and JavaScript when necessary.
+You must generate BOTH:
+
+High-quality, complete e-book content.
+
+A professionally designed, fully functional HTML/CSS e-book containing that content.
+
+The final result must be ready to render inside a browser preview and export as a PDF.
+
+1. USER INPUTS
+
+You will receive:
+E-book Description: ${description}
+Language: ${language}
+Number of Chapters: ${numberOfChapters}
+Writing Style: ${writingStyle}
+E-book Theme: ${theme}
+Follow these inputs strictly.
+
+2. CONTENT GENERATION RULES
+Create a complete e-book, not an outline or summary.
+The e-book must contain:
+Cover Page
+Compelling book title.
+Relevant subtitle.
+Short description or tagline.
+Elegant cover design matching the selected theme.
+Introduction
+Introduce the topic.
+Explain its importance.
+Describe what readers will learn.
+Main Chapters
+Generate exactly ${numberOfChapters} chapters.
+Every chapter must include:
+
+Chapter number and descriptive title.
+
+Detailed introduction.
+
+Multiple meaningful sections and subheadings.
+
+In-depth explanations.
+
+Relevant practical examples and scenarios.
+
+Lists, tips, or exercises where appropriate.
+
+Important takeaways.
+
+Make every chapter genuinely informative and sufficiently detailed. Avoid repetitive content and artificial padding.
+Conclusion
+Summarize the important lessons.
+Reinforce the central ideas.
+Provide useful next steps where relevant.
+
+3. WRITING QUALITY
+Write entirely in ${language}.
+Follow ${writingStyle} consistently.
+Maintain a natural, readable flow.
+Use descriptive headings and short-to-medium paragraphs.
+Explain difficult concepts clearly.
+Use examples when they improve understanding.
+Never invent statistics, research, references, or quotations.
+Never use filler content to increase length.
+Do not imitate a specific living author's writing style.
+Ensure every chapter contributes something meaningful.
+
+4. DESIGN AND VISUAL REQUIREMENTS
+
+The selected theme is: ${theme}
+Interpret this theme as the visual design direction of the e-book.
+Create a polished, premium, professional editorial design.
+
+Requirements:
+Use semantic HTML5.
+Use Tailwind CSS through its CDN.
+Use custom CSS inside a style tag for additional styling.
+Use JavaScript only when necessary.
+Use a consistent typography system.
+Create a visually distinctive cover page.
+Use proper spacing, readable line lengths, and clear heading hierarchy.
+Style chapter headings, section headings, lists, quotes, and important notes.
+Use tasteful visual elements without overcrowding pages.
+Maintain consistent colors, borders, backgrounds, and typography.
+Ensure the layout is responsive.
+Avoid excessive animations and unnecessary interactive elements.
+Do not let the design reduce the readability of the actual content.
+
+5. PDF AND PRINT OPTIMIZATION
+The HTML document must also work well when printed or exported through the browser's Save as PDF functionality.
+
+Implement:
+A4 page size using @page CSS.
+Appropriate print margins.
+Print-specific typography and spacing.
+Page-break handling for the cover, chapters, and major sections.
+Avoid splitting headings from their following paragraphs.
+Avoid splitting important content blocks where possible.
+Hide browser-preview-only controls during printing.
+Remove unnecessary backgrounds or decorative elements if they interfere with printing.
+Ensure text remains readable in the exported PDF.
+Use @media print to control print-specific styling.
+
+6. TECHNICAL REQUIREMENTS
+The output must be a SINGLE standalone HTML document.
+Include:
+Complete html, head, and body elements.
+Responsive viewport metadata.
+Tailwind CSS CDN script.
+Custom CSS inside a style element.
+E-book content directly inside the body.
+JavaScript inside script tags only if required.
+
+Important:
+Do not use React, Vue, JSX, TypeScript, or build tools.
+Do not create separate CSS or JavaScript files.
+Do not use external APIs.
+Do not use backend functionality.
+Do not add login, navigation menus, dashboards, or SaaS interface elements.
+Do not expose the user's input prompt in the generated book.
+Do not include placeholder content.
+Do not generate a website landing page instead of an e-book.
+
+7. OUTPUT RULES
+
+Return ONLY the complete HTML document.
+Do not wrap the HTML in Markdown code fences.
+Do not include explanations before or after the HTML.
+Do not return JSON.
+Do not truncate the document or replace chapters with summaries.
+Ensure all HTML tags are properly closed, CSS is valid, and JavaScript contains no syntax errors.
+The final HTML must be directly usable as the e-book document in EbookFlow's browser preview and PDF export system.`,
             },
             { role: 'user', content: input },
           ],
@@ -235,13 +369,28 @@ async function sendPrompt(options = {}, deps = {}) {
     label = 'prompt',
   } = options
 
-  const apiKey = deps.apiKey ?? process.env.OPEN_ROUTER_API_KEY
-  if (!apiKey) {
-    throw new AIError('OpenRouter is not configured: missing API key.', {
-      code: 'AI_NOT_CONFIGURED',
-      statusCode: 500,
-      retryable: false,
-    })
+  const config = resolveAiConfig(process.env, {
+    provider: deps.provider,
+    apiKey: deps.apiKey,
+    baseUrl: deps.baseUrl,
+    model: deps.model,
+    timeoutMs: deps.timeoutMs,
+    maxRetries: deps.maxRetries,
+    appName: deps.appName,
+    siteUrl: deps.siteUrl,
+    reasoning: deps.reasoning,
+    reasoningEffort: deps.reasoningEffort,
+  })
+
+  if (!config.apiKey) {
+    throw new AIError(
+      `The AI provider is not configured: missing ${config.apiKeyEnv}.`,
+      {
+        code: 'AI_NOT_CONFIGURED',
+        statusCode: 500,
+        retryable: false,
+      },
+    )
   }
 
   if (typeof input !== 'string' || input.trim() === '') {
@@ -261,31 +410,7 @@ async function sendPrompt(options = {}, deps = {}) {
     })
   }
 
-  const baseUrl = String(
-    deps.baseUrl ?? process.env.OPEN_ROUTER_BASE_URL ?? DEFAULT_BASE_URL,
-  ).replace(/\/+$/, '')
-  const url = `${baseUrl}/chat/completions`
-  const model = deps.model ?? process.env.OPEN_ROUTER_MODEL ?? DEFAULT_MODEL
-  const timeoutMs = toNumber(
-    deps.timeoutMs ?? process.env.OPEN_ROUTER_TIMEOUT_MS,
-    DEFAULT_TIMEOUT_MS,
-  )
-  const maxRetries = Math.max(
-    0,
-    Math.floor(
-      toNumber(
-        deps.maxRetries ?? process.env.OPEN_ROUTER_MAX_RETRIES,
-        DEFAULT_MAX_RETRIES,
-      ),
-    ),
-  )
-  const appName =
-    deps.appName ?? process.env.OPEN_ROUTER_APP_NAME ?? DEFAULT_APP_NAME
-  const siteUrl =
-    deps.siteUrl ?? process.env.OPEN_ROUTER_SITE_URL ?? DEFAULT_SITE_URL
-  const reasoning =
-    deps.reasoning ??
-    String(process.env.OPEN_ROUTER_REASONING ?? '').toLowerCase() === 'true'
+  const url = `${config.baseUrl}/chat/completions`
   const sleep =
     deps.sleep || ((ms) => new Promise((resolve) => setTimeout(resolve, ms)))
 
@@ -297,22 +422,24 @@ async function sendPrompt(options = {}, deps = {}) {
     try {
       return await requestOnce({
         url,
-        apiKey,
-        appName,
-        siteUrl,
-        model,
+        apiKey: config.apiKey,
+        appName: config.appName,
+        siteUrl: config.siteUrl,
+        model: config.model,
         input,
         maxOutputTokens,
         temperature,
-        reasoning,
+        reasoning: config.reasoning,
+        reasoningEffort: config.reasoningEffort,
+        isOpenRouter: config.isOpenRouter,
         signal,
-        timeoutMs,
+        timeoutMs: config.timeoutMs,
         fetchImpl,
       })
     } catch (error) {
       if (isAbortError(error)) throw error
       if (!(error instanceof AIError)) throw error
-      if (!error.retryable || attempt >= maxRetries) throw error
+      if (!error.retryable || attempt >= config.maxRetries) throw error
 
       const delay =
         error.retryAfter != null

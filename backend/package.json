@@ -5,6 +5,7 @@
   "scripts": {
     "start": "node ./bin/www",
     "db:init": "node ./scripts/initDb.js",
+    "ai:check": "node ./scripts/checkAi.js",
     "test": "node --test"
   },
   "dependencies": {

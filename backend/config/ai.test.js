@@ -64,6 +64,74 @@ describe('sendPrompt', () => {
     assert.equal(body.messages.at(-1).content, 'Write a chapter.')
   })
 
+  it('targets Gemini without OpenRouter headers and sets the thinking level', async () => {
+    let captured
+
+    await sendPrompt(
+      {
+        input: 'Escreva um capítulo.',
+        maxOutputTokens: 500,
+        temperature: 0.7,
+      },
+      {
+        ...BASE_DEPS,
+        apiKey: 'gemini-key',
+        baseUrl: 'https://generativelanguage.googleapis.com/v1beta/openai',
+        model: 'gemini-3.8-flash',
+        reasoningEffort: 'low',
+        fetchImpl: async (url, init) => {
+          captured = { url, init }
+          return jsonResponse(200, {
+            choices: [
+              { message: { content: 'Conteúdo.' }, finish_reason: 'stop' },
+            ],
+          })
+        },
+      },
+    )
+
+    assert.equal(
+      captured.url,
+      'https://generativelanguage.googleapis.com/v1beta/openai/chat/completions',
+    )
+    assert.equal(captured.init.headers['X-Title'], undefined)
+    assert.equal(captured.init.headers['HTTP-Referer'], undefined)
+
+    const body = JSON.parse(captured.init.body)
+    assert.equal(body.model, 'gemini-3.8-flash')
+    assert.equal(body.max_tokens, 500)
+    assert.equal(body.reasoning_effort, 'low')
+    assert.equal(body.reasoning, undefined)
+  })
+
+  it('maps Gemini invalid-key errors to AI_AUTH_FAILED', async () => {
+    await assert.rejects(
+      () =>
+        sendPrompt(
+          { input: 'x' },
+          {
+            ...BASE_DEPS,
+            maxRetries: 3,
+            fetchImpl: async () =>
+              jsonResponse(400, [
+                {
+                  error: {
+                    code: 400,
+                    message: 'Please pass a valid API key',
+                    status: 'INVALID_ARGUMENT',
+                  },
+                },
+              ]),
+          },
+        ),
+      (error) => {
+        assert.equal(error.code, 'AI_AUTH_FAILED')
+        assert.equal(error.retryable, false)
+        return true
+      },
+    )
+  })
+
   it('retries rate-limited requests and returns the next success', async () => {
     let calls = 0
 
@@ -210,9 +278,14 @@ describe('sendPrompt', () => {
 
   it('requires an API key', async () => {
     await assert.rejects(
-      () => sendPrompt({ input: 'x' }, { ...BASE_DEPS, apiKey: '' }),
+      () =>
+        sendPrompt(
+          { input: 'x' },
+          { ...BASE_DEPS, provider: 'gemini', apiKey: '' },
+        ),
       (error) => {
         assert.equal(error.code, 'AI_NOT_CONFIGURED')
+        assert.match(error.message, /GEMINI_API_KEY/)
         return true
       },
     )

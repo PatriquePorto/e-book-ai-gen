@@ -22,13 +22,15 @@ const GENERATION_CODES = {
   RATE_LIMITED:
     'Você atingiu o limite de gerações. Tente novamente em alguns minutos.',
   AI_MODEL_UNAVAILABLE:
-    'Nenhum modelo de IA está disponível com as configurações atuais da conta OpenRouter. Verifique as permissões de privacidade ou use um modelo pago.',
+    'Nenhum modelo de IA está disponível com a configuração atual. Verifique o modelo configurado no servidor.',
   AI_RATE_LIMITED:
     'O provedor de IA atingiu o limite de uso. Tente novamente em alguns minutos.',
   AI_CREDITS_EXHAUSTED:
-    'Os créditos da OpenRouter acabaram. Adicione créditos ou use um modelo gratuito liberado.',
+    'A cota do provedor de IA acabou. Tente novamente mais tarde.',
   AI_AUTH_FAILED:
-    'A chave da OpenRouter é inválida ou não tem permissão para este modelo.',
+    'A chave do provedor de IA é inválida ou não tem permissão para este modelo.',
+  AI_BAD_REQUEST:
+    'O provedor de IA recusou a solicitação. Tente novamente.',
   AI_TIMEOUT: 'A IA demorou demais para responder. Tente novamente.',
   AI_INCOMPLETE:
     'A resposta da IA foi interrompida antes do fim. Tente novamente.',
