@@ -1,14 +1,15 @@
 import { useState } from 'react'
 import { Link, useNavigate, useSearchParams } from 'react-router-dom'
 import { ArrowRight, CheckCircle2, LayoutTemplate, Sparkles } from 'lucide-react'
+import { toast } from 'sonner'
 import AuthLayout from '../components/auth/AuthLayout'
 import Button from '../components/ui/Button'
-import FormNotice from '../components/ui/FormNotice'
 import PasswordField from '../components/ui/PasswordField'
 import PasswordStrength from '../components/ui/PasswordStrength'
 import TextField from '../components/ui/TextField'
 import useDocumentTitle from '../hooks/useDocumentTitle'
 import useForm from '../hooks/useForm'
+import { translateAuthMessage } from '../lib/authMessages'
 import { validateSignUp } from '../lib/validation'
 import { pricingPlans } from '../data/pricing'
 import { templates } from '../data/templates'
@@ -31,7 +32,6 @@ export default function SignUp() {
     validateAll,
   } = useForm(initialValues, validateSignUp)
   const [submitting, setSubmitting] = useState(false)
-  const [notice, setNotice] = useState(null)
   const [created, setCreated] = useState(false)
 
   const plan = pricingPlans.find((item) => item.id === searchParams.get('plan'))
@@ -41,14 +41,8 @@ export default function SignUp() {
 
   useDocumentTitle('Criar conta · E-bookFlow')
 
-  const onFieldChange = (name) => (event) => {
-    setNotice(null)
-    handleChange(name)(event)
-  }
-
   const handleSubmit = async (event) => {
     event.preventDefault()
-    setNotice(null)
 
     const nextErrors = validateAll()
     const firstInvalid = Object.keys(nextErrors)[0]
@@ -79,30 +73,25 @@ export default function SignUp() {
       const data = await response.json().catch(() => null)
 
       if (!response.ok || !data?.success) {
-        setNotice({
-          tone: 'error',
-          message: (
-            <>
-              <span className="font-medium">Não foi possível criar sua conta.</span>{' '}
-              {data?.msg || 'Tente novamente em alguns instantes.'}
-            </>
+        toast.error('Não foi possível criar sua conta', {
+          description: translateAuthMessage(
+            data?.msg,
+            'Tente novamente em alguns instantes.',
           ),
         })
         return
       }
 
+      toast.success('Conta criada!', {
+        description: 'Agora entre para começar a escrever.',
+      })
       setCreated(true)
     } catch (error) {
-      setNotice({
-        tone: 'error',
-        message: (
-          <>
-            <span className="font-medium">Erro de conexão.</span>{' '}
-            {error instanceof Error
-              ? error.message
-              : 'Tente novamente em alguns instantes.'}
-          </>
-        ),
+      toast.error('Erro de conexão', {
+        description:
+          error instanceof Error
+            ? error.message
+            : 'Tente novamente em alguns instantes.',
       })
     } finally {
       setSubmitting(false)
@@ -198,7 +187,7 @@ export default function SignUp() {
             autoComplete="name"
             autoCapitalize="words"
             value={values.fullName}
-            onChange={onFieldChange('fullName')}
+            onChange={handleChange('fullName')}
             onBlur={handleBlur('fullName')}
             error={errors.fullName}
           />
@@ -214,7 +203,7 @@ export default function SignUp() {
             autoCapitalize="none"
             spellCheck={false}
             value={values.email}
-            onChange={onFieldChange('email')}
+            onChange={handleChange('email')}
             onBlur={handleBlur('email')}
             error={errors.email}
           />
@@ -229,7 +218,7 @@ export default function SignUp() {
             spellCheck={false}
             enterKeyHint="done"
             value={values.password}
-            onChange={onFieldChange('password')}
+            onChange={handleChange('password')}
             onBlur={handleBlur('password')}
             error={errors.password}
             hint={
@@ -261,8 +250,6 @@ export default function SignUp() {
           Ao criar uma conta, você concorda com os termos e a política de
           privacidade.
         </p>
-
-        {notice ? <FormNotice tone={notice.tone}>{notice.message}</FormNotice> : null}
       </form>
 
       <p

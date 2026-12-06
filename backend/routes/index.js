@@ -4,9 +4,17 @@ const userModel = require('../models/userModel');
 var router = express.Router();
 let bcrypt = require('bcryptjs');
 const jwt = require('jsonwebtoken');
-
+const { generateEbookDocument } = require('../services/ebookGenerator');
+const { createAuthMiddleware } = require('../middleware/auth');
+const { createRateLimiter } = require('../middleware/rateLimit');
 const JWT_SECRET = process.env.JWT_SECRET;
 const JWT_EXPIRES_IN = process.env.JWT_EXPIRES_IN || '7d';
+
+const authenticate = createAuthMiddleware({ secret: JWT_SECRET });
+const generationLimiter = createRateLimiter({
+  windowMs: process.env.GENERATION_RATE_LIMIT_WINDOW_MS,
+  max: process.env.GENERATION_RATE_LIMIT_MAX,
+});
 
 /* GET home page. */
 router.get('/', function (req, res, next) {
@@ -84,7 +92,7 @@ router.post('/login', async (req, res) => {
       });
     }
 
-    let user = await userModel.findOne({ email: email.trim().toLowerCase() }).select('+password');  
+    let user = await userModel.findOne({ email: email.trim().toLowerCase() }).select('+password');
     if (!user) {
       return res.json({
         success: false,
@@ -124,6 +132,93 @@ router.post('/login', async (req, res) => {
     });
   } catch (error) {
     return res.status(500).json({ success: false, msg: error.message });
+  }
+});
+
+router.post('/generateEbook', authenticate, generationLimiter, async (req, res) => {
+  const {
+    description,
+    language,
+    numberOfChapters,
+    writingStyle,
+    theme,
+    themeId,
+    languageId,
+  } = req.body || {};
+
+  const chapters = Number(numberOfChapters);
+  const requiredText = [description, language, writingStyle, theme];
+
+  if (
+    !requiredText.every(
+      (value) => typeof value === 'string' && value.trim().length > 0,
+    ) ||
+    !Number.isInteger(chapters) ||
+    chapters < 1 ||
+    chapters > 20
+  ) {
+    return res.status(400).json({
+      success: false,
+      code: 'INVALID_INPUT',
+      msg: 'Please provide all the required fields!',
+    });
+  }
+
+  const controller = new AbortController();
+  const onClose = () => {
+    if (!res.writableEnded) controller.abort();
+  };
+
+  res.on('close', onClose);
+
+  try {
+    const result = await generateEbookDocument({
+      description: description.trim(),
+      language,
+      numberOfChapters: chapters,
+      writingStyle,
+      theme,
+      themeId,
+      languageId,
+      signal: controller.signal,
+    });
+
+    if (res.writableEnded || res.destroyed) return;
+
+    return res.json({
+      success: true,
+      msg: 'Ebook generated successfully!',
+      response: result.html,
+      title: result.title,
+      meta: result.meta,
+    });
+  } catch (error) {
+    if (res.writableEnded || res.destroyed) return;
+
+    if (controller.signal.aborted || error?.name === 'AbortError' || error?.code === 'ABORTED') {
+      return res.status(499).json({
+        success: false,
+        code: 'ABORTED',
+        msg: 'Generation cancelled.',
+      });
+    }
+
+    const status = error?.statusCode || 502;
+
+    console.error('[generateEbook]', {
+      code: error?.code,
+      status,
+      message: error?.message,
+    });
+
+    return res.status(status).json({
+      success: false,
+      code: error?.code || 'AI_GENERATION_FAILED',
+      msg: 'Failed to generate ebook!',
+      error: error?.message,
+    });
+  } finally {
+    res.off('close', onClose);
   }
 });
 

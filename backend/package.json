@@ -4,9 +4,11 @@
   "private": true,
   "scripts": {
     "start": "node ./bin/www",
-    "db:init": "node ./scripts/initDb.js"
+    "db:init": "node ./scripts/initDb.js",
+    "test": "node --test"
   },
   "dependencies": {
+    "@openrouter/sdk": "^1.5.184",
     "bcryptjs": "^3.0.3",
     "cookie-parser": "~1.4.4",
     "cors": "^2.8.6",

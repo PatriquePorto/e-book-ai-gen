@@ -1,16 +1,19 @@
 import { useCallback } from 'react'
 import { ArrowRight } from 'lucide-react'
-import { Link, useNavigate } from 'react-router-dom'
+import { Link, useLocation, useNavigate } from 'react-router-dom'
+import { toast } from 'sonner'
 import AuthLayout from '../components/auth/AuthLayout'
 import EmailField from '../components/auth/EmailField'
 import Button from '../components/ui/Button'
 import Checkbox from '../components/ui/Checkbox'
-import FormNotice from '../components/ui/FormNotice'
 import PasswordField from '../components/ui/PasswordField'
 import { api_base_url } from '../helper'
 import useAuthSubmit from '../hooks/useAuthSubmit'
 import useDocumentTitle from '../hooks/useDocumentTitle'
 import useForm from '../hooks/useForm'
+import { translateAuthMessage } from '../lib/authMessages'
+import { firstName } from '../lib/format'
+import { saveSession } from '../lib/session'
 import { validateLogin } from '../lib/validation'
 
 const initialValues = {
@@ -21,6 +24,7 @@ const initialValues = {
 
 export default function Login() {
   const navigate = useNavigate()
+  const location = useLocation()
   const {
     values,
     errors,
@@ -28,37 +32,70 @@ export default function Login() {
     handleBlur,
     validateAll,
   } = useForm(initialValues, validateLogin)
-  const login = useCallback(async () => {
-    const response = await fetch(`${api_base_url}/login`, {
-      mode: 'cors',
-      method: 'POST',
-      headers: {
-        'Content-Type': 'application/json',
-      },
-      body: JSON.stringify({
-        email: values.email,
-        password: values.password,
-      }),
-    })
-    const data = await response.json()
 
-    if (!data.success) {
-      return {
-        tone: 'error',
-        message: data.msg || 'Não foi possível entrar.',
-      }
+  const from = location.state?.from || '/dashboard'
+
+  const login = useCallback(async () => {
+    let response
+
+    try {
+      response = await fetch(`${api_base_url}/login`, {
+        mode: 'cors',
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({
+          email: values.email.trim(),
+          password: values.password,
+        }),
+      })
+    } catch {
+      throw new Error(
+        'Não foi possível conectar ao servidor. Verifique sua conexão e tente novamente.',
+      )
     }
 
-    localStorage.setItem('token', data.token)
-    navigate('/dashboard')
-    return null
-  }, [navigate, values.email, values.password])
-  const { submitting, notice, setNotice, onFieldChange, handleSubmit } =
-    useAuthSubmit({
-      handleChange,
-      validateAll,
-      submit: login,
+    const data = await response.json().catch(() => null)
+
+    if (!response.ok || !data?.success) {
+      throw new Error(
+        translateAuthMessage(
+          data?.msg,
+          'Não foi possível entrar. Tente novamente.',
+        ),
+      )
+    }
+
+    saveSession(data.token, data.user)
+
+    toast.success(
+      `Bem-vindo de volta${
+        data.user?.name ? `, ${firstName(data.user.name)}` : ''
+      }.`,
+      {
+        description: 'Seu estúdio está pronto para o próximo capítulo.',
+      },
+    )
+
+    navigate(from, { replace: true })
+  }, [from, navigate, values.email, values.password])
+
+  const handleError = useCallback((error) => {
+    toast.error('Não foi possível entrar', {
+      description:
+        error instanceof Error
+          ? error.message
+          : 'Tente novamente em alguns instantes.',
     })
+  }, [])
+
+  const { submitting, onFieldChange, handleSubmit } = useAuthSubmit({
+    handleChange,
+    validateAll,
+    submit: login,
+    onError: handleError,
+  })
 
   useDocumentTitle('Entrar · E-bookFlow')
 
@@ -104,16 +141,9 @@ export default function Login() {
               <button
                 type="button"
                 onClick={() =>
-                  setNotice({
-                    tone: 'info',
-                    message: (
-                      <>
-                        <span className="font-medium">
-                          A recuperação de senha está a caminho.
-                        </span>{' '}
-                        Ela estará disponível quando a autenticação for conectada.
-                      </>
-                    ),
+                  toast.info('Recuperação de senha em breve', {
+                    description:
+                      'O fluxo de redefinição estará disponível quando a autenticação for estendida.',
                   })
                 }
                 className="-my-1 inline-flex items-center rounded-sm py-1 text-[12.5px] font-medium text-ink-500 transition-colors duration-150 ease-smooth hover:text-pine-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-pine-800/70 focus-visible:ring-offset-2"
@@ -147,8 +177,6 @@ export default function Login() {
             className="transition-transform duration-200 ease-smooth group-hover:translate-x-0.5"
           />
         </Button>
-
-        {notice ? <FormNotice tone={notice.tone}>{notice.message}</FormNotice> : null}
       </form>
 
       <p

@@ -7,7 +7,7 @@
     "dev": "vite",
     "build": "vite build",
     "lint": "oxlint",
-    "test": "node --test src/lib/validation.test.js",
+    "test": "node --test src/lib/validation.test.js src/lib/ebookApi.test.js src/lib/libraryStore.test.js",
     "typecheck": "tsc --noEmit",
     "preview": "vite preview"
   },
@@ -18,7 +18,8 @@
     "lucide-react": "^1.84.0",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
-    "react-router-dom": "^7.18.7"
+    "react-router-dom": "^7.18.7",
+    "sonner": "^2.0.8"
   },
   "devDependencies": {
     "@types/node": "^26.6.11",

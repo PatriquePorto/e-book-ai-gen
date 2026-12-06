@@ -7,8 +7,12 @@ import {
   useLocation,
 } from 'react-router-dom'
 import './App.css'
+import AppLayout from './components/app/AppLayout'
+import RequireAuth from './components/app/RequireAuth'
 import Dashboard from './pages/Dashboard'
+import GenerateEbook from './pages/GenerateEbook'
 import Login from './pages/Login'
+import MyEbooks from './pages/MyEbooks'
 import NoPage from './pages/NoPage'
 import SignUp from './pages/SignUp'
 
@@ -49,7 +53,15 @@ const App = () => {
           <Route path="/landing" element={<Landing />} />
           <Route path="/login" element={<Login />} />
           <Route path="/signup" element={<SignUp />} />
-          <Route path="/dashboard" element={<Dashboard />} />
+
+          <Route element={<RequireAuth />}>
+            <Route element={<AppLayout />}>
+              <Route path="/dashboard" element={<Dashboard />} />
+              <Route path="/generate" element={<GenerateEbook />} />
+              <Route path="/ebooks" element={<MyEbooks />} />
+            </Route>
+          </Route>
+
           <Route path="*" element={<NoPage />} />
         </Routes>
       </Suspense>
