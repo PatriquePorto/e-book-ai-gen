@@ -34,6 +34,41 @@ describe('resolveTheme', () => {
     assert.equal(resolveTheme('elegant').id, 'elegant')
   })
 
+  it('resolves the eight template ids', () => {
+    const ids = [
+      'atlas',
+      'mono',
+      'prisma',
+      'noir',
+      'vetor',
+      'fauve',
+      'catedra',
+      'folha',
+    ]
+
+    assert.deepEqual(
+      ids.map((id) => resolveTheme(id).id),
+      ids,
+    )
+  })
+
+  it('recognizes template keywords in the prompt', () => {
+    assert.equal(
+      resolveTheme(
+        undefined,
+        'Business: executive clarity, structured information and a forward-moving reading rhythm',
+      ).id,
+      'vetor',
+    )
+    assert.equal(
+      resolveTheme(
+        undefined,
+        'Magazine: lively rhythm, bold covers and pages that invite browsing',
+      ).id,
+      'folha',
+    )
+  })
+
   it('falls back to the theme prompt and then to modern', () => {
     assert.equal(resolveTheme(undefined, 'Creative: bold colors').id, 'creative')
     assert.equal(resolveTheme(undefined, 'unknown').id, 'modern')
@@ -185,6 +220,24 @@ describe('renderEbookDocument', () => {
     assert.match(html, /--accent: #6D4AFF;/)
     assert.match(html, /@page \{ size: A4;/)
     assert.match(html, /page-break-before: always;/)
+  })
+
+  it('renders the new template palettes and labels', () => {
+    const noir = renderEbookDocument({
+      ...OUTLINE,
+      introduction: '<p>Intro.</p>',
+      chapters: [
+        { title: OUTLINE.chapters[0].title, content: '<p>Um.</p>' },
+        { title: OUTLINE.chapters[1].title, content: '<p>Dois.</p>' },
+      ],
+      conclusion: '<p>Fim.</p>',
+      themeId: 'noir',
+      languageTag: 'pt-BR',
+    })
+
+    assert.match(noir, /--cover-bg: #0D0D0D;/)
+    assert.match(noir, /--accent: #C8A96B;/)
+    assert.match(noir, /Luxuoso · 2 capítulos/)
   })
 
   it('escapes metadata and does not introduce scripts', () => {

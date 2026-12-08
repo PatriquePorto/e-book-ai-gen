@@ -83,7 +83,7 @@ export default function GenerateEbook() {
 
   const [prompt, setPrompt] = useState('')
   const [style, setStyle] = useState('professional')
-  const [theme, setTheme] = useState('modern')
+  const [theme, setTheme] = useState('prisma')
   const [language, setLanguage] = useState('pt-BR')
   const [chapters, setChapters] = useState(8)
   const [error, setError] = useState('')

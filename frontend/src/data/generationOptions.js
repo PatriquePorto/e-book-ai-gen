@@ -4,6 +4,7 @@ import {
   GraduationCap,
   MessageSquare,
 } from 'lucide-react'
+import { themePalettes } from './themePalettes.js'
 
 export const writingStyles = [
   {
@@ -36,7 +37,86 @@ export const writingStyles = [
   },
 ]
 
-export const ebookThemes = [
+const themeConfig = {
+  atlas: {
+    label: 'Editorial',
+    description:
+      'Serifas generosas, respiro amplo e uma hierarquia que parece impressa.',
+    prompt:
+      'Editorial: generous serif typography, warm paper tones, wide margins and a printed-book hierarchy',
+    variant: 'editorial',
+  },
+  mono: {
+    label: 'Minimalista',
+    description:
+      'Uma grade silenciosa para ideias que não precisam de adorno.',
+    prompt:
+      'Minimalist: monochrome palette, quiet grid, restrained typography and generous whitespace',
+    variant: 'minimal',
+  },
+  prisma: {
+    label: 'Moderno',
+    description:
+      'Blocos de cor e tipografia precisa para conteúdos contemporâneos.',
+    prompt:
+      'Modern: contemporary color blocks, precise typography and a strong visual presence',
+    variant: 'grid',
+  },
+  noir: {
+    label: 'Luxuoso',
+    description:
+      'Preto profundo, dourado discreto e uma presença que não pede licença.',
+    prompt:
+      'Luxury: deep black, discreet gold accents and a timeless editorial presence',
+    variant: 'luxe',
+  },
+  vetor: {
+    label: 'Negócios',
+    description: 'Clareza executiva, dados legíveis e uma leitura que avança.',
+    prompt:
+      'Business: executive clarity, structured information and a forward-moving reading rhythm',
+    variant: 'business',
+  },
+  fauve: {
+    label: 'Criativo',
+    description:
+      'Cor como linguagem, composição livre e personalidade sem filtro.',
+    prompt:
+      'Creative: expressive color, free composition and bold, unfiltered personality',
+    variant: 'rings',
+  },
+  catedra: {
+    label: 'Acadêmico',
+    description:
+      'Autoridade editorial para pesquisa, teses e material didático.',
+    prompt:
+      'Academic: scholarly authority, evidence-led structure and classic serif detail',
+    variant: 'academic',
+  },
+  folha: {
+    label: 'Revista',
+    description:
+      'Ritmo de revista, capas vivas e páginas que convidam a folhear.',
+    prompt:
+      'Magazine: lively rhythm, bold covers and pages that invite browsing',
+    variant: 'magazine',
+  },
+}
+
+export const ebookThemes = Object.entries(themeConfig).map(([id, config]) => ({
+  id,
+  ...config,
+  theme: {
+    background: themePalettes[id].background,
+    ink: themePalettes[id].ink,
+    muted: themePalettes[id].muted,
+    accent: themePalettes[id].accent,
+  },
+}))
+
+// Themes used by e-books generated before the eight-template catalog.
+// Kept out of the picker so existing libraries keep their original look.
+const legacyThemes = [
   {
     id: 'minimal',
     label: 'Minimal',
@@ -114,7 +194,11 @@ export function findStyle(id) {
 }
 
 export function findTheme(id) {
-  return ebookThemes.find((item) => item.id === id) || ebookThemes[0]
+  return (
+    ebookThemes.find((item) => item.id === id) ||
+    legacyThemes.find((item) => item.id === id) ||
+    ebookThemes[0]
+  )
 }
 
 export function findLanguage(id) {

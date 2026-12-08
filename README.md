@@ -16,7 +16,7 @@
     <img alt="JWT HS256" src="https://img.shields.io/badge/Auth-JWT_HS256-000000?logo=jsonwebtokens&logoColor=white" />
     <img alt="OpenRouter" src="https://img.shields.io/badge/AI-OpenRouter-8B5CF6" />
     <img alt="Gemini fallback" src="https://img.shields.io/badge/Fallback-Gemini-4285F4?logo=google&logoColor=white" />
-    <img alt="132 tests" src="https://img.shields.io/badge/Tests-132_passing-2C5247" />
+    <img alt="139 tests" src="https://img.shields.io/badge/Tests-139_passing-2C5247" />
   </p>
 
   <a href="#overview">Overview</a> · <a href="#interface">Interface</a> · <a href="#features">Features</a> · <a href="#tech-stack">Tech stack</a> · <a href="#architecture">Architecture</a> · <a href="#api">API</a> · <a href="#getting-started">Getting started</a>
@@ -68,7 +68,7 @@ Creating an e-book involves three different jobs: **structuring** the narrative,
 | **Resilient AI** | Cascading fallback across models and providers, cooldown for exhausted quotas, timeouts, retries and error codes translated into user-facing messages. |
 | **Secure by default** | bcrypt passwords, HS256 JWT, protected routes, every query filtered by `req.user.id`, input validation and AI-generated HTML previewed in a sandboxed iframe. |
 | **Product design** | Cinematic landing page, dashboard, generator with progress feedback and a library with covers generated from the chosen theme. |
-| **Testable engineering** | 132 automated tests, dependency injection in middleware, routes and the AI provider, plus contract tests for errors, fallback and cooldown. |
+| **Testable engineering** | 139 automated tests, dependency injection in middleware, routes and the AI provider, plus contract tests for errors, fallback and cooldown. |
 
 ---
 
@@ -77,7 +77,7 @@ Creating an e-book involves three different jobs: **structuring** the narrative,
 | Area | What ships |
 |---|---|
 | **Account and session** | Sign-up, login, bcrypt password hashing, expiring JWT, session persistence and private routes with redirection. |
-| **AI generation** | Natural-language brief, 4 writing styles, 4 editorial themes, 4 languages and 5–12 chapter presets (the API accepts 1–20). |
+| **AI generation** | Natural-language brief, 4 writing styles, 8 editorial templates (Atlas, Mono, Prisma, Noir, Vetor, Fauve, Cátedra and Folha), 4 languages and 5–12 chapter presets (the API accepts 1–20). |
 | **Editorial pipeline** | JSON outline → introduction → sequential chapters → conclusion → full HTML document with cover and table of contents. |
 | **Real-time feedback** | Timer, generation stages, cancellation state and error handling with messages specific to each code. |
 | **Personal library** | List, modal preview, HTML download, optimistic delete and direct opening after generation. |
@@ -126,8 +126,8 @@ Creating an e-book involves three different jobs: **structuring** the narrative,
 | **Google Gemini** | Cross-provider fallback through an OpenAI-compatible endpoint. | Continuity when the OpenRouter free quota runs out. |
 | **`stealth/tinsel-alpha`** | Default model for long HTML chapters. | Best speed/quality tradeoff measured in the project. |
 | **Nemotron Ultra + Gemini Flash-Lite** | Model and provider fallbacks. | Graceful degradation instead of errors. |
-| **`node:test`** | 93 backend tests. | Native, fast tests without an extra framework. |
-| **Frontend tests** | 39 tests for validation, the API client and the library. | UI and error contracts covered. |
+| **`node:test`** | 96 backend tests. | Native, fast tests without an extra framework. |
+| **Frontend tests** | 43 tests for validation, the API client and the library. | UI and error contracts covered. |
 
 ---
 
@@ -477,7 +477,7 @@ File: `backend/.env` (start from `.env.example`).
 |---|---|
 | `npm start` | Starts the API with the Express bootstrap. |
 | `npm run db:init` | Creates collections and syncs indexes. |
-| `npm test` | Runs the 93 tests with `node:test`. |
+| `npm test` | Runs the 96 tests with `node:test`. |
 | `npm run ai:check` | Diagnoses provider, key, fallbacks and real connectivity. |
 
 ### Frontend
@@ -487,7 +487,7 @@ File: `backend/.env` (start from `.env.example`).
 | `npm run dev` | Dev server with HMR. |
 | `npm run build` | Production build. |
 | `npm run preview` | Serves the build locally. |
-| `npm test` | Runs the 39 lib and validation tests. |
+| `npm test` | Runs the 43 lib and validation tests. |
 | `npm run lint` | Oxlint across the project. |
 | `npm run typecheck` | `tsc --noEmit` with `strict`. |
 
@@ -497,9 +497,9 @@ File: `backend/.env` (start from `.env.example`).
 
 | Layer | Tests | Behavior covered |
 |---|---:|---|
-| Backend | 93 | Auth, rate limit, repository, e-book routes, generation, prompts, outline parser, provider, fallback, cooldown, timeouts and HTTP errors. |
-| Frontend | 39 | Form validation, generation client, error translation, session and library. |
-| **Total** | **132** | All passing. |
+| Backend | 96 | Auth, rate limit, repository, e-book routes, generation, prompts, outline parser, provider, fallback, cooldown, timeouts and HTTP errors. |
+| Frontend | 43 | Form validation, generation client, error translation, session and library. |
+| **Total** | **139** | All passing. |
 
 ```bash
 # backend

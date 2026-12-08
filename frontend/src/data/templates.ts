@@ -1,3 +1,5 @@
+import { themePalettes } from './themePalettes.js'
+
 type TemplateVariant =
   | 'minimal'
   | 'editorial'
@@ -38,13 +40,7 @@ export const templates: Template[] = [
     kicker: 'Ensaio visual',
     typefaces: 'Instrument Serif · Inter',
     variant: 'editorial',
-    theme: {
-      background: '#F2EDE3',
-      surface: '#FBF7EF',
-      ink: '#211F1A',
-      muted: '#736C5E',
-      accent: '#8E4B32',
-    },
+    theme: themePalettes.atlas,
   },
   {
     id: 'mono',
@@ -55,13 +51,7 @@ export const templates: Template[] = [
     kicker: 'Método',
     typefaces: 'Inter · Geist',
     variant: 'minimal',
-    theme: {
-      background: '#141414',
-      surface: '#1B1B1B',
-      ink: '#F2F2F0',
-      muted: '#9C9C98',
-      accent: '#E8E8E4',
-    },
+    theme: themePalettes.mono,
   },
   {
     id: 'prisma',
@@ -72,13 +62,7 @@ export const templates: Template[] = [
     kicker: 'Tendências 2027',
     typefaces: 'Manrope · Inter',
     variant: 'modern',
-    theme: {
-      background: '#E8E4FF',
-      surface: '#F4F1FF',
-      ink: '#241A4A',
-      muted: '#6C6394',
-      accent: '#6D4AFF',
-    },
+    theme: themePalettes.prisma,
   },
   {
     id: 'noir',
@@ -89,13 +73,7 @@ export const templates: Template[] = [
     kicker: 'Edição especial',
     typefaces: 'Instrument Serif · Inter',
     variant: 'luxury',
-    theme: {
-      background: '#0D0D0D',
-      surface: '#151513',
-      ink: '#EEE6D4',
-      muted: '#A79E89',
-      accent: '#C8A96B',
-    },
+    theme: themePalettes.noir,
   },
   {
     id: 'vetor',
@@ -106,13 +84,7 @@ export const templates: Template[] = [
     kicker: 'Relatório anual',
     typefaces: 'Manrope · Inter',
     variant: 'business',
-    theme: {
-      background: '#E9EEF5',
-      surface: '#F8FAFD',
-      ink: '#172033',
-      muted: '#5D6A80',
-      accent: '#1E5BD6',
-    },
+    theme: themePalettes.vetor,
   },
   {
     id: 'fauve',
@@ -123,13 +95,7 @@ export const templates: Template[] = [
     kicker: 'Processo criativo',
     typefaces: 'Instrument Serif · Manrope',
     variant: 'creative',
-    theme: {
-      background: '#FF7B5C',
-      surface: '#FF9075',
-      ink: '#2E120C',
-      muted: '#6F2C1E',
-      accent: '#FFF1E8',
-    },
+    theme: themePalettes.fauve,
   },
   {
     id: 'catedra',
@@ -140,13 +106,7 @@ export const templates: Template[] = [
     kicker: 'Pesquisa aplicada',
     typefaces: 'Instrument Serif · Inter',
     variant: 'academic',
-    theme: {
-      background: '#EDE7DA',
-      surface: '#FAF6EC',
-      ink: '#1D2A26',
-      muted: '#68736B',
-      accent: '#315B4A',
-    },
+    theme: themePalettes.catedra,
   },
   {
     id: 'folha',
@@ -157,13 +117,7 @@ export const templates: Template[] = [
     kicker: 'Revista · vol. 04',
     typefaces: 'Manrope · Instrument Serif',
     variant: 'magazine',
-    theme: {
-      background: '#F6F2E9',
-      surface: '#FFFDF8',
-      ink: '#191817',
-      muted: '#736C61',
-      accent: '#DE4D2F',
-    },
+    theme: themePalettes.folha,
   },
 ]
 

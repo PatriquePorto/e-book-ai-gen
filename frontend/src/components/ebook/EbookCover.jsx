@@ -63,6 +63,88 @@ function CoverArt({ variant, theme }) {
     )
   }
 
+  if (variant === 'editorial') {
+    return (
+      <>
+        <div
+          className="absolute left-[7cqw] top-[7cqw] h-[13cqw] w-[13cqw] border-l border-t"
+          style={{ borderColor: `${accent}59` }}
+        />
+        <div
+          className="absolute bottom-[7cqw] right-[7cqw] h-[13cqw] w-[13cqw] border-b border-r"
+          style={{ borderColor: `${accent}59` }}
+        />
+        <div
+          className="absolute left-[7cqw] top-[24cqw] h-px w-[9cqw]"
+          style={{ background: `${accent}40` }}
+        />
+      </>
+    )
+  }
+
+  if (variant === 'business') {
+    return (
+      <>
+        <div
+          className="absolute inset-x-0 top-0 h-[2.4cqw]"
+          style={{ background: accent, opacity: 0.8 }}
+        />
+        <div className="absolute right-[8cqw] top-[13cqw] flex items-end gap-[1.8cqw]">
+          <div
+            className="w-[2.6cqw]"
+            style={{ height: '6cqw', background: accent, opacity: 0.35 }}
+          />
+          <div
+            className="w-[2.6cqw]"
+            style={{ height: '10cqw', background: accent, opacity: 0.5 }}
+          />
+          <div
+            className="w-[2.6cqw]"
+            style={{ height: '14cqw', background: accent, opacity: 0.7 }}
+          />
+        </div>
+        <div
+          className="absolute right-[8cqw] top-[27cqw] h-px w-[13cqw]"
+          style={{ background: `${accent}55` }}
+        />
+      </>
+    )
+  }
+
+  if (variant === 'academic') {
+    return (
+      <>
+        <div
+          className="absolute inset-y-[8cqw] left-[6cqw] w-[1.1cqw]"
+          style={{ background: `${accent}40` }}
+        />
+        <div
+          className="absolute right-[7cqw] top-[8cqw] h-[11cqw] w-[11cqw] border"
+          style={{ borderColor: `${accent}40` }}
+        />
+        <div
+          className="absolute bottom-[17cqw] left-[10cqw] h-px w-[14cqw]"
+          style={{ background: `${accent}40` }}
+        />
+      </>
+    )
+  }
+
+  if (variant === 'magazine') {
+    return (
+      <>
+        <div
+          className="absolute -right-[14cqw] -top-[14cqw] h-[50cqw] w-[50cqw] rounded-full"
+          style={{ background: accent, opacity: 0.2 }}
+        />
+        <div
+          className="absolute bottom-[8cqw] left-[7cqw] h-[7cqw] w-[7cqw]"
+          style={{ background: accent, opacity: 0.55 }}
+        />
+      </>
+    )
+  }
+
   return (
     <>
       <div
