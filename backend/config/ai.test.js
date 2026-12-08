@@ -1,6 +1,13 @@
 const assert = require('node:assert/strict')
-const { describe, it } = require('node:test')
-const { AIError, isAbortError, sendPrompt } = require('./ai')
+const { beforeEach, describe, it } = require('node:test')
+const {
+  AIError,
+  isAbortError,
+  resetModelCooldowns,
+  sendPrompt,
+} = require('./ai')
+
+beforeEach(() => resetModelCooldowns())
 
 function jsonResponse(status, body, headers = {}) {
   return {
@@ -17,13 +24,17 @@ function jsonResponse(status, body, headers = {}) {
 }
 
 const BASE_DEPS = {
+  provider: 'openrouter',
+  fallbackProvider: '',
   apiKey: 'test-key',
   baseUrl: 'https://openrouter.test/api/v1',
   model: 'test/model',
+  fallbackModels: [],
   timeoutMs: 5000,
   maxRetries: 0,
   appName: 'E-bookFlow Test',
   siteUrl: 'http://localhost:5173',
+  reasoningEffort: 'low',
   sleep: async () => {},
 }
 
@@ -61,6 +72,8 @@ describe('sendPrompt', () => {
     assert.equal(body.model, 'test/model')
     assert.equal(body.max_tokens, 1000)
     assert.equal(body.temperature, 0.7)
+    assert.deepEqual(body.reasoning, { effort: 'low' })
+    assert.equal(body.reasoning_effort, undefined)
     assert.equal(body.messages.at(-1).content, 'Write a chapter.')
   })
 
@@ -75,6 +88,7 @@ describe('sendPrompt', () => {
       },
       {
         ...BASE_DEPS,
+        provider: 'gemini',
         apiKey: 'gemini-key',
         baseUrl: 'https://generativelanguage.googleapis.com/v1beta/openai',
         model: 'gemini-3.8-flash',
@@ -104,6 +118,103 @@ describe('sendPrompt', () => {
     assert.equal(body.reasoning, undefined)
   })
 
+  it('falls back to another provider when the primary provider fails', async () => {
+    const requests = []
+
+    const fallbackConfig = {
+      provider: 'gemini',
+      fallbackProvider: '',
+      baseUrl: 'https://gemini.test/v1beta/openai',
+      model: 'gemini-test',
+      fallbackModels: [],
+      apiKey: 'gemini-key',
+      apiKeyEnv: 'GEMINI_API_KEY',
+      timeoutMs: 5000,
+      maxRetries: 0,
+      appName: 'E-bookFlow Test',
+      siteUrl: 'http://localhost:5173',
+      reasoning: false,
+      reasoningEffort: 'low',
+      isOpenRouter: false,
+    }
+
+    const result = await sendPrompt(
+      { input: 'Write a chapter.' },
+      {
+        ...BASE_DEPS,
+        fallbackProvider: 'gemini',
+        fallbackConfig,
+        fetchImpl: async (url, init) => {
+          requests.push({ url, body: JSON.parse(init.body) })
+
+          if (url.startsWith('https://openrouter.test')) {
+            return jsonResponse(401, { error: { message: 'Invalid API key' } })
+          }
+
+          return jsonResponse(200, {
+            choices: [
+              { message: { content: 'Gemini content.' }, finish_reason: 'stop' },
+            ],
+          })
+        },
+      },
+    )
+
+    assert.equal(result, 'Gemini content.')
+    assert.equal(requests.length, 2)
+    assert.equal(requests[0].body.model, 'test/model')
+    assert.deepEqual(requests[0].body.reasoning, { effort: 'low' })
+    assert.equal(
+      requests[1].url,
+      'https://gemini.test/v1beta/openai/chat/completions',
+    )
+    assert.equal(requests[1].body.model, 'gemini-test')
+    assert.equal(requests[1].body.reasoning_effort, 'low')
+    assert.equal(requests[1].body.reasoning, undefined)
+  })
+
+  it('uses the fallback provider when the primary provider has no key', async () => {
+    let calls = 0
+
+    const fallbackConfig = {
+      provider: 'gemini',
+      fallbackProvider: '',
+      baseUrl: 'https://gemini.test/v1beta/openai',
+      model: 'gemini-test',
+      fallbackModels: [],
+      apiKey: 'gemini-key',
+      apiKeyEnv: 'GEMINI_API_KEY',
+      timeoutMs: 5000,
+      maxRetries: 0,
+      appName: 'E-bookFlow Test',
+      siteUrl: 'http://localhost:5173',
+      reasoning: false,
+      reasoningEffort: 'low',
+      isOpenRouter: false,
+    }
+
+    const result = await sendPrompt(
+      { input: 'Write a chapter.' },
+      {
+        ...BASE_DEPS,
+        apiKey: '',
+        fallbackProvider: 'gemini',
+        fallbackConfig,
+        fetchImpl: async () => {
+          calls += 1
+          return jsonResponse(200, {
+            choices: [
+              { message: { content: 'Gemini content.' }, finish_reason: 'stop' },
+            ],
+          })
+        },
+      },
+    )
+
+    assert.equal(result, 'Gemini content.')
+    assert.equal(calls, 1)
+  })
+
   it('maps Gemini invalid-key errors to AI_AUTH_FAILED', async () => {
     await assert.rejects(
       () =>
@@ -130,6 +241,237 @@ describe('sendPrompt', () => {
         return true
       },
     )
+  })
+
+  it('falls back to the next model when the daily quota is exhausted', async () => {
+    const requestedModels = []
+
+    const result = await sendPrompt(
+      { input: 'Write a chapter.', maxOutputTokens: 500 },
+      {
+        ...BASE_DEPS,
+        fallbackModels: ['fallback/model'],
+        fetchImpl: async (url, init) => {
+          const body = JSON.parse(init.body)
+          requestedModels.push(body.model)
+
+          if (body.model === 'test/model') {
+            return jsonResponse(429, [
+              {
+                error: {
+                  code: 429,
+                  message:
+                    'Quota exceeded for metric: generate_content_free_tier_requests, limit: 20, model: test/model, description: Generate content requests per day limit exceeded on Free Tier.',
+                  status: 'RESOURCE_EXHAUSTED',
+                },
+              },
+            ])
+          }
+
+          return jsonResponse(200, {
+            choices: [
+              {
+                message: { content: 'Fallback content.' },
+                finish_reason: 'stop',
+              },
+            ],
+          })
+        },
+      },
+    )
+
+    assert.equal(result, 'Fallback content.')
+    assert.deepEqual(requestedModels, ['test/model', 'fallback/model'])
+  })
+
+  it('skips retries before falling back on a daily quota error', async () => {
+    const requestedModels = []
+    let sleepCalls = 0
+
+    const result = await sendPrompt(
+      { input: 'Write a chapter.', maxOutputTokens: 500 },
+      {
+        ...BASE_DEPS,
+        maxRetries: 2,
+        fallbackModels: ['fallback/model'],
+        sleep: async () => {
+          sleepCalls += 1
+        },
+        fetchImpl: async (url, init) => {
+          const body = JSON.parse(init.body)
+          requestedModels.push(body.model)
+
+          if (body.model === 'test/model') {
+            return jsonResponse(429, [
+              {
+                error: {
+                  code: 429,
+                  message:
+                    'Quota exceeded for metric: generativelanguage.googleapis.com/generate_content_free_tier_requests, limit: 20, model: test/model, description: Generate content requests per day limit exceeded on Free Tier.',
+                  status: 'RESOURCE_EXHAUSTED',
+                },
+              },
+            ])
+          }
+
+          return jsonResponse(200, {
+            choices: [
+              { message: { content: 'Fallback content.' }, finish_reason: 'stop' },
+            ],
+          })
+        },
+      },
+    )
+
+    assert.equal(result, 'Fallback content.')
+    assert.deepEqual(requestedModels, ['test/model', 'fallback/model'])
+    assert.equal(sleepCalls, 0)
+  })
+
+  it('skips a model that is cooling down after a daily quota error', async () => {
+    const requestedModels = []
+
+    const deps = {
+      ...BASE_DEPS,
+      model: 'quota-primary/model',
+      fallbackModels: ['quota-fallback/model'],
+      maxRetries: 2,
+      fetchImpl: async (url, init) => {
+        const body = JSON.parse(init.body)
+        requestedModels.push(body.model)
+
+        if (body.model === 'quota-primary/model') {
+          return jsonResponse(429, [
+            {
+              error: {
+                code: 429,
+                message:
+                  'Quota exceeded for metric: generate_content_free_tier_requests, limit: 20, description: Generate content requests per day limit exceeded on Free Tier. Please retry in 19h57m13s.',
+                status: 'RESOURCE_EXHAUSTED',
+              },
+            },
+          ])
+        }
+
+        return jsonResponse(200, {
+          choices: [
+            { message: { content: 'Fallback content.' }, finish_reason: 'stop' },
+          ],
+        })
+      },
+    }
+
+    assert.equal(await sendPrompt({ input: 'x' }, deps), 'Fallback content.')
+    assert.equal(await sendPrompt({ input: 'x' }, deps), 'Fallback content.')
+
+    assert.deepEqual(requestedModels, [
+      'quota-primary/model',
+      'quota-fallback/model',
+      'quota-fallback/model',
+    ])
+  })
+
+  it('cools down OpenRouter free models after the daily cap', async () => {
+    const requestedModels = []
+
+    const deps = {
+      ...BASE_DEPS,
+      model: 'free-primary/model:free',
+      fallbackModels: ['free-fallback/model:free'],
+      maxRetries: 2,
+      fetchImpl: async (url, init) => {
+        const body = JSON.parse(init.body)
+        requestedModels.push(body.model)
+
+        if (body.model === 'free-primary/model:free') {
+          return jsonResponse(429, {
+            error: {
+              message:
+                'Rate limit exceeded: free-models-per-day. Add 10 credits to unlock 1000 free model requests per day.',
+            },
+          })
+        }
+
+        return jsonResponse(200, {
+          choices: [
+            { message: { content: 'Fallback content.' }, finish_reason: 'stop' },
+          ],
+        })
+      },
+    }
+
+    assert.equal(await sendPrompt({ input: 'x' }, deps), 'Fallback content.')
+    assert.equal(await sendPrompt({ input: 'x' }, deps), 'Fallback content.')
+
+    assert.deepEqual(requestedModels, [
+      'free-primary/model:free',
+      'free-fallback/model:free',
+      'free-fallback/model:free',
+    ])
+  })
+
+  it('does not fall back when authentication fails', async () => {
+    let calls = 0
+
+    await assert.rejects(
+      () =>
+        sendPrompt(
+          { input: 'x' },
+          {
+            ...BASE_DEPS,
+            fallbackModels: ['fallback/model'],
+            fetchImpl: async () => {
+              calls += 1
+              return jsonResponse(401, {
+                error: { message: 'Invalid API key' },
+              })
+            },
+          },
+        ),
+      (error) => {
+        assert.equal(error.code, 'AI_AUTH_FAILED')
+        return true
+      },
+    )
+
+    assert.equal(calls, 1)
+  })
+
+  it('falls back to the next model when the response is empty', async () => {
+    const requestedModels = []
+
+    const result = await sendPrompt(
+      { input: 'x' },
+      {
+        ...BASE_DEPS,
+        maxRetries: 0,
+        fallbackModels: ['fallback/model'],
+        fetchImpl: async (url, init) => {
+          const body = JSON.parse(init.body)
+          requestedModels.push(body.model)
+
+          if (body.model === 'test/model') {
+            return jsonResponse(200, {
+              choices: [
+                { message: { content: '' }, finish_reason: 'stop' },
+              ],
+            })
+          }
+
+          return jsonResponse(200, {
+            choices: [
+              {
+                message: { content: 'Fallback content.' },
+                finish_reason: 'stop',
+              },
+            ],
+          })
+        },
+      },
+    )
+
+    assert.equal(result, 'Fallback content.')
+    assert.deepEqual(requestedModels, ['test/model', 'fallback/model'])
   })
 
   it('retries rate-limited requests and returns the next success', async () => {
@@ -236,80 +578,6 @@ describe('sendPrompt', () => {
     await assert.rejects(
       () =>
         sendPrompt(
-          { input: 'x' },
-          {
-            ...BASE_DEPS,
-            fetchImpl: async () =>
-              jsonResponse(200, {
-                choices: [
-                  { message: { content: '   ' }, finish_reason: 'stop' },
-                ],
-              }),
-          },
-        ),
-      (error) => {
-        assert.equal(error.code, 'AI_EMPTY')
-        return true
-      },
-    )
-  })
-
-  it('rejects truncated completions', async () => {
-    await assert.rejects(
-      () =>
-        sendPrompt(
-          { input: 'x' },
-          {
-            ...BASE_DEPS,
-            fetchImpl: async () =>
-              jsonResponse(200, {
-                choices: [
-                  { message: { content: 'partial' }, finish_reason: 'length' },
-                ],
-              }),
-          },
-        ),
-      (error) => {
-        assert.equal(error.code, 'AI_INCOMPLETE')
-        return true
-      },
-    )
-  })
-
-  it('requires an API key', async () => {
-    await assert.rejects(
-      () =>
-        sendPrompt(
-          { input: 'x' },
-          { ...BASE_DEPS, provider: 'gemini', apiKey: '' },
-        ),
-      (error) => {
-        assert.equal(error.code, 'AI_NOT_CONFIGURED')
-        assert.match(error.message, /GEMINI_API_KEY/)
-        return true
-      },
-    )
-  })
-
-  it('propagates an aborted signal without calling the provider', async () => {
-    const controller = new AbortController()
-    controller.abort()
-    let called = false
-
-    await assert.rejects(
-      () =>
-        sendPrompt(
-          { input: 'x', signal: controller.signal },
-          {
-            ...BASE_DEPS,
-            fetchImpl: async () => {
-              called = true
-              return jsonResponse(200, {})
-            },
-          },
-        ),
-      (error) => {
-        assert.equal(error.name, 'AbortError')mpt(
           { input: 'x' },
           {
             ...BASE_DEPS,

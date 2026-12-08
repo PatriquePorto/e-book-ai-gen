@@ -56,22 +56,22 @@
 
   <!-- Left: identity -->
   <g font-family="Inter, Arial, Helvetica, sans-serif">
-    <text x="72" y="92" fill="#A78BFA" font-size="12" font-weight="700" letter-spacing="4.2">PRODUTO FULL STACK · IA GENERATIVA</text>
+    <text x="72" y="92" fill="#A78BFA" font-size="12" font-weight="700" letter-spacing="4.2">FULL STACK PRODUCT · GENERATIVE AI</text>
 
     <text x="68" y="182" fill="#F5F5F7" font-family="Georgia, 'Times New Roman', serif" font-size="86" letter-spacing="-2.5">E-bookFlow</text>
 
-    <text x="72" y="226" fill="#DCDCDF" font-size="21" letter-spacing="-0.2">Da ideia ao e-book publicado.</text>
-    <text x="72" y="262" fill="#9699A5" font-size="14.5">React 19 · Node.js · MongoDB · IA generativa com fallback automático</text>
+    <text x="72" y="226" fill="#DCDCDF" font-size="21" letter-spacing="-0.2">From idea to published e-book.</text>
+    <text x="72" y="262" fill="#9699A5" font-size="14.5">React 19 · Node.js · MongoDB · Generative AI with automatic fallback</text>
 
-    <rect x="72" y="302" width="252" height="38" rx="19" fill="#101218" stroke="#2A2E3A" />
+    <rect x="72" y="302" width="208" height="38" rx="19" fill="#101218" stroke="#2A2E3A" />
     <circle cx="96" cy="321" r="5" fill="#34D399" />
-    <text x="207" y="326" fill="#DCDCDF" font-size="12.5" font-weight="600" text-anchor="middle">132 testes automatizados</text>
+    <text x="186.5" y="326" fill="#DCDCDF" font-size="12.5" font-weight="600" text-anchor="middle">132 automated tests</text>
 
-    <rect x="338" y="302" width="142" height="38" rx="19" fill="#101218" stroke="#2A2E3A" />
-    <text x="409" y="326" fill="#DCDCDF" font-size="12.5" font-weight="600" text-anchor="middle">JWT + bcrypt</text>
+    <rect x="296" y="302" width="137" height="38" rx="19" fill="#101218" stroke="#2A2E3A" />
+    <text x="364.5" y="326" fill="#DCDCDF" font-size="12.5" font-weight="600" text-anchor="middle">JWT + bcrypt</text>
 
-    <rect x="494" y="302" width="204" height="38" rx="19" fill="#101218" stroke="#2A2E3A" />
-    <text x="596" y="326" fill="#DCDCDF" font-size="12.5" font-weight="600" text-anchor="middle">OpenRouter → Gemini</text>
+    <rect x="449" y="302" width="197" height="38" rx="19" fill="#101218" stroke="#2A2E3A" />
+    <text x="547.5" y="326" fill="#DCDCDF" font-size="12.5" font-weight="600" text-anchor="middle">OpenRouter → Gemini</text>
   </g>
 
   <!-- Right: book object -->
@@ -84,13 +84,13 @@
 
     <text x="42" y="58" fill="#A78BFA" font-family="Inter, Arial, sans-serif" font-size="9.5" font-weight="700" letter-spacing="2.4">E-BOOKFLOW</text>
 
-    <text x="42" y="118" fill="#F5F5F7" font-family="Georgia, 'Times New Roman', serif" font-size="30">Da ideia</text>
-    <text x="42" y="152" fill="#F5F5F7" font-family="Georgia, 'Times New Roman', serif" font-size="30">ao livro.</text>
+    <text x="42" y="118" fill="#F5F5F7" font-family="Georgia, 'Times New Roman', serif" font-size="27">From idea</text>
+    <text x="42" y="150" fill="#F5F5F7" font-family="Georgia, 'Times New Roman', serif" font-size="27">to book.</text>
 
     <line x1="42" y1="174" x2="126" y2="174" stroke="url(#rule)" stroke-width="1.2" />
 
-    <text x="42" y="198" fill="#B9BBC4" font-family="Inter, Arial, sans-serif" font-size="10.5">Estrutura, voz e design</text>
-    <text x="42" y="215" fill="#7C7F8B" font-family="Inter, Arial, sans-serif" font-size="10.5">gerados com inteligência.</text>
+    <text x="42" y="198" fill="#B9BBC4" font-family="Inter, Arial, sans-serif" font-size="10.5">Structure, voice and design</text>
+    <text x="42" y="215" fill="#7C7F8B" font-family="Inter, Arial, sans-serif" font-size="10.5">generated with intelligence.</text>
 
     <circle cx="152" cy="252" r="38" fill="url(#orb)" opacity="0.9" filter="url(#blur8)" />
     <circle cx="152" cy="252" r="30" fill="url(#orb)" />
@@ -98,11 +98,11 @@
   </g>
 
   <g transform="translate(1032 318)">
-    <rect width="196" height="64" rx="12" fill="#101218" stroke="#2A2E3A" />
+    <rect width="218" height="64" rx="12" fill="#101218" stroke="#2A2E3A" />
     <circle cx="28" cy="32" r="11" fill="#8B5CF6" opacity="0.18" />
     <path d="M23 32.5l3.4 3.4 6.6-7" fill="none" stroke="#C4B5FD" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
-    <text x="50" y="27" fill="#F5F5F7" font-family="Inter, Arial, sans-serif" font-size="11.5" font-weight="600">E-book pronto</text>
-    <text x="50" y="45" fill="#9699A5" font-family="Inter, Arial, sans-serif" font-size="10.5">31.828 caracteres gerados</text>
+    <text x="50" y="27" fill="#F5F5F7" font-family="Inter, Arial, sans-serif" font-size="11.5" font-weight="600">E-book ready</text>
+    <text x="50" y="45" fill="#9699A5" font-family="Inter, Arial, sans-serif" font-size="10.5">31,828 characters generated</text>
   </g>
 
   <rect x="0" y="419" width="1280" height="1" fill="#FFFFFF" opacity="0.06" />

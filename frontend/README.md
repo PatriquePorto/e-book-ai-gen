@@ -1,17 +1,17 @@
 # E-bookFlow · Frontend
 
-SPA em **React 19 + Vite 8 + Tailwind CSS 3**, com React Router 7, Framer Motion, GSAP e Sonner.
+A SPA built with **React 19 + Vite 8 + Tailwind CSS 3**, plus React Router 7, Framer Motion, GSAP and Sonner.
 
-A documentação completa do projeto — arquitetura, API, pipeline de IA, testes e instruções de execução — está no [README principal](../README.md).
+The full project documentation — architecture, API, AI pipeline, tests and run instructions — lives in the [main README](../README.md).
 
-## Comandos
+## Commands
 
 ```bash
 npm install
 npm run dev        # http://localhost:5173
-npm test           # testes de validação, API e biblioteca
+npm test           # validation, API and library tests
 npm run lint       # Oxlint
-npm run typecheck  # TypeScript com strict
-npm run build      # build de produção
-npm run preview    # serve o build localmente
+npm run typecheck  # TypeScript with strict
+npm run build      # production build
+npm run preview    # serves the build locally
 ```

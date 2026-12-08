@@ -24,7 +24,7 @@ const GENERATION_CODES = {
   AI_MODEL_UNAVAILABLE:
     'Nenhum modelo de IA está disponível com a configuração atual. Verifique o modelo configurado no servidor.',
   AI_RATE_LIMITED:
-    'O provedor de IA atingiu o limite de uso. Tente novamente em alguns minutos.',
+    'O provedor de IA atingiu o limite de uso. Tente novamente mais tarde ou quando a cota diária renovar.',
   AI_CREDITS_EXHAUSTED:
     'A cota do provedor de IA acabou. Tente novamente mais tarde.',
   AI_AUTH_FAILED:

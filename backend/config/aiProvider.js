@@ -15,10 +15,13 @@ const PROVIDERS = {
   },
   openrouter: {
     baseUrl: 'https://openrouter.ai/api/v1',
-    model: 'deepseek/deepseek-v4.1-flash-1017',
+    // Fastest free model measured for full HTML chapters (~25-50s) with zero
+    // cost. Its upstream occasionally caps output near 4k tokens, so chapters
+    // get a generous budget and the fallback covers any truncation.
+    model: 'stealth/tinsel-alpha',
     apiKeyEnv: 'OPEN_ROUTER_API_KEY',
-    reasoningEffort: '',
-    fallbackModels: [],
+    reasoningEffort: 'low',
+    fallbackModels: ['nvidia/nemotron-3-ultra-550b-a55b:free'],
   },
 }
 
@@ -56,11 +59,17 @@ function parseModelList(value) {
     .filter(Boolean)
 }
 
-function resolveFallbackModels(env, overrides, preset, model) {
+function resolveFallbackModels(env, overrides, preset, model, provider) {
   let candidates
+  const providerKey =
+    provider === 'gemini'
+      ? 'GEMINI_FALLBACK_MODELS'
+      : 'OPEN_ROUTER_FALLBACK_MODELS'
 
   if (hasOverride(overrides, 'fallbackModels')) {
     candidates = parseModelList(overrides.fallbackModels)
+  } else if (Object.prototype.hasOwnProperty.call(env, providerKey)) {
+    candidates = parseModelList(env[providerKey])
   } else if (Object.prototype.hasOwnProperty.call(env, 'AI_FALLBACK_MODELS')) {
     candidates = parseModelList(env.AI_FALLBACK_MODELS)
   } else {
@@ -79,10 +88,28 @@ function normalizeReasoningEffort(value) {
     return normalized
   }
 
-  // Gemini 3.8 Flash supports low/medium/high; "minimal" is rejected.
+  // Some providers reject "minimal" while supporting low/medium/high.
   if (normalized === 'minimal') return 'low'
 
   return ''
+}
+
+function resolveFallbackProviderName(env, overrides, primaryProvider) {
+  const explicit =
+    overrides.fallbackProvider !== undefined
+      ? overrides.fallbackProvider
+      : env.AI_FALLBACK_PROVIDER
+
+  if (!isFilled(explicit)) return ''
+
+  const provider = explicit.trim().toLowerCase()
+  if (!PROVIDERS[provider]) {
+    throw new Error(
+      `Unknown AI_FALLBACK_PROVIDER "${explicit}". Use "gemini" or "openrouter".`,
+    )
+  }
+
+  return provider === primaryProvider ? '' : provider
 }
 
 function resolveProviderName(env, overrides) {
@@ -100,9 +127,9 @@ function resolveProviderName(env, overrides) {
     return provider
   }
 
-  if (isFilled(env.GEMINI_API_KEY)) return 'gemini'
   if (isFilled(env.OPEN_ROUTER_API_KEY)) return 'openrouter'
-  return 'gemini'
+  if (isFilled(env.GEMINI_API_KEY)) return 'gemini'
+  return 'openrouter'
 }
 
 /**
@@ -113,6 +140,11 @@ function resolveProviderName(env, overrides) {
 function resolveAiConfig(env = process.env, overrides = {}) {
   const provider = resolveProviderName(env, overrides)
   const preset = PROVIDERS[provider]
+  const fallbackProvider = resolveFallbackProviderName(
+    env,
+    overrides,
+    provider,
+  )
 
   const baseUrl = (
     isFilled(overrides.baseUrl)
@@ -137,7 +169,12 @@ function resolveAiConfig(env = process.env, overrides = {}) {
   const timeoutMs = hasOverride(overrides, 'timeoutMs')
     ? toNumber(overrides.timeoutMs, DEFAULT_TIMEOUT_MS)
     : toNumber(
-        firstEnv(env, ['AI_TIMEOUT_MS', 'OPEN_ROUTER_TIMEOUT_MS']),
+        firstEnv(env, [
+          'AI_TIMEOUT_MS',
+          provider === 'gemini'
+            ? 'GEMINI_TIMEOUT_MS'
+            : 'OPEN_ROUTER_TIMEOUT_MS',
+        ]),
         DEFAULT_TIMEOUT_MS,
       )
 
@@ -147,7 +184,12 @@ function resolveAiConfig(env = process.env, overrides = {}) {
       hasOverride(overrides, 'maxRetries')
         ? toNumber(overrides.maxRetries, DEFAULT_MAX_RETRIES)
         : toNumber(
-            firstEnv(env, ['AI_MAX_RETRIES', 'OPEN_ROUTER_MAX_RETRIES']),
+            firstEnv(env, [
+              'AI_MAX_RETRIES',
+              provider === 'gemini'
+                ? 'GEMINI_MAX_RETRIES'
+                : 'OPEN_ROUTER_MAX_RETRIES',
+            ]),
             DEFAULT_MAX_RETRIES,
           ),
     ),
@@ -167,20 +209,28 @@ function resolveAiConfig(env = process.env, overrides = {}) {
     : firstEnv(env, ['AI_REASONING', 'OPEN_ROUTER_REASONING']).toLowerCase() ===
       'true'
 
-  const reasoningEffort =
-    provider === 'gemini'
-      ? hasOverride(overrides, 'reasoningEffort')
-        ? normalizeReasoningEffort(overrides.reasoningEffort)
-        : normalizeReasoningEffort(
-            firstEnv(env, ['GEMINI_REASONING_EFFORT', 'AI_REASONING_EFFORT']) ||
-              preset.reasoningEffort,
-          )
-      : ''
+  const reasoningEffort = hasOverride(overrides, 'reasoningEffort')
+    ? normalizeReasoningEffort(overrides.reasoningEffort)
+    : normalizeReasoningEffort(
+        firstEnv(env, [
+          provider === 'gemini'
+            ? 'GEMINI_REASONING_EFFORT'
+            : 'OPEN_ROUTER_REASONING_EFFORT',
+          'AI_REASONING_EFFORT',
+        ]) || preset.reasoningEffort,
+      )
 
-  const fallbackModels = resolveFallbackModels(env, overrides, preset, model)
+  const fallbackModels = resolveFallbackModels(
+    env,
+    overrides,
+    preset,
+    model,
+    provider,
+  )
 
   return {
     provider,
+    fallbackProvider,
     baseUrl,
     model,
     fallbackModels,
@@ -196,7 +246,36 @@ function resolveAiConfig(env = process.env, overrides = {}) {
   }
 }
 
+/**
+ * Resolves a fallback provider without letting generic AI_* variables leak into
+ * it. An OpenRouter model must never become the Gemini fallback model.
+ */
+function resolveCrossProviderConfig(provider, env, primaryConfig) {
+  const isolatedEnv = {}
+
+  for (const [key, value] of Object.entries(env)) {
+    if (!key.startsWith('AI_')) isolatedEnv[key] = value
+  }
+
+  isolatedEnv.AI_TIMEOUT_MS = String(primaryConfig.timeoutMs)
+  isolatedEnv.AI_MAX_RETRIES = String(primaryConfig.maxRetries)
+  isolatedEnv.AI_APP_NAME = primaryConfig.appName
+  isolatedEnv.AI_SITE_URL = primaryConfig.siteUrl
+  isolatedEnv.AI_REASONING = String(primaryConfig.reasoning)
+
+  return resolveAiConfig(isolatedEnv, {
+    provider,
+    fallbackProvider: '',
+    timeoutMs: primaryConfig.timeoutMs,
+    maxRetries: primaryConfig.maxRetries,
+    appName: primaryConfig.appName,
+    siteUrl: primaryConfig.siteUrl,
+    reasoning: primaryConfig.reasoning,
+  })
+}
+
 module.exports = {
   PROVIDERS,
   resolveAiConfig,
+  resolveCrossProviderConfig,
 }

@@ -1,17 +1,28 @@
 require('dotenv').config()
 
-const { resolveAiConfig } = require('./aiProvider')
+const {
+  resolveAiConfig,
+  resolveCrossProviderConfig,
+} = require('./aiProvider')
 
 // Waiting longer than this inside a request would hang the API call. When the
 // provider asks for a longer pause (e.g. a daily quota reset), move on to the
 // fallback model instead.
 const MAX_INLINE_RETRY_AFTER_MS = 60000
+const DEFAULT_MODEL_COOLDOWN_MS = 60 * 60 * 1000
 
-const FALLBACK_CODES = new Set([
+// Models that exhausted a long quota stay here until their cooldown expires.
+// This avoids paying the provider's slow 429 response on every request.
+const MODEL_COOLDOWNS = new Map()
+
+const SAME_PROVIDER_FALLBACK_CODES = new Set([
   'AI_MODEL_UNAVAILABLE',
   'AI_RATE_LIMITED',
   'AI_CREDITS_EXHAUSTED',
   'AI_TIMEOUT',
+  'AI_EMPTY',
+  'AI_INCOMPLETE',
+  'AI_BAD_REQUEST',
 ])
 
 class AIError extends Error {
@@ -30,16 +41,44 @@ function isAbortError(error) {
   return Boolean(error) && (error.name === 'AbortError' || error.code === 'ABORTED')
 }
 
-function isFallbackEligible(error) {
+function isFallbackEligible(error, crossProvider) {
   if (!error) return false
-  if (FALLBACK_CODES.has(error.code)) return true
+  if (error.code === 'AI_INVALID_INPUT' || error.code === 'AI_NOT_CONFIGURED') {
+    return false
+  }
 
-  // A 502 is a transport failure, so another model would hit the same wall.
+  // Another provider can recover from anything, including bad keys, transport
+  // failures and rejected parameters. The same provider cannot.
+  if (crossProvider) return true
+  if (SAME_PROVIDER_FALLBACK_CODES.has(error.code)) return true
+
+  // A 502 is a transport failure, so another model on the same provider would
+  // hit the same wall.
   return (
     error.code === 'AI_PROVIDER_ERROR' &&
     error.statusCode >= 500 &&
     error.statusCode !== 502
   )
+}
+
+function getCooldownMs(error) {
+  if (error?.code === 'AI_CREDITS_EXHAUSTED') {
+    return error.retryAfter ?? DEFAULT_MODEL_COOLDOWN_MS
+  }
+
+  if (error?.code === 'AI_RATE_LIMITED') {
+    if (error.retryAfter != null && error.retryAfter > MAX_INLINE_RETRY_AFTER_MS) {
+      return error.retryAfter
+    }
+
+    // A non-retryable rate limit is a daily cap. Skip this model for a while
+    // instead of paying the provider's 429 on every request.
+    if (error.retryable === false) {
+      return DEFAULT_MODEL_COOLDOWN_MS
+    }
+  }
+
+  return null
 }
 
 function abortError(reason) {
@@ -48,6 +87,29 @@ function abortError(reason) {
   error.code = 'ABORTED'
   if (reason) error.cause = reason
   return error
+}
+
+function parseRetryIn(message) {
+  // Gemini daily quotas respond with messages such as
+  // "Please retry in 19h57m13.331708844s."
+  const match = /retry in\s+(?:(\d+)h)?(?:(\d+)m)?(?:([\d.]+)s)?/i.exec(
+    message,
+  )
+  if (!match) return null
+
+  const [, hours, minutes, seconds] = match
+  if (!hours && !minutes && !seconds) return null
+
+  return (
+    (Number(hours || 0) * 3600 +
+      Number(minutes || 0) * 60 +
+      Number(seconds || 0)) *
+    1000
+  )
+}
+
+function resetModelCooldowns() {
+  MODEL_COOLDOWNS.clear()
 }
 
 function parseRetryAfter(value) {
@@ -92,7 +154,7 @@ function mapHttpError(response, payload) {
     // A per-day quota will not recover within a normal retry window, so let
     // the caller try a fallback model instead of sleeping and retrying.
     const dailyQuota =
-      /per day|requests per day|daily quota|free_tier_requests|\bRPD\b/i.test(
+      /per day|requests per day|daily quota|free_tier_requests|free-models-per-day|free model requests|\bRPD\b/i.test(
         message,
       )
 
@@ -100,7 +162,9 @@ function mapHttpError(response, payload) {
       code: 'AI_RATE_LIMITED',
       statusCode: status,
       retryable: !dailyQuota,
-      retryAfter: parseRetryAfter(response.headers?.get?.('retry-after')),
+      retryAfter:
+        parseRetryAfter(response.headers?.get?.('retry-after')) ??
+        parseRetryIn(message),
     })
   }
 
@@ -193,10 +257,15 @@ async function requestOnce({
           model,
           max_tokens: maxOutputTokens,
           temperature,
-          ...(reasoning && isOpenRouter
-            ? { reasoning: { enabled: true } }
-            : {}),
-          ...(reasoningEffort ? { reasoning_effort: reasoningEffort } : {}),
+          ...(isOpenRouter
+            ? reasoningEffort
+              ? { reasoning: { effort: reasoningEffort } }
+              : reasoning
+                ? { reasoning: { enabled: true } }
+                : {}
+            : reasoningEffort
+              ? { reasoning_effort: reasoningEffort }
+              : {}),
           messages: [
             {
               role: 'system',
@@ -274,6 +343,7 @@ async function sendPrompt(options = {}, deps = {}) {
     baseUrl: deps.baseUrl,
     model: deps.model,
     fallbackModels: deps.fallbackModels,
+    fallbackProvider: deps.fallbackProvider,
     timeoutMs: deps.timeoutMs,
     maxRetries: deps.maxRetries,
     appName: deps.appName,
@@ -281,17 +351,6 @@ async function sendPrompt(options = {}, deps = {}) {
     reasoning: deps.reasoning,
     reasoningEffort: deps.reasoningEffort,
   })
-
-  if (!config.apiKey) {
-    throw new AIError(
-      `The AI provider is not configured: missing ${config.apiKeyEnv}.`,
-      {
-        code: 'AI_NOT_CONFIGURED',
-        statusCode: 500,
-        retryable: false,
-      },
-    )
-  }
 
   if (typeof input !== 'string' || input.trim() === '') {
     throw new AIError(`The ${label} prompt is empty.`, {
@@ -310,15 +369,37 @@ async function sendPrompt(options = {}, deps = {}) {
     })
   }
 
-  const url = `${config.baseUrl}/chat/completions`
   const sleep =
     deps.sleep || ((ms) => new Promise((resolve) => setTimeout(resolve, ms)))
-  const models = [config.model, ...config.fallbackModels]
+  const targets = buildTargets(config, process.env, deps)
+
+  if (targets.length === 0) {
+    throw new AIError(
+      `The AI provider is not configured: missing ${config.apiKeyEnv}.`,
+      {
+        code: 'AI_NOT_CONFIGURED',
+        statusCode: 500,
+        retryable: false,
+      },
+    )
+  }
 
   let lastError = null
 
-  for (let modelIndex = 0; modelIndex < models.length; modelIndex += 1) {
-    const model = models[modelIndex]
+  for (let targetIndex = 0; targetIndex < targets.length; targetIndex += 1) {
+    const { config: target, model } = targets[targetIndex]
+    const cooldownKey = `${target.provider}|${target.baseUrl}|${model}`
+    const cooldown = MODEL_COOLDOWNS.get(cooldownKey)
+
+    if (cooldown && cooldown.until > Date.now()) {
+      console.warn(
+        `[ai] skipping ${model} until ${new Date(cooldown.until).toISOString()} (${cooldown.error.code}).`,
+      )
+      lastError = cooldown.error
+      continue
+    }
+
+    const url = `${target.baseUrl}/chat/completions`
     let attempt = 0
     let modelError = null
 
@@ -328,18 +409,18 @@ async function sendPrompt(options = {}, deps = {}) {
       try {
         return await requestOnce({
           url,
-          apiKey: config.apiKey,
-          appName: config.appName,
-          siteUrl: config.siteUrl,
+          apiKey: target.apiKey,
+          appName: target.appName,
+          siteUrl: target.siteUrl,
           model,
           input,
           maxOutputTokens,
           temperature,
-          reasoning: config.reasoning,
-          reasoningEffort: config.reasoningEffort,
-          isOpenRouter: config.isOpenRouter,
+          reasoning: target.reasoning,
+          reasoningEffort: target.reasoningEffort,
+          isOpenRouter: target.isOpenRouter,
           signal,
-          timeoutMs: config.timeoutMs,
+          timeoutMs: target.timeoutMs,
           fetchImpl,
         })
       } catch (error) {
@@ -355,7 +436,7 @@ async function sendPrompt(options = {}, deps = {}) {
         if (
           !error.retryable ||
           retryAfterTooLong ||
-          attempt >= config.maxRetries
+          attempt >= target.maxRetries
         ) {
           break
         }
@@ -371,22 +452,69 @@ async function sendPrompt(options = {}, deps = {}) {
     }
 
     lastError = modelError
-    const nextModel = models[modelIndex + 1]
 
-    if (!nextModel || !isFallbackEligible(modelError)) {
+    const cooldownMs = getCooldownMs(modelError)
+    if (cooldownMs) {
+      MODEL_COOLDOWNS.set(cooldownKey, {
+        until: Date.now() + cooldownMs,
+        error: modelError,
+      })
+    }
+
+    const nextTarget = targets[targetIndex + 1]
+    const crossProvider =
+      nextTarget && nextTarget.config.provider !== target.provider
+
+    if (!nextTarget || !isFallbackEligible(modelError, crossProvider)) {
       throw modelError
     }
 
     console.warn(
-      `[ai] ${model} failed with ${modelError.code}; falling back to ${nextModel}.`,
+      `[ai] ${target.provider}/${model} failed with ${modelError.code}; falling back to ${nextTarget.config.provider}/${nextTarget.model}.`,
     )
   }
 
   throw lastError
 }
 
+function buildTargets(primaryConfig, env, deps) {
+  const targets = []
+
+  const push = (config) => {
+    if (!config?.apiKey) return
+
+    for (const model of [config.model, ...config.fallbackModels]) {
+      targets.push({ config, model })
+    }
+  }
+
+  push(primaryConfig)
+
+  if (primaryConfig.fallbackProvider) {
+    const fallbackConfig =
+      deps.fallbackConfig ||
+      resolveCrossProviderConfig(
+        primaryConfig.fallbackProvider,
+        env,
+        primaryConfig,
+      )
+
+    push(fallbackConfig)
+  }
+
+  const seen = new Set()
+
+  return targets.filter(({ config, model }) => {
+    const key = `${config.provider}|${config.baseUrl}|${model}`
+    if (seen.has(key)) return false
+    seen.add(key)
+    return true
+  })
+}
+
 module.exports = {
   AIError,
   isAbortError,
+  resetModelCooldowns,
   sendPrompt,
 }

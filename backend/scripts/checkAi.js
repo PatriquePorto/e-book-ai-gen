@@ -1,13 +1,37 @@
 // config/ai loads dotenv before resolving the provider.
 const { AIError, sendPrompt } = require('../config/ai')
-const { resolveAiConfig } = require('../config/aiProvider')
+const {
+  resolveAiConfig,
+  resolveCrossProviderConfig,
+} = require('../config/aiProvider')
 
 async function main() {
   const config = resolveAiConfig()
 
   console.log(`Provider: ${config.provider}`)
   console.log(`Model:    ${config.model}`)
+  console.log(
+    `Fallback: ${config.fallbackModels.length ? config.fallbackModels.join(', ') : 'disabled'}`,
+  )
   console.log(`Endpoint: ${config.baseUrl}`)
+
+  if (config.fallbackProvider) {
+    const fallback = resolveCrossProviderConfig(
+      config.fallbackProvider,
+      process.env,
+      config,
+    )
+
+    console.log(
+      `Provider fallback: ${fallback.provider} -> ${fallback.model}${
+        fallback.fallbackModels.length
+          ? ` (then ${fallback.fallbackModels.join(', ')})`
+          : ''
+      }${fallback.apiKey ? '' : ' [missing key]'}`,
+    )
+  } else {
+    console.log('Provider fallback: disabled')
+  }
   console.log(
     `Key:      ${
       config.apiKey ? 'configured' : `missing (${config.apiKeyEnv})`
@@ -25,7 +49,7 @@ async function main() {
   const startedAt = Date.now()
   const text = await sendPrompt({
     input: 'Responda apenas com a palavra OK.',
-    maxOutputTokens: 512,
+    maxOutputTokens: 1024,
     temperature: 0,
     label: 'connectivity check',
   })

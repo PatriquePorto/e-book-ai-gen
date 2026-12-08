@@ -1,8 +1,8 @@
 <div align="center">
-  <img src="docs/banner.svg" alt="E-bookFlow — da ideia ao e-book publicado" width="100%" />
+  <img src="docs/banner.svg" alt="E-bookFlow — from idea to published e-book" width="100%" />
   <br /><br />
 
-  <strong>Transforme um briefing em um e-book completo — estrutura, texto e design — com uma cadeia de IA que não desiste.</strong>
+  <strong>Turn a brief into a complete e-book — structure, text and design — with an AI chain that refuses to give up.</strong>
 
   <p>
     <img alt="React 19" src="https://img.shields.io/badge/React-19-61DAFB?logo=react&logoColor=white" />
@@ -14,27 +14,27 @@
   <p>
     <img alt="MongoDB" src="https://img.shields.io/badge/MongoDB-Mongoose_9-47A248?logo=mongodb&logoColor=white" />
     <img alt="JWT HS256" src="https://img.shields.io/badge/Auth-JWT_HS256-000000?logo=jsonwebtokens&logoColor=white" />
-    <img alt="OpenRouter" src="https://img.shields.io/badge/IA-OpenRouter-8B5CF6" />
+    <img alt="OpenRouter" src="https://img.shields.io/badge/AI-OpenRouter-8B5CF6" />
     <img alt="Gemini fallback" src="https://img.shields.io/badge/Fallback-Gemini-4285F4?logo=google&logoColor=white" />
-    <img alt="132 testes" src="https://img.shields.io/badge/Testes-132_passing-2C5247" />
+    <img alt="132 tests" src="https://img.shields.io/badge/Tests-132_passing-2C5247" />
   </p>
 
-  <a href="#sobre-o-projeto">Sobre</a> · <a href="#interface">Interface</a> · <a href="#funcionalidades">Funcionalidades</a> · <a href="#tecnologias">Tecnologias</a> · <a href="#arquitetura">Arquitetura</a> · <a href="#api">API</a> · <a href="#como-rodar">Como rodar</a>
+  <a href="#overview">Overview</a> · <a href="#interface">Interface</a> · <a href="#features">Features</a> · <a href="#tech-stack">Tech stack</a> · <a href="#architecture">Architecture</a> · <a href="#api">API</a> · <a href="#getting-started">Getting started</a>
 </div>
 
 ---
 
-## Sobre o projeto
+## Overview
 
-O **E-bookFlow** é uma aplicação full stack que conduz o usuário de uma ideia solta até um e-book diagramado, pronto para leitura e download. O produto combina uma experiência editorial cuidadosa no frontend com um backend que orquestra geração de conteúdo por IA, persistência por usuário e uma cadeia de fallback entre provedores.
+**E-bookFlow** is a full stack application that takes a user from a loose idea to a designed e-book, ready to read and download. The product pairs a carefully crafted editorial experience in the frontend with a backend that orchestrates AI content generation, per-user persistence and a cross-provider fallback chain.
 
-O diferencial não é apenas "chamar uma IA": é fazer isso de forma **confiável, segura e apresentável** — com feedback de etapas na interface, cancelamento real da requisição, isolamento de dados, limites de uso e recuperação automática quando um modelo gratuito esgota a cota.
+The differentiator is not just "calling an AI": it is doing that in a **reliable, secure and presentable** way — with step-by-step feedback in the UI, real request cancellation, data isolation, usage limits and automatic recovery when a free model runs out of quota.
 
-> **Em uma frase:** React 19 + Node.js + MongoDB + IA generativa, com engenharia suficiente para continuar funcionando quando o provedor falha.
+> **In one sentence:** React 19 + Node.js + MongoDB + generative AI, with enough engineering to keep working when the provider fails.
 
-### O problema que o projeto resolve
+### The problem it solves
 
-Criar um e-book envolve três trabalhos diferentes: **estruturar** a narrativa, **escrever** milhares de palavras mantendo coerência e **diagramar** o resultado. O E-bookFlow automatiza o pipeline inteiro em uma única experiência, mantendo o usuário no controle do briefing, do estilo, do tema, do idioma e da quantidade de capítulos.
+Creating an e-book involves three different jobs: **structuring** the narrative, **writing** thousands of words while keeping coherence, and **designing** the result. E-bookFlow automates the whole pipeline in a single experience, while the user keeps control of the brief, style, theme, language and chapter count.
 
 ---
 
@@ -42,101 +42,101 @@ Criar um e-book envolve três trabalhos diferentes: **estruturar** a narrativa, 
 
 ### Landing page
 
-![Landing page do E-bookFlow](docs/screenshots/landing.png)
+![E-bookFlow landing page](docs/screenshots/landing.png)
 
-### Aplicação
+### Application
 
-| Dashboard | Gerar e-book |
+| Dashboard | Generate e-book |
 |:---:|:---:|
-| ![Dashboard com biblioteca](docs/screenshots/dashboard.png) | ![Formulário de geração](docs/screenshots/generate.png) |
+| ![Dashboard with library](docs/screenshots/dashboard.png) | ![Generation form](docs/screenshots/generate.png) |
 
-### Autenticação e responsividade
+### Authentication and responsiveness
 
 <p align="center">
-  <img src="docs/screenshots/login.png" alt="Tela de login" width="72%" />
-  <img src="docs/screenshots/landing-mobile.png" alt="Landing page no mobile" width="19%" />
+  <img src="docs/screenshots/login.png" alt="Login screen" width="72%" />
+  <img src="docs/screenshots/landing-mobile.png" alt="Landing page on mobile" width="19%" />
 </p>
 
-> Capturas feitas a partir do build de produção. Os e-books exibidos no dashboard são dados de demonstração.
+> Screenshots taken from the production build. The e-books shown on the dashboard are demo data.
 
 ---
 
-## Destaques
+## Highlights
 
 | | |
 |---|---|
-| **IA resiliente** | Fallback em cascata entre modelos e provedores, cooldown de cotas esgotadas, timeouts, retries e códigos de erro semanticamente traduzidos para o usuário. |
-| **Segurança por padrão** | Senhas com bcrypt, JWT HS256, rotas protegidas, consultas sempre filtradas por `req.user.id`, validação de entrada e preview de HTML gerado em iframe sandboxed. |
-| **Design de produto** | Landing page cinematográfica, dashboard, gerador com feedback de progresso e biblioteca com capas geradas a partir do tema escolhido. |
-| **Engenharia testável** | 132 testes automatizados, injeção de dependências em middleware/rotas/provider de IA e testes de contrato para erros, fallback e cooldown. |
+| **Resilient AI** | Cascading fallback across models and providers, cooldown for exhausted quotas, timeouts, retries and error codes translated into user-facing messages. |
+| **Secure by default** | bcrypt passwords, HS256 JWT, protected routes, every query filtered by `req.user.id`, input validation and AI-generated HTML previewed in a sandboxed iframe. |
+| **Product design** | Cinematic landing page, dashboard, generator with progress feedback and a library with covers generated from the chosen theme. |
+| **Testable engineering** | 132 automated tests, dependency injection in middleware, routes and the AI provider, plus contract tests for errors, fallback and cooldown. |
 
 ---
 
-## Funcionalidades
+## Features
 
-| Área | O que está pronto |
+| Area | What ships |
 |---|---|
-| **Conta e sessão** | Cadastro, login, hash de senha com bcrypt, JWT com expiração, persistência de sessão e rotas privadas com redirecionamento. |
-| **Geração com IA** | Briefing em linguagem natural, 4 estilos de escrita, 4 temas editoriais, 4 idiomas e presets de 5 a 12 capítulos (API aceita 1–20). |
-| **Pipeline editorial** | Outline em JSON → introdução → capítulos sequenciais → conclusão → documento HTML completo com capa e sumário. |
-| **Feedback em tempo real** | Cronômetro, etapas de geração, estado de cancelamento e tratamento de erro com mensagens específicas por código. |
-| **Biblioteca pessoal** | Listagem, prévia em modal, download em HTML, exclusão otimista e abertura direta após a geração. |
-| **Dashboard** | Saudação personalizada, contadores, atalhos e lista de e-books recentes com skeleton, empty state e retry. |
-| **Landing page** | Hero animado, demonstração visual, templates, benefícios, pricing, FAQ e CTA — construída com GSAP, ScrollTrigger e Framer Motion. |
-| **Exportação** | Download do HTML autocontido; o arquivo também pode ser impresso em PDF pelo navegador. |
-| **Qualidade** | Lint com Oxlint, typecheck com TypeScript estrito, build de produção e testes de backend e frontend. |
+| **Account and session** | Sign-up, login, bcrypt password hashing, expiring JWT, session persistence and private routes with redirection. |
+| **AI generation** | Natural-language brief, 4 writing styles, 4 editorial themes, 4 languages and 5–12 chapter presets (the API accepts 1–20). |
+| **Editorial pipeline** | JSON outline → introduction → sequential chapters → conclusion → full HTML document with cover and table of contents. |
+| **Real-time feedback** | Timer, generation stages, cancellation state and error handling with messages specific to each code. |
+| **Personal library** | List, modal preview, HTML download, optimistic delete and direct opening after generation. |
+| **Dashboard** | Personalized greeting, counters, shortcuts and a recent e-books list with skeleton, empty state and retry. |
+| **Landing page** | Animated hero, product demo, templates, benefits, pricing, FAQ and CTA — built with GSAP, ScrollTrigger and Framer Motion. |
+| **Export** | Self-contained HTML download; the file can also be printed to PDF by the browser. |
+| **Quality** | Oxlint lint, strict TypeScript typecheck, production build and backend/frontend tests. |
 
 ---
 
-## Tecnologias
+## Tech stack
 
 ### Frontend
 
-| Tecnologia | Uso no projeto | Por que importa |
+| Technology | How it is used | Why it matters |
 |---|---|---|
-| **React 19** | SPA com componentes funcionais, `lazy` para a landing e composição de layouts. | Base moderna, previsível e componentizada. |
-| **Vite 8** | Dev server, HMR e build de produção. | Feedback loop rápido e build enxuto. |
-| **React Router 7** | Rotas públicas/privadas, layout aninhado, `Navigate` e estado de navegação. | Separação clara entre landing, autenticação e área logada. |
-| **Tailwind CSS 3.4** | Design tokens, paleta editorial da aplicação e paleta escura da landing, responsividade e estados de foco. | Consistência visual sem CSS disperso. |
-| **GSAP 3 + ScrollTrigger** | Animações de entrada e scroll da landing page. | Movimento com controle fino de timeline. |
-| **Framer Motion 14** | Transições de layout, presença de elementos, `AnimatePresence` e respeito a `prefers-reduced-motion`. | Interações fluidas e acessíveis. |
-| **Lucide React** | Ícones vetoriais consistentes. | Linguagem visual coesa e leve. |
-| **Sonner** | Toasts de sucesso, erro, loading e cancelamento. | Feedback não bloqueante e claro. |
-| **JavaScript + TypeScript** | Código de produto em JSX e camada de landing/tipos em TS com `strict`. | Pragmatismo com segurança de tipos onde agrega. |
-| **Oxlint + `tsc --noEmit`** | Lint e checagem estática no fluxo local e antes do build. | Menos ruído e regressões antes do deploy. |
+| **React 19** | SPA with function components, `lazy` for the landing page and layout composition. | Modern, predictable, componentized foundation. |
+| **Vite 8** | Dev server, HMR and production build. | Fast feedback loop and lean builds. |
+| **React Router 7** | Public/private routes, nested layout, `Navigate` and navigation state. | Clear separation between landing, auth and the signed-in area. |
+| **Tailwind CSS 3.4** | Design tokens, editorial app palette and dark landing palette, responsiveness and focus states. | Visual consistency without scattered CSS. |
+| **GSAP 3 + ScrollTrigger** | Entrance and scroll animations on the landing page. | Fine-grained timeline control. |
+| **Framer Motion 14** | Layout transitions, element presence, `AnimatePresence` and `prefers-reduced-motion` support. | Fluid, accessible interactions. |
+| **Lucide React** | Consistent vector icons. | Cohesive, lightweight visual language. |
+| **Sonner** | Success, error, loading and cancellation toasts. | Clear, non-blocking feedback. |
+| **JavaScript + TypeScript** | Product code in JSX and a typed landing layer with `strict`. | Pragmatism with type safety where it pays off. |
+| **Oxlint + `tsc --noEmit`** | Lint and static checks in the local flow and before the build. | Less noise and fewer regressions before deploy. |
 
 ### Backend
 
-| Tecnologia | Uso no projeto | Por que importa |
+| Technology | How it is used | Why it matters |
 |---|---|---|
-| **Node.js 20+** | Runtime com `fetch` nativo, `AbortController` e `node:test`. | Menos dependências e APIs modernas. |
-| **Express 4** | API REST, middlewares e composição de rotas. | Simplicidade e controle explícito do fluxo. |
-| **MongoDB + Mongoose 9** | Persistência de usuários e e-books, schemas, índices e timestamps. | Modelagem flexível para documentos HTML longos. |
-| **JWT (HS256)** | Emissão e verificação de tokens com expiração configurável. | Autenticação stateless e simples de escalar. |
-| **bcryptjs** | Hash de senhas com salt. | Nunca armazenar senha em texto puro. |
-| **dotenv** | Configuração por ambiente. | Deploy sem segredos no código. |
-| **CORS + Morgan + cookie-parser** | Política de origem, logs HTTP e parsing de cookies. | Base operacional pronta para desenvolvimento. |
-| **EJS** | Views legadas do scaffold Express. | Compatibilidade com a estrutura inicial. |
+| **Node.js 20+** | Runtime with native `fetch`, `AbortController` and `node:test`. | Fewer dependencies and modern APIs. |
+| **Express 4** | REST API, middleware and route composition. | Simplicity and explicit control over the flow. |
+| **MongoDB + Mongoose 9** | User and e-book persistence, schemas, indexes and timestamps. | Flexible modeling for long HTML documents. |
+| **JWT (HS256)** | Token issuing and verification with configurable expiry. | Stateless, easy-to-scale authentication. |
+| **bcryptjs** | Salted password hashing. | Never store plaintext passwords. |
+| **dotenv** | Per-environment configuration. | Deploy without secrets in code. |
+| **CORS + Morgan + cookie-parser** | Origin policy, HTTP logs and cookie parsing. | Operational base ready for development. |
+| **EJS** | Legacy views from the Express scaffold. | Compatibility with the initial structure. |
 
-### IA e qualidade
+### AI and quality
 
-| Tecnologia | Uso no projeto | Por que importa |
+| Technology | How it is used | Why it matters |
 |---|---|---|
-| **OpenRouter** | Provedor principal via endpoint OpenAI-compatible. | Acesso a modelos gratuitos com uma única interface. |
-| **Google Gemini** | Fallback entre provedores via endpoint OpenAI-compatible. | Continuidade quando a cota gratuita da OpenRouter acaba. |
-| **`stealth/tinsel-alpha`** | Modelo padrão para capítulos longos em HTML. | Melhor relação velocidade/qualidade medida no projeto. |
-| **Nemotron Ultra + Gemini Flash-Lite** | Fallbacks de modelo e de provedor. | Degradação graciosa em vez de erro. |
-| **`node:test`** | 93 testes de backend. | Testes nativos, rápidos e sem framework extra. |
-| **Testes de frontend** | 39 testes de validação, cliente de API e biblioteca. | Contratos de UI e erros cobertos. |
+| **OpenRouter** | Primary provider through an OpenAI-compatible endpoint. | Access to free models through a single interface. |
+| **Google Gemini** | Cross-provider fallback through an OpenAI-compatible endpoint. | Continuity when the OpenRouter free quota runs out. |
+| **`stealth/tinsel-alpha`** | Default model for long HTML chapters. | Best speed/quality tradeoff measured in the project. |
+| **Nemotron Ultra + Gemini Flash-Lite** | Model and provider fallbacks. | Graceful degradation instead of errors. |
+| **`node:test`** | 93 backend tests. | Native, fast tests without an extra framework. |
+| **Frontend tests** | 39 tests for validation, the API client and the library. | UI and error contracts covered. |
 
 ---
 
-## Arquitetura
+## Architecture
 
 ```mermaid
 flowchart LR
   subgraph Browser[Frontend React 19]
-    UI["Landing + área autenticada"]
+    UI["Landing + signed-in area"]
     Router["React Router 7"]
     Client["ebookApi · libraryStore"]
     UI --> Router --> Client
@@ -145,7 +145,7 @@ flowchart LR
   subgraph Server[Backend Express 4]
     API["REST API"]
     Auth["JWT + bcrypt"]
-    Limit["Rate limit por usuário"]
+    Limit["Rate limit per user"]
     Gen["ebookGenerator"]
     Provider["aiProvider"]
     Repo["ebookRepository"]
@@ -163,95 +163,95 @@ flowchart LR
   Auth --> DB
 ```
 
-### Fluxo de uma geração
+### Generation flow
 
-1. O usuário envia o briefing e as opções pela interface.
-2. O frontend valida o prompt e abre um `AbortController`.
-3. A API autentica o JWT e aplica o rate limit por usuário.
-4. O `ebookGenerator` monta o outline em JSON e valida a estrutura.
-5. Introdução, capítulos e conclusão são gerados em sequência, preservando o contexto do outline.
-6. O HTML final é renderizado com capa, sumário, tipografia e paleta do tema.
-7. O e-book é persistido no MongoDB, vinculado ao usuário, e aberto na biblioteca.
-8. Se o cliente cancelar, o sinal é propagado até a requisição do provedor de IA.
+1. The user submits the brief and options through the UI.
+2. The frontend validates the prompt and opens an `AbortController`.
+3. The API authenticates the JWT and applies the per-user rate limit.
+4. `ebookGenerator` builds the JSON outline and validates its structure.
+5. Introduction, chapters and conclusion are generated sequentially, preserving the outline context.
+6. The final HTML is rendered with cover, table of contents, typography and the theme palette.
+7. The e-book is persisted in MongoDB, linked to the user, and opened in the library.
+8. If the client cancels, the signal propagates all the way to the AI provider request.
 
-> A geração é sequencial por design: cada capítulo recebe o outline completo e o resumo da seção, o que preserva coerência e evita custos desnecessários com chamadas paralelas.
+> Generation is sequential by design: every chapter receives the full outline and the section summary, which preserves coherence and avoids unnecessary cost from parallel calls.
 
 ---
 
-## Pipeline de IA
+## AI pipeline
 
 ```mermaid
 flowchart LR
-  B["Briefing"] --> O["Outline JSON"]
-  O --> I["Introdução"]
-  I --> C["Capítulo 1…N"]
-  C --> F["Conclusão"]
-  F --> H["HTML final"]
+  B["Brief"] --> O["JSON outline"]
+  O --> I["Introduction"]
+  I --> C["Chapter 1…N"]
+  C --> F["Conclusion"]
+  F --> H["Final HTML"]
 ```
 
-### Cadeia de fallback
+### Fallback chain
 
-| Nível | Provedor | Modelo | Papel |
+| Level | Provider | Model | Role |
 |---|---|---|---|
-| 1 | OpenRouter | `stealth/tinsel-alpha` | Principal: rápido e gratuito para capítulos longos. |
-| 2 | OpenRouter | `nvidia/nemotron-3-ultra-550b-a55b:free` | Mesmo provedor, quando o principal falha ou trunca. |
-| 3 | Google Gemini | `gemini-3.8-flash` | Troca de provedor quando a OpenRouter não responde. |
-| 4 | Google Gemini | `gemini-3.5-flash-lite` | Cota maior quando o 3.8 Flash esgota. |
+| 1 | OpenRouter | `stealth/tinsel-alpha` | Primary: fast and free for long chapters. |
+| 2 | OpenRouter | `nvidia/nemotron-3-ultra-550b-a55b:free` | Same provider, when the primary fails or truncates. |
+| 3 | Google Gemini | `gemini-3.8-flash` | Provider switch when OpenRouter does not respond. |
+| 4 | Google Gemini | `gemini-3.5-flash-lite` | Larger quota when 3.8 Flash is exhausted. |
 
-**Resiliência implementada:**
+**Resilience implemented:**
 
-- Fallback **entre modelos** e **entre provedores**, com chave, base URL, modelo e headers corretos para cada um.
-- **Cooldown em memória** para modelos com cota diária esgotada, evitando pagar o 429 lento a cada chamada.
-- **Retries** com backoff apenas para erros recuperáveis.
-- **Timeouts** configuráveis e cancelamento propagado.
-- **Detecção de resposta truncada** (`finish_reason: length`) e de resposta vazia.
-- **Reasoning effort** ajustável por provedor para não consumir o orçamento de saída.
-- Modelos, provedores, timeouts e limites configuráveis por variáveis de ambiente.
+- Fallback **across models** and **across providers**, with the correct key, base URL, model and headers for each one.
+- **In-memory cooldown** for models with an exhausted daily quota, avoiding the slow 429 on every call.
+- **Retries** with backoff only for recoverable errors.
+- **Configurable timeouts** and propagated cancellation.
+- **Truncated response detection** (`finish_reason: length`) and empty response detection.
+- **Adjustable reasoning effort** per provider so it does not consume the output budget.
+- Models, providers, timeouts and limits configurable through environment variables.
 
-### Limites do free tier
+### Free tier limits
 
-| Provedor | Limite observado |
+| Provider | Observed limit |
 |---|---|
-| OpenRouter (modelos `:free`) | 20 req/min · 50 req/dia para contas com menos de US$ 10 em créditos |
-| Gemini 3.8 Flash | 20 req/dia |
-| Gemini 3.5 Flash-Lite | Cota maior, usada como última camada |
+| OpenRouter (models `:free`) | 20 req/min · 50 req/day for accounts with less than US$ 10 in credits |
+| Gemini 3.8 Flash | 20 req/day |
+| Gemini 3.5 Flash-Lite | Larger quota, used as the last layer |
 
-Como um e-book consome `N + 3` chamadas (outline + introdução + N capítulos + conclusão), o fallback entre provedores é o que mantém o produto utilizável em contas gratuitas.
+Because an e-book consumes `N + 3` calls (outline + introduction + N chapters + conclusion), the cross-provider fallback is what keeps the product usable on free accounts.
 
 ---
 
-## Segurança
+## Security
 
-- **Senhas** nunca são armazenadas em texto puro: bcrypt com salt e `select: false` no schema.
-- **JWT HS256** com expiração configurável e verificação de algoritmo explícita.
-- **Rotas privadas** protegidas por middleware; o frontend também redireciona sessões inválidas.
-- **Isolamento por usuário**: toda leitura, criação e exclusão de e-book é filtrada por `req.user.id` na camada de repositório.
-- **Validação de entrada** em todas as rotas: limites de título (200), prompt (2.000), HTML (2 MB) e capítulos (1–20).
-- **Rate limit** de geração por usuário (5 requisições / 15 min por padrão), com headers `RateLimit-*` e `Retry-After`.
-- **HTML gerado por IA** é exibido em `iframe` com `sandbox` e `referrerPolicy="no-referrer"`; a prévia em nova aba também usa sandbox e remove `opener`.
-- **Segredos** ficam apenas no backend, via `.env` (gitignored). Nenhuma chave de IA chega ao navegador.
-- **AbortController** encerra a requisição ao provedor quando o cliente cancela ou desconecta.
+- **Passwords** are never stored in plaintext: bcrypt with salt and `select: false` in the schema.
+- **HS256 JWT** with configurable expiry and explicit algorithm verification.
+- **Private routes** protected by middleware; the frontend also redirects invalid sessions.
+- **Per-user isolation**: every e-book read, create and delete is filtered by `req.user.id` in the repository layer.
+- **Input validation** on every route: title (200), prompt (2,000), HTML (2 MB) and chapter (1–20) limits.
+- **Rate limit** per user for generation (5 requests / 15 min by default), with `RateLimit-*` and `Retry-After` headers.
+- **AI-generated HTML** is rendered in an `iframe` with `sandbox` and `referrerPolicy="no-referrer"`; the new-tab preview also uses a sandbox and removes `opener`.
+- **Secrets** live only in the backend, via `.env` (gitignored). No AI key ever reaches the browser.
+- **AbortController** cancels the provider request when the client cancels or disconnects.
 
-> Para produção, os próximos passos são restringir o CORS a uma allowlist, mover o rate limit para Redis e adicionar headers de segurança (Helmet/CSP).
+> For production, the next steps are restricting CORS to an allowlist, moving the rate limit to Redis and adding security headers (Helmet/CSP).
 
 ---
 
 ## API
 
-Base local: `http://localhost:3000`
+Local base: `http://localhost:3000`
 
-| Método | Rota | Autenticação | Descrição |
+| Method | Route | Auth | Description |
 |---|---|---|---|
-| `GET` | `/health` | Pública | Status do serviço e da conexão com o MongoDB. |
-| `POST` | `/signUp` | Pública | Cria usuário e devolve JWT + perfil. |
-| `POST` | `/login` | Pública | Autentica e devolve JWT + perfil. |
-| `POST` | `/generateEbook` | Bearer + rate limit | Gera o e-book e devolve HTML, título e metadados. |
-| `GET` | `/ebooks` | Bearer | Lista os e-books do usuário autenticado. |
-| `POST` | `/ebooks` | Bearer | Persiste um e-book gerado. |
-| `GET` | `/ebooks/:id` | Bearer | Retorna um e-book do usuário, incluindo HTML. |
-| `DELETE` | `/ebooks/:id` | Bearer | Exclui um e-book do usuário. |
+| `GET` | `/health` | Public | Service status and MongoDB connection. |
+| `POST` | `/signUp` | Public | Creates a user and returns JWT + profile. |
+| `POST` | `/login` | Public | Authenticates and returns JWT + profile. |
+| `POST` | `/generateEbook` | Bearer + rate limit | Generates the e-book and returns HTML, title and metadata. |
+| `GET` | `/ebooks` | Bearer | Lists the authenticated user's e-books. |
+| `POST` | `/ebooks` | Bearer | Persists a generated e-book. |
+| `GET` | `/ebooks/:id` | Bearer | Returns one of the user's e-books, including HTML. |
+| `DELETE` | `/ebooks/:id` | Bearer | Deletes one of the user's e-books. |
 
-### Exemplo — gerar e-book
+### Example — generate an e-book
 
 ```http
 POST /generateEbook
@@ -261,9 +261,9 @@ Content-Type: application/json
 
 ```json
 {
-  "description": "Um guia prático para criar o hábito de ler todos os dias, mesmo com uma rotina corrida.",
-  "language": "Portuguese (Brazil)",
-  "languageId": "pt-BR",
+  "description": "A practical guide to building a daily reading habit, even with a busy schedule.",
+  "language": "English",
+  "languageId": "en",
   "numberOfChapters": 8,
   "writingStyle": "Educational: didactic, structured and progressive",
   "theme": "Modern: contemporary color, grid-based composition and a strong visual presence",
@@ -276,147 +276,147 @@ Content-Type: application/json
   "success": true,
   "msg": "Ebook generated successfully!",
   "response": "<!DOCTYPE html>...",
-  "title": "Leia Todos os Dias em 10 Minutos",
+  "title": "Read Every Day in 10 Minutes",
   "meta": {
     "chapters": 8,
-    "language": "pt-BR",
+    "language": "en",
     "theme": "modern",
     "generatedAt": "2026-12-07T18:00:00.000Z"
   }
 }
 ```
 
-### Códigos de erro
+### Error codes
 
-| Código | Significado |
+| Code | Meaning |
 |---|---|
-| `AUTH_REQUIRED` / `AUTH_INVALID` | Token ausente, inválido ou expirado. |
-| `INVALID_INPUT` | Campos obrigatórios ausentes ou fora dos limites. |
-| `RATE_LIMITED` | Limite de gerações por usuário atingido. |
-| `NOT_FOUND` | E-book inexistente ou pertencente a outro usuário. |
-| `AI_MODEL_UNAVAILABLE` | Modelo bloqueado ou indisponível no provedor. |
-| `AI_RATE_LIMITED` | Limite de uso do provedor de IA. |
-| `AI_CREDITS_EXHAUSTED` | Créditos ou cota do provedor esgotados. |
-| `AI_AUTH_FAILED` | Chave de API inválida ou sem permissão. |
-| `AI_TIMEOUT` | Provedor excedeu o tempo limite. |
-| `AI_INCOMPLETE` / `AI_EMPTY` | Resposta truncada ou vazia. |
-| `AI_PROVIDER_ERROR` | Falha temporária de transporte ou 5xx. |
-| `AI_NOT_CONFIGURED` | Chave ausente ou inválida para o provedor ativo. |
-| `AUTH_NOT_CONFIGURED` | `JWT_SECRET` ausente no ambiente do servidor. |
-| `SERVER_ERROR` | Falha inesperada ao processar a requisição. |
-| `ABORTED` | Geração cancelada pelo cliente. |
+| `AUTH_REQUIRED` / `AUTH_INVALID` | Missing, invalid or expired token. |
+| `INVALID_INPUT` | Required fields missing or out of bounds. |
+| `RATE_LIMITED` | Per-user generation limit reached. |
+| `NOT_FOUND` | E-book does not exist or belongs to another user. |
+| `AI_MODEL_UNAVAILABLE` | Model blocked or unavailable at the provider. |
+| `AI_RATE_LIMITED` | AI provider usage limit. |
+| `AI_CREDITS_EXHAUSTED` | Provider credits or quota exhausted. |
+| `AI_AUTH_FAILED` | Invalid API key or insufficient permission. |
+| `AI_TIMEOUT` | Provider exceeded the time limit. |
+| `AI_INCOMPLETE` / `AI_EMPTY` | Truncated or empty response. |
+| `AI_PROVIDER_ERROR` | Temporary transport failure or 5xx. |
+| `AI_NOT_CONFIGURED` | Missing or invalid key for the active provider. |
+| `AUTH_NOT_CONFIGURED` | `JWT_SECRET` missing from the server environment. |
+| `SERVER_ERROR` | Unexpected failure while processing the request. |
+| `ABORTED` | Generation cancelled by the client. |
 
 ---
 
-## Modelo de dados
+## Data model
 
 ```text
 User
-├── name        string, 2+
-├── email       string, único, lowercase
-├── password    string, hash bcrypt, select:false
+├── name         string, 2+
+├── email        string, unique, lowercase
+├── password     string, bcrypt hash, select:false
 └── timestamps
 
 Ebook
-├── user        ObjectId → User (obrigatório)
-├── title       string, até 200
-├── prompt      string, até 2.000
-├── html        string, documento completo
-├── status      "ready"
-├── settings    { style, theme, language, chapters }
-├── generatedAt date
+├── user         ObjectId → User (required)
+├── title        string, up to 200
+├── prompt       string, up to 2,000
+├── html         string, full document
+├── status       "ready"
+├── settings     { style, theme, language, chapters }
+├── generatedAt  date
 ├── timestamps
-└── índice      { user: 1, createdAt: -1 }
+└── index        { user: 1, createdAt: -1 }
 ```
 
-O índice composto `{ user, createdAt }` cobre a consulta mais frequente da biblioteca: listar os e-books do usuário em ordem cronológica decrescente.
+The composite index `{ user, createdAt }` covers the library's most frequent query: listing a user's e-books in reverse chronological order.
 
 ---
 
 ## Design system
 
-O produto tem duas linguagens visuais deliberadamente distintas:
+The product has two deliberately distinct visual languages:
 
-- **Landing page**: fundo `night`, tipografia clara, gradientes violeta, grid sutil e animações de entrada.
-- **Aplicação**: estética editorial em papel (`paper`/`ink`), verde-pinho (`pine`) como cor de ação e tipografia serifada para títulos.
+- **Landing page**: `night` background, light typography, violet gradients, a subtle grid and entrance animations.
+- **Application**: editorial paper aesthetic (`paper`/`ink`), pine green (`pine`) as the action color and serif typography for headings.
 
-| Token | Valor | Uso |
+| Token | Value | Usage |
 |---|---|---|
-| Display | Instrument Serif | Títulos e capas |
-| Sans | Inter | Interface e corpo |
-| Grotesk | Manrope | Landing e números |
-| Ação | `#2C5247` (pine) | Botões e foco |
-| Destaque | `#8B5CF6` (iris) | Landing e IA |
-| Papel | `#FBFAF7` | Fundo da aplicação |
-| Tinta | `#191817` | Texto principal |
+| Display | Instrument Serif | Headings and covers |
+| Sans | Inter | UI and body |
+| Grotesk | Manrope | Landing and numbers |
+| Action | `#2C5247` (pine) | Buttons and focus |
+| Accent | `#8B5CF6` (iris) | Landing and AI |
+| Paper | `#FBFAF7` | Application background |
+| Ink | `#191817` | Primary text |
 
-**Detalhes de implementação:** texturas de grão em SVG inline, sombras em camadas, transições com curvas customizadas, `focus-visible` em todos os controles, skeletons de carregamento, empty states ilustrados e respeito a `prefers-reduced-motion`.
+**Implementation details:** inline SVG grain textures, layered shadows, custom easing transitions, `focus-visible` on every control, loading skeletons, illustrated empty states and `prefers-reduced-motion` support.
 
 ---
 
-## Estrutura do projeto
+## Project structure
 
 ```text
 e-book-gen/
 ├── backend/
-│   ├── bin/www                  # bootstrap HTTP
+│   ├── bin/www                  # HTTP bootstrap
 │   ├── config/
-│   │   ├── ai.js                # retries, fallback, cooldown, erros
-│   │   ├── aiProvider.js        # presets e resolução por ambiente
-│   │   └── db.js                # conexão MongoDB
+│   │   ├── ai.js                # retries, fallback, cooldown, errors
+│   │   ├── aiProvider.js        # presets and environment resolution
+│   │   └── db.js                # MongoDB connection
 │   ├── middleware/
-│   │   ├── auth.js              # JWT HS256
-│   │   └── rateLimit.js         # janela deslizante em memória
-│   ├── models/                  # User e Ebook
-│   ├── repositories/            # consultas isoladas por usuário
-│   ├── routes/                  # auth, geração e CRUD
+│   │   ├── auth.js              # HS256 JWT
+│   │   └── rateLimit.js         # in-memory sliding window
+│   ├── models/                  # User and Ebook
+│   ├── repositories/            # user-scoped queries
+│   ├── routes/                  # auth, generation and CRUD
 │   ├── services/
-│   │   ├── ebookGenerator.js    # orquestração do pipeline
-│   │   ├── ebookPrompts.js      # prompts por etapa
-│   │   └── ebookFormat.js       # parsing, HTML e temas
+│   │   ├── ebookGenerator.js    # pipeline orchestration
+│   │   ├── ebookPrompts.js      # per-stage prompts
+│   │   └── ebookFormat.js       # parsing, HTML and themes
 │   ├── scripts/
-│   │   ├── checkAi.js           # diagnóstico real dos provedores
-│   │   └── initDb.js            # coleções e índices
+│   │   ├── checkAi.js           # real provider diagnostics
+│   │   └── initDb.js            # collections and indexes
 │   └── app.js
 ├── frontend/
 │   └── src/
 │       ├── components/          # app, auth, ebook, landing, ui
-│       ├── data/                # estilos, temas, idiomas, templates
-│       ├── hooks/               # formulários, títulos, mídia queries
-│       ├── lib/                 # API, sessão, biblioteca, download
+│       ├── data/                # styles, themes, languages, templates
+│       ├── hooks/               # forms, titles, media queries
+│       ├── lib/                 # API, session, library, download
 │       ├── pages/               # Landing, Login, Dashboard, Generate…
-│       └── index.css            # tokens e camadas Tailwind
+│       └── index.css            # tokens and Tailwind layers
 ├── docs/
 │   ├── banner.svg
-│   └── screenshots/             # landing, dashboard, geração, login e mobile
+│   └── screenshots/             # landing, dashboard, generator, login and mobile
 └── README.md
 ```
 
 ---
 
-## Como rodar
+## Getting started
 
-### Pré-requisitos
+### Prerequisites
 
 - **Node.js 20+**
-- **MongoDB** local (`mongodb://127.0.0.1:27017`) ou uma URI do Atlas
-- Chave da **OpenRouter** e/ou do **Google AI Studio**
+- **MongoDB** locally (`mongodb://127.0.0.1:27017`) or an Atlas URI
+- An **OpenRouter** and/or **Google AI Studio** key
 
 ### 1. Backend
 
 ```bash
-git clone https://github.com/<seu-usuario>/e-book-gen.git
+git clone https://github.com/<your-user>/e-book-gen.git
 cd e-book-gen/backend
 
 npm install
 cp .env.example .env
-# edite .env com JWT_SECRET, DBURI e as chaves de IA
+# edit .env with JWT_SECRET, DBURI and the AI keys
 
 npm run db:init
 npm start
 ```
 
-API em `http://localhost:3000` · health check em `GET /health`.
+API at `http://localhost:3000` · health check at `GET /health`.
 
 ### 2. Frontend
 
@@ -426,46 +426,46 @@ npm install
 npm run dev
 ```
 
-Aplicação em `http://localhost:5173`. O cliente aponta para `http://localhost:3000` em `frontend/src/helper.js`.
+App at `http://localhost:5173`. The client points to `http://localhost:3000` in `frontend/src/helper.js`.
 
-### 3. Verifique a IA (opcional)
+### 3. Verify the AI chain (optional)
 
 ```bash
 cd ../backend
 npm run ai:check
 ```
 
-O comando mostra provedor, modelo, fallbacks, endpoint, status da chave e faz uma chamada real — inclusive exibindo a troca de provedor quando necessário.
+The command prints provider, model, fallbacks, endpoint and key status, then makes a real call — including showing the provider switch when needed.
 
 ---
 
-## Variáveis de ambiente
+## Environment variables
 
-Arquivo: `backend/.env` (use `.env.example` como base).
+File: `backend/.env` (start from `.env.example`).
 
-| Variável | Obrigatória | Padrão | Descrição |
+| Variable | Required | Default | Description |
 |---|---|---|---|
-| `PORT` | Não | `3000` | Porta da API. |
-| `DBURI` | Sim | `mongodb://127.0.0.1:27017/EbookFlow` | URI do MongoDB. |
-| `JWT_SECRET` | Sim | — | Segredo de assinatura do JWT. |
-| `JWT_EXPIRES_IN` | Não | `7d` | Expiração do token. |
-| `AI_PROVIDER` | Não | `openrouter` | Provedor principal (`openrouter` ou `gemini`). |
-| `OPEN_ROUTER_API_KEY` | Sim* | — | Chave da OpenRouter. |
-| `OPEN_ROUTER_BASE_URL` | Não | `https://openrouter.ai/api/v1` | Endpoint OpenAI-compatible. |
-| `OPEN_ROUTER_MODEL` | Não | `stealth/tinsel-alpha` | Modelo principal. |
-| `OPEN_ROUTER_FALLBACK_MODELS` | Não | `nvidia/nemotron-3-ultra-550b-a55b:free` | Fallbacks no mesmo provedor (vírgula). |
-| `OPEN_ROUTER_REASONING_EFFORT` | Não | `low` | `low`, `medium` ou `high`. |
-| `AI_FALLBACK_PROVIDER` | Não | `gemini` | Provedor acionado quando o principal falha. |
-| `GEMINI_API_KEY` | Sim* | — | Chave do Google AI Studio. |
-| `GEMINI_MODEL` | Não | `gemini-3.8-flash` | Modelo Gemini principal. |
-| `GEMINI_FALLBACK_MODELS` | Não | `gemini-3.5-flash-lite` | Fallback de modelo no Gemini. |
-| `GEMINI_REASONING_EFFORT` | Não | `low` | Nível de raciocínio do Gemini. |
-| `AI_TIMEOUT_MS` | Não | `180000` | Timeout por chamada de IA. |
-| `AI_MAX_RETRIES` | Não | `2` | Tentativas por modelo. |
-| `GENERATION_RATE_LIMIT_MAX` | Não | `5` | Gerações permitidas por janela. |
-| `GENERATION_RATE_LIMIT_WINDOW_MS` | Não | `900000` | Janela do rate limit (15 min). |
+| `PORT` | No | `3000` | API port. |
+| `DBURI` | Yes | `mongodb://127.0.0.1:27017/EbookFlow` | MongoDB URI. |
+| `JWT_SECRET` | Yes | — | JWT signing secret. |
+| `JWT_EXPIRES_IN` | No | `7d` | Token expiry. |
+| `AI_PROVIDER` | No | `openrouter` | Primary provider (`openrouter` or `gemini`). |
+| `OPEN_ROUTER_API_KEY` | Yes* | — | OpenRouter key. |
+| `OPEN_ROUTER_BASE_URL` | No | `https://openrouter.ai/api/v1` | OpenAI-compatible endpoint. |
+| `OPEN_ROUTER_MODEL` | No | `stealth/tinsel-alpha` | Primary model. |
+| `OPEN_ROUTER_FALLBACK_MODELS` | No | `nvidia/nemotron-3-ultra-550b-a55b:free` | Same-provider fallbacks (comma-separated). |
+| `OPEN_ROUTER_REASONING_EFFORT` | No | `low` | `low`, `medium` or `high`. |
+| `AI_FALLBACK_PROVIDER` | No | `gemini` | Provider used when the primary fails. |
+| `GEMINI_API_KEY` | Yes* | — | Google AI Studio key. |
+| `GEMINI_MODEL` | No | `gemini-3.8-flash` | Primary Gemini model. |
+| `GEMINI_FALLBACK_MODELS` | No | `gemini-3.5-flash-lite` | Model fallback within Gemini. |
+| `GEMINI_REASONING_EFFORT` | No | `low` | Gemini reasoning level. |
+| `AI_TIMEOUT_MS` | No | `180000` | Timeout per AI call. |
+| `AI_MAX_RETRIES` | No | `2` | Attempts per model. |
+| `GENERATION_RATE_LIMIT_MAX` | No | `5` | Generations allowed per window. |
+| `GENERATION_RATE_LIMIT_WINDOW_MS` | No | `900000` | Rate limit window (15 min). |
 
-\* Pelo menos uma das chaves de IA é necessária. As variáveis `AI_BASE_URL`, `AI_API_KEY`, `AI_MODEL`, `AI_APP_NAME`, `AI_SITE_URL` e `AI_REASONING` funcionam como overrides avançados.
+\* At least one AI key is required. `AI_BASE_URL`, `AI_API_KEY`, `AI_MODEL`, `AI_APP_NAME`, `AI_SITE_URL` and `AI_REASONING` work as advanced overrides.
 
 ---
 
@@ -473,33 +473,33 @@ Arquivo: `backend/.env` (use `.env.example` como base).
 
 ### Backend
 
-| Comando | O que faz |
+| Command | What it does |
 |---|---|
-| `npm start` | Sobe a API com o bootstrap do Express. |
-| `npm run db:init` | Cria coleções e sincroniza índices. |
-| `npm test` | Executa os 93 testes com `node:test`. |
-| `npm run ai:check` | Diagnostica provedor, chave, fallbacks e conectividade real. |
+| `npm start` | Starts the API with the Express bootstrap. |
+| `npm run db:init` | Creates collections and syncs indexes. |
+| `npm test` | Runs the 93 tests with `node:test`. |
+| `npm run ai:check` | Diagnoses provider, key, fallbacks and real connectivity. |
 
 ### Frontend
 
-| Comando | O que faz |
+| Command | What it does |
 |---|---|
-| `npm run dev` | Dev server com HMR. |
-| `npm run build` | Build de produção. |
-| `npm run preview` | Serve o build localmente. |
-| `npm test` | Executa os 39 testes de libs e validações. |
-| `npm run lint` | Oxlint em todo o projeto. |
-| `npm run typecheck` | `tsc --noEmit` com `strict`. |
+| `npm run dev` | Dev server with HMR. |
+| `npm run build` | Production build. |
+| `npm run preview` | Serves the build locally. |
+| `npm test` | Runs the 39 lib and validation tests. |
+| `npm run lint` | Oxlint across the project. |
+| `npm run typecheck` | `tsc --noEmit` with `strict`. |
 
 ---
 
-## Testes
+## Tests
 
-| Camada | Testes | Cobertura de comportamento |
+| Layer | Tests | Behavior covered |
 |---|---:|---|
-| Backend | 93 | Auth, rate limit, repositório, rotas de e-books, geração, prompts, parser de outline, provider, fallback, cooldown, timeouts e erros HTTP. |
-| Frontend | 39 | Validação de formulários, cliente de geração, tradução de erros, sessão e biblioteca. |
-| **Total** | **132** | Todos passando. |
+| Backend | 93 | Auth, rate limit, repository, e-book routes, generation, prompts, outline parser, provider, fallback, cooldown, timeouts and HTTP errors. |
+| Frontend | 39 | Form validation, generation client, error translation, session and library. |
+| **Total** | **132** | All passing. |
 
 ```bash
 # backend
@@ -509,46 +509,46 @@ cd backend && npm test
 cd frontend && npm test && npm run lint && npm run typecheck && npm run build
 ```
 
-A estratégia usa **dependências injetáveis** (`createAuthMiddleware`, `createRateLimiter`, `createEbooksRouter`, `sendPrompt`) para testar regras de negócio sem subir servidor ou chamar a IA real.
+The strategy relies on **injectable dependencies** (`createAuthMiddleware`, `createRateLimiter`, `createEbooksRouter`, `sendPrompt`) to test business rules without starting a server or calling the real AI.
 
 ---
 
-## Decisões de engenharia
+## Engineering decisions
 
-1. **Adapter agnóstico de provedor.** OpenRouter e Gemini expõem endpoints OpenAI-compatible, então o mesmo cliente HTTP atende ambos. Trocar modelo ou provedor é uma mudança de ambiente, não de código.
-2. **Fallback em cascata.** Modelo → modelo → provedor → modelo econômico. Cada alvo carrega sua própria chave, base URL, timeout e configuração de reasoning.
-3. **Cooldown de cotas.** Quando um modelo esgota a cota diária, ele entra em cooldown em memória. Sem isso, cada chamada pagaria dezenas de segundos no 429 do provedor.
-4. **Isolamento por consulta.** O repositório já filtra por `user` na query; não há risco de buscar tudo e filtrar depois.
-5. **Cancelamento de ponta a ponta.** O `AbortController` do navegador chega ao `fetch` do provedor, liberando recursos e evitando geração órfã.
-6. **Preview seguro.** HTML gerado por IA é conteúdo não confiável: sempre renderizado em iframe com sandbox e sem acesso ao `opener`.
-7. **Geração sequencial.** O outline completo acompanha cada capítulo, preservando coerência. O custo é latência; o benefício é qualidade editorial.
-8. **Contratos de erro explícitos.** Códigos como `AI_RATE_LIMITED` e `AI_INCOMPLETE` são traduzidos para mensagens de produto no frontend, em vez de vazar stack traces.
-9. **Testes sem infraestrutura pesada.** `node:test` + injeção de dependências mantêm a suíte rápida e determinística.
+1. **Provider-agnostic adapter.** OpenRouter and Gemini expose OpenAI-compatible endpoints, so the same HTTP client serves both. Changing model or provider is an environment change, not a code change.
+2. **Cascading fallback.** Model → model → provider → budget model. Every target carries its own key, base URL, timeout and reasoning configuration.
+3. **Quota cooldown.** When a model exhausts its daily quota, it enters an in-memory cooldown. Without it, every call would pay tens of seconds on the provider's 429.
+4. **Isolation at query time.** The repository already filters by `user` in the query; there is no risk of fetching everything and filtering later.
+5. **End-to-end cancellation.** The browser's `AbortController` reaches the provider `fetch`, freeing resources and avoiding orphaned generations.
+6. **Safe preview.** AI-generated HTML is untrusted content: always rendered in a sandboxed iframe with no access to `opener`.
+7. **Sequential generation.** The full outline travels with every chapter, preserving coherence. The cost is latency; the benefit is editorial quality.
+8. **Explicit error contracts.** Codes such as `AI_RATE_LIMITED` and `AI_INCOMPLETE` are translated into product messages in the frontend instead of leaking stack traces.
+9. **Tests without heavy infrastructure.** `node:test` + dependency injection keep the suite fast and deterministic.
 
 ---
 
 ## Roadmap
 
-- [ ] Rate limit distribuído com Redis para múltiplas instâncias.
-- [ ] Geração em background com job queue e progresso real via SSE/WebSocket.
-- [ ] Editor de conteúdo com revisão por seção.
-- [ ] Exportação nativa em PDF e EPUB.
-- [ ] Upload de capa e biblioteca de imagens.
-- [ ] OAuth (Google/GitHub) e recuperação de senha.
-- [ ] Quotas por plano e billing.
-- [ ] Docker Compose + pipeline de CI.
-- [ ] Testes E2E com Playwright.
-- [ ] Code splitting adicional para o bundle principal (>500 kB) e análise de performance.
-- [ ] Allowlist de CORS e headers de segurança em produção.
+- [ ] Distributed rate limit with Redis for multiple instances.
+- [ ] Background generation with a job queue and real progress via SSE/WebSocket.
+- [ ] Content editor with section-by-section review.
+- [ ] Native PDF and EPUB export.
+- [ ] Cover upload and image library.
+- [ ] OAuth (Google/GitHub) and password recovery.
+- [ ] Per-plan quotas and billing.
+- [ ] Docker Compose + CI pipeline.
+- [ ] Playwright E2E tests.
+- [ ] Extra code splitting for the main bundle (>500 kB) and performance analysis.
+- [ ] CORS allowlist and security headers in production.
 
 ---
 
-## Licença
+## License
 
-Projeto de portfólio desenvolvido para estudo e demonstração. O código está disponível para consulta; entre em contato antes de reutilizá-lo em produção.
+A portfolio project built for study and demonstration. The code is available for reference; get in touch before reusing it in production.
 
 ---
 
 <div align="center">
-  <sub>Feito com React, Node.js, MongoDB e uma boa dose de resiliência.</sub>
+  <sub>Built with React, Node.js, MongoDB and a healthy dose of resilience.</sub>
 </div>

@@ -18,7 +18,10 @@ const {
 
 const OUTLINE_MAX_TOKENS = 4000
 const SECTION_MAX_TOKENS = 4000
-const CHAPTER_MAX_TOKENS = 7000
+// Tinsel sometimes routes to an upstream that caps output near 4k tokens, so
+// give it enough headroom for a full chapter. The request is only a ceiling;
+// models stop when the chapter is complete.
+const CHAPTER_MAX_TOKENS = 12000
 const OUTLINE_ATTEMPTS = 2
 const FRAGMENT_ATTEMPTS = 2
 
