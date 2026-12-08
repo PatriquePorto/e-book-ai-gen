@@ -1,16 +1,17 @@
-# React + Vite
+# E-bookFlow · Frontend
 
-This template provides a minimal setup to get React working in Vite with HMR and some Oxlint rules.
+SPA em **React 19 + Vite 8 + Tailwind CSS 3**, com React Router 7, Framer Motion, GSAP e Sonner.
 
-Currently, two official plugins are available:
+A documentação completa do projeto — arquitetura, API, pipeline de IA, testes e instruções de execução — está no [README principal](../README.md).
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+## Comandos
 
-## React Compiler
-
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
-
-## Expanding the Oxlint configuration
-
-If you are developing a production application, we recommend using TypeScript with type-aware lint rules enabled. Check out the [TS template](https://github.com/vitejs/vite/tree/main/packages/create-vite/template-react-ts) for information on how to integrate TypeScript and Oxlint's TypeScript related rules in your project.
+```bash
+npm install
+npm run dev        # http://localhost:5173
+npm test           # testes de validação, API e biblioteca
+npm run lint       # Oxlint
+npm run typecheck  # TypeScript com strict
+npm run build      # build de produção
+npm run preview    # serve o build localmente
+```
