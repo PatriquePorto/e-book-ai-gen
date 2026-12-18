@@ -32,6 +32,8 @@ The differentiator is not just "calling an AI": it is doing that in a **reliable
 
 > **In one sentence:** React 19 + Node.js + MongoDB + generative AI, with enough engineering to keep working when the provider fails.
 
+For a deeper Portuguese study guide covering architecture, data model, AI pipeline, trade-offs and interview notes, see [`docs/LEVANTAMENTO-TECNICO.md`](docs/LEVANTAMENTO-TECNICO.md).
+
 ### The problem it solves
 
 Creating an e-book involves three different jobs: **structuring** the narrative, **writing** thousands of words while keeping coherence, and **designing** the result. E-bookFlow automates the whole pipeline in a single experience, while the user keeps control of the brief, style, theme, language and chapter count.
@@ -50,6 +52,21 @@ Creating an e-book involves three different jobs: **structuring** the narrative,
 |:---:|:---:|
 | ![Dashboard with library](docs/screenshots/dashboard.png) | ![Generation form](docs/screenshots/generate.png) |
 
+### Authenticated screens
+
+| Screen | Route | What it does |
+|---|---|---|
+| **Dashboard** | `/dashboard` | Greeting, library indicators, recent projects, templates and generation shortcuts. |
+| **Creator** | `/generate` | Three-step wizard: briefing, style/theme/language/chapters, review. Shows live stages, timer, cancellation and retry. Accepts `?theme=<id>`. |
+| **Library** | `/ebooks` | Project cards with search, status filters and optimistic delete. |
+| **Templates gallery** | `/templates` | Eight editorial identities with search, category filter, preview dialog and "use template" handoff. |
+| **Reader** | `/ebooks/:id` | Theme-driven reading view with sticky table of contents, active chapter tracking and font size (`sm`, `md`, `lg`). |
+| **Chapter editor** | `/ebooks/:id/editor` | Section navigation, title and body editing with a lightweight toolbar, live preview, sanitized save and unsaved-change guard. |
+| **Export** | `/ebooks/:id/export` | PDF (browser print dialog), EPUB 3 (built client-side) and standalone HTML download. |
+| **Settings** | `/settings` | Profile name, password change and persisted creation/reading preferences. |
+
+Aliases `/create` and `/library` redirect to `/generate` and `/ebooks`.
+
 ### Authentication and responsiveness
 
 <p align="center">
@@ -57,7 +74,7 @@ Creating an e-book involves three different jobs: **structuring** the narrative,
   <img src="docs/screenshots/landing-mobile.png" alt="Landing page on mobile" width="19%" />
 </p>
 
-> Screenshots taken from the production build. The e-books shown on the dashboard are demo data.
+> Screenshots are illustrative captures with demo data. Run the app locally to see the current Soft Indigo & Sage interface, including the reader, editor, export and settings screens.
 
 ---
 
@@ -66,7 +83,7 @@ Creating an e-book involves three different jobs: **structuring** the narrative,
 | | |
 |---|---|
 | **Resilient AI** | Cascading fallback across models and providers, cooldown for exhausted quotas, timeouts, retries and error codes translated into user-facing messages. |
-| **Secure by default** | bcrypt passwords, HS256 JWT, protected routes, every query filtered by `req.user.id`, input validation and AI-generated HTML previewed in a sandboxed iframe. |
+| **Secure by default** | bcrypt passwords, HS256 JWT, protected routes, every query filtered by `req.user.id`, input validation and AI-generated HTML sanitized to an editorial allowlist before reading, editing or exporting. |
 | **Product design** | Soft Indigo & Sage identity (Manrope, Inter, Literata, Instrument Serif), responsive sidebar shell, dashboard, 3-step generator wizard, library, templates gallery, reader, chapter editor, export and settings. |
 | **Testable engineering** | 168 automated tests, dependency injection in middleware, routes and the AI provider, plus unit tests for EPUB/ZIP building, preferences and user APIs. |
 
@@ -141,9 +158,9 @@ Creating an e-book involves three different jobs: **structuring** the narrative,
 ```mermaid
 flowchart LR
   subgraph Browser[Frontend React 19]
-    UI["Landing + signed-in area"]
+    UI["Landing + 8 signed-in screens"]
     Router["React Router 7"]
-    Client["ebookApi · libraryStore"]
+    Client["ebookApi · libraryStore · userApi · preferences · epub/zip"]
     UI --> Router --> Client
   end
 
@@ -153,7 +170,7 @@ flowchart LR
     Limit["Rate limit per user"]
     Gen["ebookGenerator"]
     Provider["aiProvider"]
-    Repo["ebookRepository"]
+    Repo["ebookRepository · userRepository"]
     API --> Auth --> Limit
     Limit --> Gen --> Provider
     API --> Repo
@@ -176,7 +193,7 @@ flowchart LR
 4. `ebookGenerator` builds the JSON outline and validates its structure.
 5. Introduction, chapters and conclusion are generated sequentially, preserving the outline context.
 6. The final HTML is rendered with cover, table of contents, typography and the theme palette.
-7. The e-book is persisted in MongoDB, linked to the user, and opened in the library.
+7. The e-book is persisted in MongoDB, linked to the user, and opened directly in the reader, where it can also be edited or exported.
 8. If the client cancels, the signal propagates all the way to the AI provider request.
 
 > Generation is sequential by design: every chapter receives the full outline and the section summary, which preserves coherence and avoids unnecessary cost from parallel calls.
@@ -270,12 +287,12 @@ Content-Type: application/json
 ```json
 {
   "description": "A practical guide to building a daily reading habit, even with a busy schedule.",
-  "language": "English",
-  "languageId": "en",
+  "language": "Portuguese (Brazil)",
+  "languageId": "pt-BR",
   "numberOfChapters": 8,
   "writingStyle": "Educational: didactic, structured and progressive",
-  "theme": "Modern: contemporary color, grid-based composition and a strong visual presence",
-  "themeId": "modern"
+  "theme": "Modern: contemporary color blocks, precise typography and a strong visual presence",
+  "themeId": "prisma"
 }
 ```
 
@@ -287,8 +304,8 @@ Content-Type: application/json
   "title": "Read Every Day in 10 Minutes",
   "meta": {
     "chapters": 8,
-    "language": "en",
-    "theme": "modern",
+    "language": "pt-BR",
+    "theme": "prisma",
     "generatedAt": "2026-12-07T18:00:00.000Z"
   }
 }
@@ -299,9 +316,11 @@ Content-Type: application/json
 | Code | Meaning |
 |---|---|
 | `AUTH_REQUIRED` / `AUTH_INVALID` | Missing, invalid or expired token. |
-| `INVALID_INPUT` | Required fields missing or out of bounds. |
+| `INVALID_INPUT` | Required fields missing or out of bounds (`fields` lists invalid inputs). |
+| `INVALID_PASSWORD` | Current password does not match on `PATCH /users/me/password`. |
 | `RATE_LIMITED` | Per-user generation limit reached. |
 | `NOT_FOUND` | E-book does not exist or belongs to another user. |
+| `USER_NOT_FOUND` | Authenticated user no longer exists. |
 | `AI_MODEL_UNAVAILABLE` | Model blocked or unavailable at the provider. |
 | `AI_RATE_LIMITED` | AI provider usage limit. |
 | `AI_CREDITS_EXHAUSTED` | Provider credits or quota exhausted. |
@@ -320,7 +339,7 @@ Content-Type: application/json
 
 ```text
 User
-├── name         string, 2+
+├── name         string, 2–80
 ├── email        string, unique, lowercase
 ├── password     string, bcrypt hash, select:false
 └── timestamps
@@ -343,22 +362,29 @@ The composite index `{ user, createdAt }` covers the library's most frequent que
 
 ## Design system
 
-The product has two deliberately distinct visual languages:
-
-- **Landing page**: `night` background, light typography, violet gradients, a subtle grid and entrance animations.
-- **Application**: editorial paper aesthetic (`paper`/`ink`), pine green (`pine`) as the action color and serif typography for headings.
+**Soft Indigo & Sage** is the product's single visual identity across landing, authentication and the signed-in studio. Tokens are centralized in `frontend/tailwind.config.js` and `frontend/src/index.css`.
 
 | Token | Value | Usage |
 |---|---|---|
-| Display | Instrument Serif | Headings and covers |
-| Sans | Inter | UI and body |
-| Grotesk | Manrope | Landing and numbers |
-| Action | `#2C5247` (pine) | Buttons and focus |
-| Accent | `#8B5CF6` (iris) | Landing and AI |
-| Paper | `#FBFAF7` | Application background |
-| Ink | `#191817` | Primary text |
+| **Primary** | `#5266B8` (light `#E9EDFF`) | Primary actions, active navigation, focus rings |
+| **Sage** | `#DDEDE5` | Success states and editorial accents |
+| **Lavender** | `#EDE8FA` | Support surfaces and theme highlights |
+| **Canvas** | `#F7F8FC` | Application background |
+| **Surface** | `#FFFFFF` | Cards, panels and inputs |
+| **Ink** | `#252B3B` (secondary `#697386`) | Primary and secondary text |
+| **Line** | `#E9EBF1` | Borders and dividers |
+| **Success / Warning / Error** | `#287A55` / `#B77924` / `#C34F58` | Semantic feedback |
 
-**Implementation details:** inline SVG grain textures, layered shadows, custom easing transitions, `focus-visible` on every control, loading skeletons, illustrated empty states and `prefers-reduced-motion` support.
+Typography:
+
+| Role | Typeface | Usage |
+|---|---|---|
+| **Display** | Instrument Serif | Landing display headings |
+| **Headings** | Manrope | Screen titles, cards and labels |
+| **Interface** | Inter | Navigation, forms, buttons and body UI |
+| **Editorial** | Literata | Reader, editor preview and exported prose |
+
+**Implementation details:** sidebar + compact header + centered content; mobile navigation drawer with focus trap and Escape handling; eight theme palettes in `frontend/src/data/themePalettes.js` (mirrored in `backend/services/ebookFormat.js`); layered shadows, custom easing, `focus-visible` on every control, loading skeletons, illustrated empty states and `prefers-reduced-motion` support.
 
 ---
 
@@ -376,8 +402,8 @@ e-book-gen/
 │   │   ├── auth.js              # HS256 JWT
 │   │   └── rateLimit.js         # in-memory sliding window
 │   ├── models/                  # User and Ebook
-│   ├── repositories/            # user-scoped queries
-│   ├── routes/                  # auth, generation and CRUD
+│   ├── repositories/            # ebookRepository, userRepository (user-scoped)
+│   ├── routes/                  # index (auth/generation), ebooks (CRUD + PATCH), users
 │   ├── services/
 │   │   ├── ebookGenerator.js    # pipeline orchestration
 │   │   ├── ebookPrompts.js      # per-stage prompts
@@ -388,15 +414,17 @@ e-book-gen/
 │   └── app.js
 ├── frontend/
 │   └── src/
-│       ├── components/          # app, auth, ebook, landing, ui
-│       ├── data/                # styles, themes, languages, templates
-│       ├── hooks/               # forms, titles, media queries
-│       ├── lib/                 # API, session, library, download
-│       ├── pages/               # Landing, Login, Dashboard, Generate…
-│       └── index.css            # tokens and Tailwind layers
+│       ├── components/          # app shell, auth, ebook reader/cards, landing, ui
+│       ├── data/                # theme palettes, styles, languages, templates
+│       ├── hooks/               # forms, titles, ebook loading, media queries
+│       ├── lib/                 # API clients, session, library, document, EPUB/ZIP, preferences, reader
+│       ├── pages/               # Landing, auth, Dashboard, Generate, Ebooks, Editor, Viewer, Export, Templates, Settings
+│       └── index.css            # Soft Indigo & Sage tokens, prose and Tailwind layers
 ├── docs/
 │   ├── banner.svg
+│   ├── LEVANTAMENTO-TECNICO.md  # technical study guide (PT-BR)
 │   └── screenshots/             # landing, dashboard, generator, login and mobile
+├── AGENTS.md / CLAUDE.md        # repository guidance
 └── README.md
 ```
 
@@ -528,7 +556,7 @@ The strategy relies on **injectable dependencies** (`createAuthMiddleware`, `cre
 3. **Quota cooldown.** When a model exhausts its daily quota, it enters an in-memory cooldown. Without it, every call would pay tens of seconds on the provider's 429.
 4. **Isolation at query time.** The repository already filters by `user` in the query; there is no risk of fetching everything and filtering later.
 5. **End-to-end cancellation.** The browser's `AbortController` reaches the provider `fetch`, freeing resources and avoiding orphaned generations.
-6. **Safe preview.** AI-generated HTML is untrusted content: always rendered in a sandboxed iframe with no access to `opener`.
+6. **Safe content pipeline.** AI-generated HTML is untrusted content: it is parsed and sanitized to an editorial allowlist (`sanitizeChapterHtml`) before reading, editing and EPUB export. The legacy preview dialog keeps an extra sandboxed `iframe` with no access to `opener`.
 7. **Sequential generation.** The full outline travels with every chapter, preserving coherence. The cost is latency; the benefit is editorial quality.
 8. **Explicit error contracts.** Codes such as `AI_RATE_LIMITED` and `AI_INCOMPLETE` are translated into product messages in the frontend instead of leaking stack traces.
 9. **Tests without heavy infrastructure.** `node:test` + dependency injection keep the suite fast and deterministic.
