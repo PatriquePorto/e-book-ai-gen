@@ -41,6 +41,21 @@ export function saveSession(token, user) {
   }
 }
 
+export function updateSessionUser(partial) {
+  const next = { ...(getUser() || {}), ...partial }
+  try {
+    localStorage.setItem(USER_KEY, JSON.stringify(next))
+  } catch {
+    // The in-memory copy still updates for the current render cycle.
+  }
+  try {
+    window.dispatchEvent(new CustomEvent('ebookflow:user-updated', { detail: next }))
+  } catch {
+    // Event dispatch is unavailable outside a browser context.
+  }
+  return next
+}
+
 export function clearSession() {
   try {
     localStorage.removeItem(TOKEN_KEY)

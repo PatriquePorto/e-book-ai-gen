@@ -16,7 +16,7 @@
     <img alt="JWT HS256" src="https://img.shields.io/badge/Auth-JWT_HS256-000000?logo=jsonwebtokens&logoColor=white" />
     <img alt="OpenRouter" src="https://img.shields.io/badge/AI-OpenRouter-8B5CF6" />
     <img alt="Gemini fallback" src="https://img.shields.io/badge/Fallback-Gemini-4285F4?logo=google&logoColor=white" />
-    <img alt="139 tests" src="https://img.shields.io/badge/Tests-139_passing-2C5247" />
+    <img alt="168 tests" src="https://img.shields.io/badge/Tests-168_passing-2C5247" />
   </p>
 
   <a href="#overview">Overview</a> · <a href="#interface">Interface</a> · <a href="#features">Features</a> · <a href="#tech-stack">Tech stack</a> · <a href="#architecture">Architecture</a> · <a href="#api">API</a> · <a href="#getting-started">Getting started</a>
@@ -26,7 +26,7 @@
 
 ## Overview
 
-**E-bookFlow** is a full stack application that takes a user from a loose idea to a designed e-book, ready to read and download. The product pairs a carefully crafted editorial experience in the frontend with a backend that orchestrates AI content generation, per-user persistence and a cross-provider fallback chain.
+**E-bookFlow** is a full stack application that takes a user from a loose idea to a designed e-book, ready to read, edit and download as PDF, EPUB or HTML. The product pairs a carefully crafted editorial experience in the frontend — the **Soft Indigo & Sage** design system — with a backend that orchestrates AI content generation, per-user persistence and a cross-provider fallback chain.
 
 The differentiator is not just "calling an AI": it is doing that in a **reliable, secure and presentable** way — with step-by-step feedback in the UI, real request cancellation, data isolation, usage limits and automatic recovery when a free model runs out of quota.
 
@@ -67,8 +67,8 @@ Creating an e-book involves three different jobs: **structuring** the narrative,
 |---|---|
 | **Resilient AI** | Cascading fallback across models and providers, cooldown for exhausted quotas, timeouts, retries and error codes translated into user-facing messages. |
 | **Secure by default** | bcrypt passwords, HS256 JWT, protected routes, every query filtered by `req.user.id`, input validation and AI-generated HTML previewed in a sandboxed iframe. |
-| **Product design** | Cinematic landing page, dashboard, generator with progress feedback and a library with covers generated from the chosen theme. |
-| **Testable engineering** | 139 automated tests, dependency injection in middleware, routes and the AI provider, plus contract tests for errors, fallback and cooldown. |
+| **Product design** | Soft Indigo & Sage identity (Manrope, Inter, Literata, Instrument Serif), responsive sidebar shell, dashboard, 3-step generator wizard, library, templates gallery, reader, chapter editor, export and settings. |
+| **Testable engineering** | 168 automated tests, dependency injection in middleware, routes and the AI provider, plus unit tests for EPUB/ZIP building, preferences and user APIs. |
 
 ---
 
@@ -76,15 +76,19 @@ Creating an e-book involves three different jobs: **structuring** the narrative,
 
 | Area | What ships |
 |---|---|
-| **Account and session** | Sign-up, login, bcrypt password hashing, expiring JWT, session persistence and private routes with redirection. |
-| **AI generation** | Natural-language brief, 4 writing styles, 8 editorial templates (Atlas, Mono, Prisma, Noir, Vetor, Fauve, Cátedra and Folha), 4 languages and 5–12 chapter presets (the API accepts 1–20). |
+| **Account and session** | Sign-up, login, bcrypt password hashing, expiring JWT, session persistence, protected routes with redirection, profile name update and password change in Settings. |
+| **AI generation** | Natural-language brief, 4 writing styles, 8 editorial templates (Atlas, Mono, Prisma, Noir, Vetor, Fauve, Cátedra and Folha), 4 languages and 5–12 chapter presets (the API accepts 1–20). Guided 3-step wizard with review step and template preselection. |
 | **Editorial pipeline** | JSON outline → introduction → sequential chapters → conclusion → full HTML document with cover and table of contents. |
-| **Real-time feedback** | Timer, generation stages, cancellation state and error handling with messages specific to each code. |
-| **Personal library** | List, modal preview, HTML download, optimistic delete and direct opening after generation. |
-| **Dashboard** | Personalized greeting, counters, shortcuts and a recent e-books list with skeleton, empty state and retry. |
+| **Real-time feedback** | Timer, generation stages, cancellation state and error handling with messages specific to each code and retry. |
+| **Reader** | Theme-driven typography, sticky table of contents with active chapter tracking, and persisted font size (`sm`, `md`, `lg`). |
+| **Chapter editor** | Section navigation, title and section editing, lightweight rich-text toolbar, live preview, sanitized HTML serialization, `Ctrl/Cmd+S` and unsaved-change warning. |
+| **Templates gallery** | Search and category filters, theme swatches, preview dialog and direct handoff to the generator with the chosen theme. |
+| **Personal library** | List with search/filter, optimistic delete, direct opening after generation. |
+| **Dashboard** | Personalized greeting, library indicators, recent projects and shortcuts with loading, empty, error and retry states. |
 | **Landing page** | Animated hero, product demo, templates, benefits, pricing, FAQ and CTA — built with GSAP, ScrollTrigger and Framer Motion. |
-| **Export** | Self-contained HTML download; the file can also be printed to PDF by the browser. |
-| **Quality** | Oxlint lint, strict TypeScript typecheck, production build and backend/frontend tests. |
+| **Export** | PDF via browser print dialog, EPUB 3 built client-side with a stored ZIP writer (no extra dependency), and self-contained HTML download. |
+| **Settings** | Profile, password and creation/reading preferences (theme, style, language, chapters, font size) persisted in `localStorage`. |
+| **Quality** | PT-BR copy, semantic HTML, focus states, reduced-motion support, loading/empty/error/success states, Oxlint, strict TypeScript typecheck, production build and backend/frontend tests. |
 
 ---
 
@@ -97,7 +101,8 @@ Creating an e-book involves three different jobs: **structuring** the narrative,
 | **React 19** | SPA with function components, `lazy` for the landing page and layout composition. | Modern, predictable, componentized foundation. |
 | **Vite 8** | Dev server, HMR and production build. | Fast feedback loop and lean builds. |
 | **React Router 7** | Public/private routes, nested layout, `Navigate` and navigation state. | Clear separation between landing, auth and the signed-in area. |
-| **Tailwind CSS 3.4** | Design tokens, editorial app palette and dark landing palette, responsiveness and focus states. | Visual consistency without scattered CSS. |
+| **Tailwind CSS 3.4** | Soft Indigo & Sage tokens, editorial reader/editor prose, responsiveness and focus states. | Visual consistency without scattered CSS. |
+| **Manrope · Inter · Literata · Instrument Serif** | Headings, interface, editorial reading and landing display typography. | Distinct editorial identity with readable UI. |
 | **GSAP 3 + ScrollTrigger** | Entrance and scroll animations on the landing page. | Fine-grained timeline control. |
 | **Framer Motion 14** | Layout transitions, element presence, `AnimatePresence` and `prefers-reduced-motion` support. | Fluid, accessible interactions. |
 | **Lucide React** | Consistent vector icons. | Cohesive, lightweight visual language. |
@@ -126,8 +131,8 @@ Creating an e-book involves three different jobs: **structuring** the narrative,
 | **Google Gemini** | Cross-provider fallback through an OpenAI-compatible endpoint. | Continuity when the OpenRouter free quota runs out. |
 | **`stealth/tinsel-alpha`** | Default model for long HTML chapters. | Best speed/quality tradeoff measured in the project. |
 | **Nemotron Ultra + Gemini Flash-Lite** | Model and provider fallbacks. | Graceful degradation instead of errors. |
-| **`node:test`** | 96 backend tests. | Native, fast tests without an extra framework. |
-| **Frontend tests** | 43 tests for validation, the API client and the library. | UI and error contracts covered. |
+| **`node:test`** | 106 backend tests. | Native, fast tests without an extra framework. |
+| **Frontend tests** | 62 tests for validation, API clients, library store, preferences, user profile/password, EPUB/ZIP and palettes. | UI and error contracts covered. |
 
 ---
 
@@ -225,10 +230,10 @@ Because an e-book consumes `N + 3` calls (outline + introduction + N chapters + 
 - **Passwords** are never stored in plaintext: bcrypt with salt and `select: false` in the schema.
 - **HS256 JWT** with configurable expiry and explicit algorithm verification.
 - **Private routes** protected by middleware; the frontend also redirects invalid sessions.
-- **Per-user isolation**: every e-book read, create and delete is filtered by `req.user.id` in the repository layer.
-- **Input validation** on every route: title (200), prompt (2,000), HTML (2 MB) and chapter (1–20) limits.
+- **Per-user isolation**: every e-book read, create, update and delete is filtered by `req.user.id` in the repository layer.
+- **Input validation** on every route: title (200), prompt (2,000), HTML (2 MB), chapter (1–20), profile name (2–80) and new password (8–128, current password re-verified with bcrypt).
 - **Rate limit** per user for generation (5 requests / 15 min by default), with `RateLimit-*` and `Retry-After` headers.
-- **AI-generated HTML** is rendered in an `iframe` with `sandbox` and `referrerPolicy="no-referrer"`; the new-tab preview also uses a sandbox and removes `opener`.
+- **AI-generated HTML** is parsed and sanitized to a small editorial allowlist (`sanitizeChapterHtml`) before preview, editing, reading and EPUB export: scripts, iframes, event handlers and unsafe URLs are removed. The legacy preview dialog keeps an extra sandboxed `iframe` and removes `opener` on new tabs.
 - **Secrets** live only in the backend, via `.env` (gitignored). No AI key ever reaches the browser.
 - **AbortController** cancels the provider request when the client cancels or disconnects.
 
@@ -249,7 +254,10 @@ Local base: `http://localhost:3000`
 | `GET` | `/ebooks` | Bearer | Lists the authenticated user's e-books. |
 | `POST` | `/ebooks` | Bearer | Persists a generated e-book. |
 | `GET` | `/ebooks/:id` | Bearer | Returns one of the user's e-books, including HTML. |
+| `PATCH` | `/ebooks/:id` | Bearer | Partially updates the e-book title and/or HTML. |
 | `DELETE` | `/ebooks/:id` | Bearer | Deletes one of the user's e-books. |
+| `PATCH` | `/users/me` | Bearer | Updates the authenticated user's display name. |
+| `PATCH` | `/users/me/password` | Bearer | Verifies the current password and sets a new one. |
 
 ### Example — generate an e-book
 
@@ -477,7 +485,7 @@ File: `backend/.env` (start from `.env.example`).
 |---|---|
 | `npm start` | Starts the API with the Express bootstrap. |
 | `npm run db:init` | Creates collections and syncs indexes. |
-| `npm test` | Runs the 96 tests with `node:test`. |
+| `npm test` | Runs the 106 tests with `node:test`. |
 | `npm run ai:check` | Diagnoses provider, key, fallbacks and real connectivity. |
 
 ### Frontend
@@ -487,7 +495,7 @@ File: `backend/.env` (start from `.env.example`).
 | `npm run dev` | Dev server with HMR. |
 | `npm run build` | Production build. |
 | `npm run preview` | Serves the build locally. |
-| `npm test` | Runs the 43 lib and validation tests. |
+| `npm test` | Runs the 62 lib, export and validation tests. |
 | `npm run lint` | Oxlint across the project. |
 | `npm run typecheck` | `tsc --noEmit` with `strict`. |
 
@@ -497,9 +505,9 @@ File: `backend/.env` (start from `.env.example`).
 
 | Layer | Tests | Behavior covered |
 |---|---:|---|
-| Backend | 96 | Auth, rate limit, repository, e-book routes, generation, prompts, outline parser, provider, fallback, cooldown, timeouts and HTTP errors. |
-| Frontend | 43 | Form validation, generation client, error translation, session and library. |
-| **Total** | **139** | All passing. |
+| Backend | 106 | Auth, rate limit, repository, e-book routes and update, user profile/password, generation, prompts, outline parser, provider, fallback, cooldown, timeouts and HTTP errors. |
+| Frontend | 62 | Form validation, generation client, error translation, library store, preferences, user profile/password, EPUB/ZIP building, palettes and session. |
+| **Total** | **168** | All passing. |
 
 ```bash
 # backend
@@ -531,8 +539,8 @@ The strategy relies on **injectable dependencies** (`createAuthMiddleware`, `cre
 
 - [ ] Distributed rate limit with Redis for multiple instances.
 - [ ] Background generation with a job queue and real progress via SSE/WebSocket.
-- [ ] Content editor with section-by-section review.
-- [ ] Native PDF and EPUB export.
+- [x] Content editor with section-by-section review and live preview.
+- [x] Export to PDF (print), EPUB 3 (client-side) and HTML.
 - [ ] Cover upload and image library.
 - [ ] OAuth (Google/GitHub) and password recovery.
 - [ ] Per-plan quotas and billing.

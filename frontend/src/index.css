@@ -4,6 +4,19 @@
 
 @layer base {
   :root {
+    /* Soft Indigo & Sage design tokens (mirrored in tailwind.config.js). */
+    --canvas: #f7f8fc;
+    --surface: #ffffff;
+    --ink: #252b3b;
+    --ink-muted: #697386;
+    --border: #e9ebf1;
+    --primary: #5266b8;
+    --primary-light: #e9edff;
+    --sage: #ddede5;
+    --lavender: #ede8fa;
+    --success: #287a55;
+    --warning: #b77924;
+    --error: #c34f58;
     --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
     --ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
   }
@@ -18,11 +31,19 @@
   }
 
   body {
-    @apply bg-paper-50 font-sans text-ink-900;
+    @apply bg-canvas font-sans text-ink-900 antialiased;
+  }
+
+  h1, h2, h3, h4, h5, h6 {
+    @apply font-heading;
   }
 
   ::selection {
-    @apply bg-pine-200 text-pine-950;
+    @apply bg-primary-100 text-primary-900;
+  }
+
+  :focus-visible {
+    scroll-margin-top: 88px;
   }
 
   /* Keep the browser's autofill from breaking the warm paper palette. */
@@ -39,6 +60,90 @@
 @layer components {
   .auth-reveal {
     animation: auth-rise 560ms var(--ease-out) both;
+  }
+
+  /* Editable chapter surface. Matches the editorial rhythm of generated
+     e-books without leaking their standalone page styles. */
+  .chapter-prose {
+    font-size: 1rem;
+    line-height: 1.8;
+    color: #252b3b;
+  }
+
+  .chapter-prose > * + * {
+    margin-top: 0.9em;
+  }
+
+  .chapter-prose h2,
+  .chapter-prose h3 {
+    font-family: Manrope, Inter, sans-serif;
+    font-weight: 700;
+    letter-spacing: -0.02em;
+    line-height: 1.2;
+    color: #1a2030;
+  }
+
+  .chapter-prose h2 {
+    margin-top: 1.5em;
+    font-size: 1.35rem;
+  }
+
+  .chapter-prose h3 {
+    margin-top: 1.2em;
+    font-size: 1.08rem;
+  }
+
+  .chapter-prose p {
+    margin-top: 0.9em;
+  }
+
+  .chapter-prose strong {
+    font-weight: 600;
+    color: #1a2030;
+  }
+
+  .chapter-prose a {
+    color: #5266b8;
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+
+  .chapter-prose ul,
+  .chapter-prose ol {
+    padding-left: 1.35rem;
+  }
+
+  .chapter-prose ul {
+    list-style: disc;
+  }
+
+  .chapter-prose ol {
+    list-style: decimal;
+  }
+
+  .chapter-prose li + li {
+    margin-top: 0.35em;
+  }
+
+  .chapter-prose blockquote {
+    border-left: 2px solid #b0bdeb;
+    padding-left: 1rem;
+    font-family: Literata, Georgia, serif;
+    font-style: italic;
+    color: #465066;
+  }
+
+  .chapter-prose code {
+    border-radius: 0.35rem;
+    background: #f1f3f9;
+    padding: 0.1rem 0.35rem;
+    font-size: 0.9em;
+  }
+
+  .chapter-prose:focus-visible {
+    outline: 2px solid rgba(82, 102, 184, 0.55);
+    outline-offset: 6px;
+    border-radius: 4px;
   }
 
   /* A barely-there paper grain for the editorial side panel. */
@@ -351,5 +456,148 @@
   .animate-drift,
   .animate-spin-slow {
     animation: none !important;
+  }
+}
+
+/* Reader surface used by the viewer, editor preview and export summary.
+   Colors come from the selected e-book theme via CSS variables. */
+@layer components {
+  .reader-prose {
+    font-family: Literata, Georgia, 'Times New Roman', serif;
+    font-size: var(--reader-size, 17px);
+    line-height: 1.82;
+    color: var(--reader-ink, #252b3b);
+    overflow-wrap: anywhere;
+  }
+
+  .reader-prose > *:first-child {
+    margin-top: 0;
+  }
+
+  .reader-prose p {
+    margin: 0 0 1.05em;
+  }
+
+  .reader-prose h2,
+  .reader-prose h3,
+  .reader-prose h4 {
+    margin: 1.6em 0 0.55em;
+    font-family: Manrope, Inter, sans-serif;
+    font-weight: 700;
+    line-height: 1.25;
+    letter-spacing: -0.02em;
+    color: var(--reader-ink, #252b3b);
+  }
+
+  .reader-prose h2 {
+    font-size: 1.22em;
+  }
+
+  .reader-prose h3 {
+    font-size: 1.08em;
+  }
+
+  .reader-prose strong {
+    font-weight: 700;
+  }
+
+  .reader-prose em {
+    font-style: italic;
+  }
+
+  .reader-prose ul,
+  .reader-prose ol {
+    margin: 0 0 1.15em;
+    padding-left: 1.35em;
+  }
+
+  .reader-prose ul {
+    list-style: disc;
+  }
+
+  .reader-prose ol {
+    list-style: decimal;
+  }
+
+  .reader-prose li {
+    margin: 0.3em 0;
+  }
+
+  .reader-prose li::marker {
+    color: var(--reader-muted, #697386);
+  }
+
+  .reader-prose blockquote {
+    margin: 1.4em 0;
+    border-left: 2px solid var(--reader-accent, #5266b8);
+    padding-left: 1.1em;
+    font-style: italic;
+    color: var(--reader-muted, #697386);
+  }
+
+  .reader-prose a {
+    color: var(--reader-accent, #5266b8);
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+
+  .reader-prose hr {
+    margin: 2em 0;
+    border: 0;
+    border-top: 1px solid color-mix(in srgb, var(--reader-ink, #252b3b) 18%, transparent);
+  }
+
+  .reader-prose code {
+    border-radius: 0.35rem;
+    background: color-mix(in srgb, var(--reader-ink, #252b3b) 8%, transparent);
+    padding: 0.1em 0.35em;
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    font-size: 0.88em;
+  }
+
+  .reader-prose pre {
+    overflow-x: auto;
+    margin: 1.4em 0;
+    border-radius: 0.75rem;
+    background: color-mix(in srgb, var(--reader-ink, #252b3b) 7%, transparent);
+    padding: 1rem 1.1rem;
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    font-size: 0.85em;
+    line-height: 1.65;
+  }
+
+  .reader-prose table {
+    width: 100%;
+    margin: 1.4em 0;
+    border-collapse: collapse;
+    font-size: 0.92em;
+  }
+
+  .reader-prose th,
+  .reader-prose td {
+    border: 1px solid color-mix(in srgb, var(--reader-ink, #252b3b) 16%, transparent);
+    padding: 0.5em 0.7em;
+    text-align: left;
+  }
+
+  .reader-prose th {
+    font-family: Manrope, Inter, sans-serif;
+    font-weight: 700;
+  }
+
+  .reader-prose img {
+    max-width: 100%;
+    height: auto;
+    border-radius: 0.5rem;
+  }
+
+  .reader-prose figure {
+    margin: 1.4em 0;
+  }
+
+  .reader-prose figcaption {
+    margin-top: 0.5em;
+    font-size: 0.78em;
+    color: var(--reader-muted, #697386);
   }
 }

@@ -10,11 +10,16 @@ import './App.css'
 import AppLayout from './components/app/AppLayout'
 import RequireAuth from './components/app/RequireAuth'
 import Dashboard from './pages/Dashboard'
+import EbookEditor from './pages/EbookEditor'
+import EbookExport from './pages/EbookExport'
+import EbookViewer from './pages/EbookViewer'
 import GenerateEbook from './pages/GenerateEbook'
 import Login from './pages/Login'
 import MyEbooks from './pages/MyEbooks'
 import NoPage from './pages/NoPage'
+import Settings from './pages/Settings'
 import SignUp from './pages/SignUp'
+import TemplatesGallery from './pages/TemplatesGallery'
 
 const Landing = lazy(() => import('./pages/Landing'))
 
@@ -35,22 +40,26 @@ function ScrollManager() {
   return null
 }
 
+function RouteFallback() {
+  return (
+    <div
+      role="status"
+      aria-label="Carregando página"
+      className="grid min-h-[100dvh] place-items-center bg-canvas text-[12px] font-medium uppercase tracking-[0.18em] text-ink-400"
+    >
+      E-bookFlow
+    </div>
+  )
+}
+
 const App = () => {
   return (
     <BrowserRouter>
       <ScrollManager />
-      <Suspense
-        fallback={
-          <div
-            role="status"
-            aria-label="Carregando…"
-            className="min-h-[100dvh] bg-night-900"
-          />
-        }
-      >
+      <Suspense fallback={<RouteFallback />}>
         <Routes>
-          <Route path="/" element={<Navigate to="/login" replace />} />
-          <Route path="/landing" element={<Landing />} />
+          <Route path="/" element={<Landing />} />
+          <Route path="/landing" element={<Navigate to="/" replace />} />
           <Route path="/login" element={<Login />} />
           <Route path="/signup" element={<SignUp />} />
 
@@ -59,6 +68,14 @@ const App = () => {
               <Route path="/dashboard" element={<Dashboard />} />
               <Route path="/generate" element={<GenerateEbook />} />
               <Route path="/ebooks" element={<MyEbooks />} />
+              <Route path="/ebooks/:id" element={<EbookViewer />} />
+              <Route path="/ebooks/:id/editor" element={<EbookEditor />} />
+              <Route path="/ebooks/:id/export" element={<EbookExport />} />
+              <Route path="/templates" element={<TemplatesGallery />} />
+              <Route path="/settings" element={<Settings />} />
+
+              <Route path="/create" element={<Navigate to="/generate" replace />} />
+              <Route path="/library" element={<Navigate to="/ebooks" replace />} />
             </Route>
           </Route>
 

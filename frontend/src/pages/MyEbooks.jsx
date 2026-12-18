@@ -1,35 +1,42 @@
-import { useEffect, useState } from 'react'
-import { Link, useLocation } from 'react-router-dom'
+import { useDeferredValue, useEffect, useMemo, useState } from 'react'
+import { Link } from 'react-router-dom'
 import { motion, useReducedMotion } from 'framer-motion'
 import {
   AlertCircle,
-  ArrowRight,
   Info,
   LibraryBig,
   Plus,
   RefreshCw,
+  Search,
+  X,
 } from 'lucide-react'
 import { toast } from 'sonner'
 import EbookCard from '../components/ebook/EbookCard'
-import EbookPreviewDialog from '../components/ebook/EbookPreviewDialog'
+import Badge from '../components/ui/Badge'
+import PageHeader from '../components/ui/PageHeader'
 import useDocumentTitle from '../hooks/useDocumentTitle'
-import { deleteEbook, getEbook, listEbooks } from '../lib/libraryStore'
+import { deleteEbook, listEbooks } from '../lib/libraryStore'
+
+const FILTERS = [
+  { id: 'all', label: 'Todos' },
+  { id: 'ready', label: 'Prontos' },
+  { id: 'draft', label: 'Rascunhos' },
+]
 
 function LibrarySkeleton() {
   return (
-    <section className="mt-8" aria-busy="true" aria-live="polite">
+    <section className="mt-7" aria-busy="true" aria-live="polite">
       <span className="sr-only">Carregando sua biblioteca…</span>
-
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-3">
-        {[0, 1, 2].map((item) => (
+        {[0, 1, 2, 3, 4, 5].map((item) => (
           <div
             key={item}
             className="overflow-hidden rounded-2xl border border-line bg-white shadow-soft motion-safe:animate-pulse"
           >
-            <div className="h-[188px] bg-paper-100" />
+            <div className="h-[196px] bg-paper-100" />
             <div className="space-y-3 p-4">
               <div className="h-4 w-3/4 rounded bg-paper-200" />
-              <div className="h-3 w-1/3 rounded bg-paper-200" />
+              <div className="h-3 w-1/2 rounded bg-paper-100" />
               <div className="h-8 w-full rounded bg-paper-100" />
             </div>
           </div>
@@ -41,11 +48,11 @@ function LibrarySkeleton() {
 
 function LibraryError({ message, onRetry }) {
   return (
-    <section className="auth-reveal mt-8 overflow-hidden rounded-2xl border border-line bg-white px-6 py-14 text-center shadow-soft sm:py-16">
+    <section className="mt-7 rounded-2xl border border-line bg-white px-6 py-14 text-center shadow-soft">
       <span className="mx-auto grid h-12 w-12 place-items-center rounded-2xl bg-danger/10 text-danger">
         <AlertCircle size={22} strokeWidth={1.8} aria-hidden="true" />
       </span>
-      <h2 className="mt-4 font-display text-[26px] tracking-[-0.01em] text-ink-900">
+      <h2 className="mt-4 font-heading text-[21px] font-bold tracking-[-0.02em] text-ink-950">
         Não foi possível carregar sua biblioteca.
       </h2>
       <p className="mx-auto mt-2 max-w-[380px] text-[13px] leading-relaxed text-ink-500">
@@ -54,7 +61,7 @@ function LibraryError({ message, onRetry }) {
       <button
         type="button"
         onClick={onRetry}
-        className="mt-6 inline-flex h-10 items-center gap-2 rounded-xl border border-line bg-white px-4 text-[12.5px] font-medium text-ink-700 shadow-input transition-colors duration-150 ease-smooth hover:border-line-strong hover:text-ink-900 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-pine-800/70"
+        className="mt-5 inline-flex h-10 items-center gap-2 rounded-xl border border-line bg-white px-4 text-[12.5px] font-medium text-ink-700 shadow-input transition-colors duration-150 ease-smooth hover:border-line-strong hover:text-ink-900 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-500/60"
       >
         <RefreshCw size={14} strokeWidth={2} aria-hidden="true" />
         Tentar novamente
@@ -65,50 +72,62 @@ function LibraryError({ message, onRetry }) {
 
 function EmptyLibrary() {
   return (
-    <section
-      className="auth-reveal mt-8 overflow-hidden rounded-2xl border border-dashed border-line-strong bg-white/60 px-6 py-16 text-center sm:py-20"
-      style={{ animationDelay: '60ms' }}
-    >
-      <span className="mx-auto grid h-14 w-14 place-items-center rounded-2xl bg-white text-ink-500 shadow-input ring-1 ring-line">
-        <LibraryBig size={24} strokeWidth={1.6} aria-hidden="true" />
+    <section className="mt-7 rounded-2xl border border-dashed border-line-strong bg-white/70 px-6 py-16 text-center sm:py-20">
+      <span className="mx-auto grid h-14 w-14 place-items-center rounded-2xl bg-primary-100 text-primary-700">
+        <LibraryBig size={24} strokeWidth={1.7} aria-hidden="true" />
       </span>
-      <h2 className="mt-5 font-display text-[28px] tracking-[-0.01em] text-ink-900">
+      <h2 className="mt-5 font-heading text-[23px] font-bold tracking-[-0.02em] text-ink-950">
         Sua estante está vazia.
       </h2>
-      <p className="mx-auto mt-2 max-w-[360px] text-[13px] leading-relaxed text-ink-500">
-        Nenhum e-book por aqui ainda. Comece com um briefing e gere o primeiro
-        e-book do seu estúdio.
+      <p className="mx-auto mt-2 max-w-[380px] text-[13px] leading-relaxed text-ink-500">
+        Nenhum projeto por aqui ainda. Comece com um briefing e receba um
+        e-book completo para revisar e exportar.
       </p>
       <Link
         to="/generate"
-        className="group mt-6 inline-flex h-11 items-center gap-2 rounded-xl bg-pine-800 px-4 text-[13px] font-medium text-paper-50 shadow-button transition-[background-color,transform] duration-200 ease-smooth hover:bg-pine-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-pine-800/70 focus-visible:ring-offset-2 focus-visible:ring-offset-paper-50 active:scale-[0.985]"
+        className="group mt-5 inline-flex h-10 items-center gap-2 rounded-xl bg-primary-500 px-4 text-[12.5px] font-medium text-white shadow-button transition-[background-color,transform] duration-200 ease-smooth hover:bg-primary-600 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-500/60 focus-visible:ring-offset-2 focus-visible:ring-offset-canvas active:scale-[0.985]"
       >
+        <Plus size={15} strokeWidth={2.2} aria-hidden="true" />
         Criar meu primeiro e-book
-        <ArrowRight
-          size={15}
-          strokeWidth={2}
-          aria-hidden="true"
-          className="transition-transform duration-200 ease-smooth group-hover:translate-x-0.5"
-        />
       </Link>
     </section>
   )
 }
 
+function EmptyFilter({ onClear }) {
+  return (
+    <div className="mt-5 rounded-2xl border border-dashed border-line-strong bg-white/70 px-6 py-12 text-center">
+      <span className="mx-auto grid h-11 w-11 place-items-center rounded-2xl bg-canvas text-ink-500">
+        <Search size={20} strokeWidth={1.8} aria-hidden="true" />
+      </span>
+      <h2 className="mt-4 font-heading text-[19px] font-bold tracking-[-0.02em] text-ink-950">
+        Nenhum projeto encontrado.
+      </h2>
+      <p className="mx-auto mt-1.5 max-w-[340px] text-[12.5px] leading-relaxed text-ink-500">
+        Tente outro termo de busca ou remova o filtro selecionado.
+      </p>
+      <button
+        type="button"
+        onClick={onClear}
+        className="mt-4 inline-flex h-9 items-center rounded-xl border border-line bg-white px-3.5 text-[12px] font-medium text-ink-700 shadow-input transition-colors hover:border-line-strong hover:text-ink-900 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-500/60"
+      >
+        Limpar filtros
+      </button>
+    </div>
+  )
+}
+
 export default function MyEbooks() {
-  useDocumentTitle('Meus e-books · E-bookFlow')
+  useDocumentTitle('Biblioteca de projetos · E-bookFlow')
 
-  const location = useLocation()
   const reduceMotion = useReducedMotion()
-  const openId = location.state?.openId
-  const initialPreview = location.state?.ebook || null
-
   const [ebooks, setEbooks] = useState([])
   const [status, setStatus] = useState('loading')
   const [error, setError] = useState('')
   const [reloadKey, setReloadKey] = useState(0)
-  const [preview, setPreview] = useState(initialPreview)
-  const [openingId, setOpeningId] = useState(null)
+  const [query, setQuery] = useState('')
+  const [filter, setFilter] = useState('all')
+  const deferredQuery = useDeferredValue(query)
 
   useEffect(() => {
     let active = true
@@ -134,29 +153,24 @@ export default function MyEbooks() {
     }
   }, [reloadKey])
 
-  useEffect(() => {
-    if (!openId || initialPreview) return undefined
+  const counts = useMemo(() => {
+    const ready = ebooks.filter((ebook) => ebook.status === 'ready').length
+    return { all: ebooks.length, ready, draft: ebooks.length - ready }
+  }, [ebooks])
 
-    let active = true
-    const toastId = toast.loading('Abrindo e-book…')
+  const filtered = useMemo(() => {
+    const term = deferredQuery.trim().toLowerCase()
 
-    getEbook(openId)
-      .then((ebook) => {
-        if (active) setPreview(ebook)
-      })
-      .catch((caught) => {
-        if (active) {
-          toast.error('Não foi possível abrir o e-book', {
-            description: caught instanceof Error ? caught.message : undefined,
-          })
-        }
-      })
-      .finally(() => toast.dismiss(toastId))
-
-    return () => {
-      active = false
-    }
-  }, [openId, initialPreview])
+    return ebooks.filter((ebook) => {
+      if (filter === 'ready' && ebook.status !== 'ready') return false
+      if (filter === 'draft' && ebook.status === 'ready') return false
+      if (!term) return true
+      return (
+        ebook.title?.toLowerCase().includes(term) ||
+        ebook.prompt?.toLowerCase().includes(term)
+      )
+    })
+  }, [deferredQuery, ebooks, filter])
 
   const handleRetry = () => {
     setStatus('loading')
@@ -164,33 +178,9 @@ export default function MyEbooks() {
     setReloadKey((key) => key + 1)
   }
 
-  const handleOpen = async (ebook) => {
-    if (openingId) return
-    if (ebook.html) {
-      setPreview(ebook)
-      return
-    }
-
-    setOpeningId(ebook.id)
-    const toastId = toast.loading('Abrindo e-book…')
-
-    try {
-      setPreview(await getEbook(ebook.id))
-    } catch (caught) {
-      toast.error('Não foi possível abrir o e-book', {
-        description: caught instanceof Error ? caught.message : undefined,
-      })
-    } finally {
-      toast.dismiss(toastId)
-      setOpeningId(null)
-    }
-  }
-
   const handleDelete = async (ebook) => {
     const previous = ebooks
-
     setEbooks((current) => current.filter((item) => item.id !== ebook.id))
-    if (preview?.id === ebook.id) setPreview(null)
 
     try {
       await deleteEbook(ebook.id)
@@ -203,42 +193,40 @@ export default function MyEbooks() {
     }
   }
 
+  const hasFilters = Boolean(query.trim()) || filter !== 'all'
+  const clearFilters = () => {
+    setQuery('')
+    setFilter('all')
+  }
+
   return (
     <div>
-      <header className="auth-reveal flex flex-col gap-5 sm:flex-row sm:items-end sm:justify-between">
-        <div>
-          <p className="text-[10.5px] font-medium uppercase tracking-[0.18em] text-ink-400">
-            Biblioteca
-          </p>
-          <h1 className="mt-2 font-display text-[40px] leading-[1.02] tracking-[-0.015em] text-ink-900 sm:text-[46px]">
-            Meus e-books
-          </h1>
-          <p className="mt-2 max-w-[460px] text-[14px] leading-relaxed text-ink-500">
-            {status === 'loading'
+      <div className="auth-reveal">
+        <PageHeader
+          meta={<span>Biblioteca</span>}
+          title="Seus projetos"
+          description={
+            status === 'loading'
               ? 'Carregando sua biblioteca…'
               : status === 'error'
-                ? 'Não foi possível carregar sua biblioteca.'
+                ? 'Não foi possível carregar seus projetos.'
                 : ebooks.length === 0
                   ? 'Sua biblioteca começa com o primeiro briefing.'
                   : `${ebooks.length} ${
-                      ebooks.length === 1 ? 'e-book' : 'e-books'
-                    } na sua biblioteca.`}
-          </p>
-        </div>
-
-        <Link
-          to="/generate"
-          className="group inline-flex h-11 shrink-0 items-center justify-center gap-2 rounded-xl bg-pine-800 px-4 text-[13px] font-medium text-paper-50 shadow-button transition-[background-color,transform] duration-200 ease-smooth hover:bg-pine-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-pine-800/70 focus-visible:ring-offset-2 focus-visible:ring-offset-paper-50 active:scale-[0.985]"
-        >
-          Novo e-book
-          <Plus
-            size={15}
-            strokeWidth={2}
-            aria-hidden="true"
-            className="transition-transform duration-200 ease-smooth group-hover:rotate-90"
-          />
-        </Link>
-      </header>
+                      ebooks.length === 1 ? 'projeto' : 'projetos'
+                    } na sua conta, prontos para ler, editar e exportar.`
+          }
+          actions={
+            <Link
+              to="/generate"
+              className="inline-flex h-10 items-center gap-2 rounded-xl bg-primary-500 px-4 text-[13px] font-medium text-white shadow-button transition-[background-color,transform] duration-200 ease-smooth hover:bg-primary-600 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-500/60 focus-visible:ring-offset-2 focus-visible:ring-offset-canvas active:scale-[0.985]"
+            >
+              <Plus size={15} strokeWidth={2.2} aria-hidden="true" />
+              Novo e-book
+            </Link>
+          }
+        />
+      </div>
 
       {status === 'loading' ? (
         <LibrarySkeleton />
@@ -247,41 +235,120 @@ export default function MyEbooks() {
       ) : ebooks.length === 0 ? (
         <EmptyLibrary />
       ) : (
-        <section
-          className="auth-reveal mt-8"
-          style={{ animationDelay: '60ms' }}
-          aria-label="Seus e-books"
-        >
-          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-3">
-            {ebooks.map((ebook, index) => (
-              <motion.div
-                key={ebook.id}
-                initial={reduceMotion ? false : { opacity: 0, y: 10 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{
-                  duration: reduceMotion ? 0 : 0.3,
-                  delay: reduceMotion ? 0 : Math.min(index * 0.05, 0.25),
-                  ease: [0.23, 1, 0.32, 1],
-                }}
-              >
-                <EbookCard
-                  ebook={ebook}
-                  onOpen={handleOpen}
-                  onDelete={handleDelete}
-                />
-              </motion.div>
-            ))}
+        <>
+          <div
+            className="auth-reveal mt-7 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between"
+            style={{ animationDelay: '50ms' }}
+          >
+            <div className="relative w-full sm:max-w-[300px]">
+              <Search
+                size={15}
+                strokeWidth={1.9}
+                aria-hidden="true"
+                className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-ink-400"
+              />
+              <input
+                type="search"
+                value={query}
+                onChange={(event) => setQuery(event.target.value)}
+                placeholder="Buscar por título ou tema…"
+                aria-label="Buscar projetos"
+                className="h-10 w-full rounded-xl border border-line bg-white pl-9 pr-9 text-[13px] text-ink-900 shadow-input outline-none transition-[border-color,box-shadow] duration-150 placeholder:text-ink-400 hover:border-line-strong focus:border-primary-500 focus:ring-4 focus:ring-primary-500/10"
+              />
+              {query ? (
+                <button
+                  type="button"
+                  onClick={() => setQuery('')}
+                  aria-label="Limpar busca"
+                  className="absolute right-2.5 top-1/2 grid h-6 w-6 -translate-y-1/2 place-items-center rounded-md text-ink-400 transition-colors hover:bg-canvas hover:text-ink-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-500/60"
+                >
+                  <X size={13} strokeWidth={2} />
+                </button>
+              ) : null}
+            </div>
+
+            <div
+              role="group"
+              aria-label="Filtrar por status"
+              className="flex flex-wrap items-center gap-1 rounded-xl border border-line bg-white p-1 shadow-input"
+            >
+              {FILTERS.map((item) => {
+                const active = filter === item.id
+                return (
+                  <button
+                    key={item.id}
+                    type="button"
+                    aria-pressed={active}
+                    onClick={() => setFilter(item.id)}
+                    className={`inline-flex h-8 items-center gap-1.5 rounded-lg px-3 text-[12px] font-medium transition-[background-color,color] duration-150 ease-smooth focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-500/60 ${
+                      active
+                        ? 'bg-primary-100 text-primary-700'
+                        : 'text-ink-500 hover:bg-canvas hover:text-ink-800'
+                    }`}
+                  >
+                    {item.label}
+                    <span
+                      className={`rounded-full px-1.5 text-[10px] tabular-nums ${
+                        active
+                          ? 'bg-white/80 text-primary-700'
+                          : 'bg-canvas text-ink-400'
+                      }`}
+                    >
+                      {counts[item.id]}
+                    </span>
+                  </button>
+                )
+              })}
+            </div>
           </div>
 
-          <p className="mt-5 flex items-start gap-2 text-[11px] leading-relaxed text-ink-400">
-            <Info size={13} strokeWidth={1.9} className="mt-0.5 shrink-0" />
-            Seus e-books ficam salvos na sua conta. Abra a prévia para ler ou
-            baixar o HTML — o arquivo também pode ser impresso em PDF.
-          </p>
-        </section>
-      )}
+          {filtered.length === 0 ? (
+            <EmptyFilter onClear={clearFilters} />
+          ) : (
+            <section
+              className="mt-5"
+              aria-label="Projetos"
+              aria-live="polite"
+            >
+              <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-3">
+                {filtered.map((ebook, index) => (
+                  <motion.div
+                    key={ebook.id}
+                    layout={!reduceMotion}
+                    initial={reduceMotion ? false : { opacity: 0, y: 10 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    transition={{
+                      duration: reduceMotion ? 0 : 0.28,
+                      delay: reduceMotion ? 0 : Math.min(index * 0.04, 0.2),
+                      ease: [0.23, 1, 0.32, 1],
+                    }}
+                  >
+                    <EbookCard ebook={ebook} onDelete={handleDelete} />
+                  </motion.div>
+                ))}
+              </div>
 
-      <EbookPreviewDialog ebook={preview} onClose={() => setPreview(null)} />
+              <div className="mt-6 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+                <p className="flex items-start gap-2 text-[11.5px] leading-relaxed text-ink-500">
+                  <Info
+                    size={13}
+                    strokeWidth={1.9}
+                    className="mt-0.5 shrink-0 text-ink-400"
+                  />
+                  Seus e-books ficam salvos na sua conta. Abra um projeto para
+                  ler, editar capítulos ou exportar em PDF, EPUB e HTML.
+                </p>
+                {hasFilters ? (
+                  <Badge tone="primary">
+                    {filtered.length}{' '}
+                    {filtered.length === 1 ? 'resultado' : 'resultados'}
+                  </Badge>
+                ) : null}
+              </div>
+            </section>
+          )}
+        </>
+      )}
     </div>
   )
 }

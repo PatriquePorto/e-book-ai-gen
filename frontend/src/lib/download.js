@@ -30,6 +30,57 @@ export function downloadHtmlFile(html, title) {
   setTimeout(() => URL.revokeObjectURL(url), 1000)
 }
 
+export function printHtmlDocument(html, title) {
+  const clean = String(html || '').replace(
+    /<script[\s\S]*?<\/script>/gi,
+    '',
+  )
+  const iframe = document.createElement('iframe')
+  iframe.setAttribute('aria-hidden', 'true')
+  iframe.title = title ? `Impressão de ${title}` : 'Impressão do e-book'
+  iframe.style.position = 'fixed'
+  iframe.style.right = '0'
+  iframe.style.bottom = '0'
+  iframe.style.width = '0'
+  iframe.style.height = '0'
+  iframe.style.border = '0'
+  iframe.style.visibility = 'hidden'
+  document.body.appendChild(iframe)
+
+  const remove = () => {
+    setTimeout(() => iframe.remove(), 1500)
+  }
+
+  const trigger = () => {
+    try {
+      iframe.contentWindow?.focus()
+      iframe.contentWindow?.print()
+    } finally {
+      remove()
+    }
+  }
+
+  const doc = iframe.contentDocument
+  if (!doc) {
+    iframe.remove()
+    return false
+  }
+
+  doc.open()
+  doc.write(clean)
+  doc.close()
+
+  if (doc.readyState === 'complete') {
+    setTimeout(trigger, 300)
+  } else {
+    iframe.addEventListener('load', () => setTimeout(trigger, 300), {
+      once: true,
+    })
+  }
+
+  return true
+}
+
 function escapeAttribute(value) {
   return value
     .replace(/&/g, '&amp;')

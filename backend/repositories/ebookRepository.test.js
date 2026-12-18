@@ -87,6 +87,33 @@ describe('createEbookRepository', () => {
     ])
   })
 
+  it('updates a single e-book by id and user', async () => {
+    const model = createFakeModel()
+    model.findOneAndUpdate = (filter, update, options) => {
+      model.calls.push({ op: 'findOneAndUpdate', filter, update, options })
+      return {
+        async lean() {
+          model.calls.push({ op: 'lean' })
+          return { _id: EBOOK_ID, user: USER_ID, title: 'Novo título' }
+        },
+      }
+    }
+    const repository = createEbookRepository({ model })
+    const data = { title: 'Novo título', html: '<html>editado</html>' }
+
+    await repository.updateByIdForUser(USER_ID, EBOOK_ID, data)
+
+    assert.deepEqual(model.calls, [
+      {
+        op: 'findOneAndUpdate',
+        filter: { _id: EBOOK_ID, user: USER_ID },
+        update: { $set: data },
+        options: { new: true, runValidators: true },
+      },
+      { op: 'lean' },
+    ])
+  })
+
   it('deletes a single e-book by id and user', async () => {
     const model = createFakeModel()
     const repository = createEbookRepository({ model })

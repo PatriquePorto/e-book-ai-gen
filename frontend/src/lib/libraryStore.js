@@ -157,6 +157,28 @@ export async function saveGeneratedEbook({
   return toView(data.ebook)
 }
 
+export async function updateEbook(id, updates = {}) {
+  const payload = {}
+
+  if (typeof updates.title === 'string') {
+    payload.title = updates.title.trim()
+  }
+  if (typeof updates.html === 'string') {
+    payload.html = updates.html
+  }
+
+  if (Object.keys(payload).length === 0) {
+    throw new LibraryError('Nada para salvar.', 'EMPTY_UPDATE')
+  }
+
+  const data = await request(`/ebooks/${encodeURIComponent(id)}`, {
+    method: 'PATCH',
+    body: JSON.stringify(payload),
+  })
+
+  return toView(data.ebook)
+}
+
 export async function deleteEbook(id) {
   await request(`/ebooks/${encodeURIComponent(id)}`, { method: 'DELETE' })
 }

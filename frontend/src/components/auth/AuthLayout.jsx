@@ -19,7 +19,7 @@ export default function AuthLayout({ children }) {
             Estúdio de ebooks com IA
           </span>
           <Link
-            to="/landing"
+            to="/"
             className="group inline-flex items-center gap-1.5 rounded-full border border-line bg-white/70 px-3 py-1.5 text-[11.5px] font-medium text-ink-500 shadow-input transition-colors duration-150 ease-smooth hover:border-line-strong hover:text-ink-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-pine-800/70 focus-visible:ring-offset-2 focus-visible:ring-offset-paper-50"
           >
             <ArrowLeft

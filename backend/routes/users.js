@@ -1,9 +1,154 @@
-var express = require('express');
-var router = express.Router();
+const express = require('express')
+const bcrypt = require('bcryptjs')
+const mongoose = require('mongoose')
+const userRepository = require('../repositories/userRepository')
+const { createAuthMiddleware } = require('../middleware/auth')
 
-/* GET users listing. */
-router.get('/', function(req, res, next) {
-  res.send('respond with a resource');
-});
+const MIN_NAME_LENGTH = 2
+const MAX_NAME_LENGTH = 80
+const MIN_PASSWORD_LENGTH = 8
+const MAX_PASSWORD_LENGTH = 128
+const SALT_ROUNDS = 10
 
-module.exports = router;
+function parseNameInput(body = {}) {
+  const name = typeof body?.name === 'string' ? body.name.trim() : ''
+
+  if (name.length < MIN_NAME_LENGTH || name.length > MAX_NAME_LENGTH) {
+    return { fields: ['name'], value: {} }
+  }
+
+  return { fields: [], value: { name } }
+}
+
+function parsePasswordInput(body = {}) {
+  const fields = []
+  const currentPassword =
+    typeof body?.currentPassword === 'string' ? body.currentPassword : ''
+  const newPassword =
+    typeof body?.newPassword === 'string' ? body.newPassword : ''
+
+  if (!currentPassword) fields.push('currentPassword')
+
+  if (
+    newPassword.length < MIN_PASSWORD_LENGTH ||
+    newPassword.length > MAX_PASSWORD_LENGTH
+  ) {
+    fields.push('newPassword')
+  }
+
+  return { fields, value: { currentPassword, newPassword } }
+}
+
+function serializeUser(doc) {
+  return {
+    id: String(doc._id ?? doc.id),
+    name: doc.name,
+    email: doc.email,
+  }
+}
+
+function sendError(res, status, code, msg) {
+  return res.status(status).json({ success: false, code, msg })
+}
+
+function serverError(res, scope, error) {
+  console.error(`[users:${scope}]`, error?.message)
+  return sendError(res, 500, 'SERVER_ERROR', 'Could not process the request.')
+}
+
+function createUsersRouter({
+  repository = userRepository,
+  authenticate = createAuthMiddleware(),
+} = {}) {
+  const router = express.Router()
+
+  router.use(authenticate)
+
+  router.patch('/me', async (req, res) => {
+    const { fields, value } = parseNameInput(req.body)
+
+    if (fields.length > 0) {
+      return res.status(400).json({
+        success: false,
+        code: 'INVALID_INPUT',
+        msg: 'Invalid user data.',
+        fields,
+      })
+    }
+
+    if (!mongoose.isValidObjectId(req.user.id)) {
+      return sendError(res, 404, 'USER_NOT_FOUND', 'User not found.')
+    }
+
+    try {
+      const user = await repository.updateNameById(req.user.id, value.name)
+      if (!user) {
+        return sendError(res, 404, 'USER_NOT_FOUND', 'User not found.')
+      }
+
+      return res.json({ success: true, user: serializeUser(user) })
+    } catch (error) {
+      return serverError(res, 'update-name', error)
+    }
+  })
+
+  router.patch('/me/password', async (req, res) => {
+    const { fields, value } = parsePasswordInput(req.body)
+
+    if (fields.length > 0) {
+      return res.status(400).json({
+        success: false,
+        code: 'INVALID_INPUT',
+        msg: 'Invalid password data.',
+        fields,
+      })
+    }
+
+    if (!mongoose.isValidObjectId(req.user.id)) {
+      return sendError(res, 404, 'USER_NOT_FOUND', 'User not found.')
+    }
+
+    try {
+      const record = await repository.findPasswordById(req.user.id)
+      if (!record) {
+        return sendError(res, 404, 'USER_NOT_FOUND', 'User not found.')
+      }
+
+      const matches = await bcrypt.compare(
+        value.currentPassword,
+        record.password || '',
+      )
+
+      if (!matches) {
+        return sendError(
+          res,
+          400,
+          'INVALID_PASSWORD',
+          'Current password is incorrect.',
+        )
+      }
+
+      const hash = await bcrypt.hash(value.newPassword, SALT_ROUNDS)
+      const updated = await repository.updatePasswordById(req.user.id, hash)
+      if (!updated) {
+        return sendError(res, 404, 'USER_NOT_FOUND', 'User not found.')
+      }
+
+      return res.json({
+        success: true,
+        msg: 'Password updated successfully.',
+      })
+    } catch (error) {
+      return serverError(res, 'update-password', error)
+    }
+  })
+
+  return router
+}
+
+module.exports = {
+  router: createUsersRouter(),
+  createUsersRouter,
+  parseNameInput,
+  parsePasswordInput,
+}

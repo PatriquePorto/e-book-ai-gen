@@ -28,7 +28,7 @@ export default function NoPage() {
 
         <div className="mt-7 flex flex-wrap items-center justify-center gap-3">
           <Link
-            to="/landing"
+            to="/"
             className="inline-flex h-11 items-center gap-2 rounded-xl border border-line bg-white px-4 text-[13.5px] font-medium text-ink-800 shadow-input transition-[border-color,transform] duration-200 ease-smooth hover:border-line-strong focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-pine-800/70 active:scale-[0.98]"
           >
             <ArrowLeft size={15} strokeWidth={1.9} />

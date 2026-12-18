@@ -10,6 +10,7 @@ const state = {
   calls: [],
   list: [],
   found: null,
+  updated: null,
   deleted: null,
 }
 
@@ -32,6 +33,10 @@ const repository = {
   async findByIdForUser(userId, id) {
     state.calls.push({ op: 'find', userId, id })
     return state.found
+  },
+  async updateByIdForUser(userId, id, data) {
+    state.calls.push({ op: 'update', userId, id, data })
+    return state.updated
   },
   async deleteByIdForUser(userId, id) {
     state.calls.push({ op: 'delete', userId, id })
@@ -66,6 +71,7 @@ beforeEach(() => {
   state.calls = []
   state.list = []
   state.found = null
+  state.updated = null
   state.deleted = null
 })
 
@@ -211,6 +217,73 @@ describe('GET /ebooks/:id', () => {
     state.found = null
 
     const { response, body } = await request(`/ebooks/${EBOOK_ID}`)
+
+    assert.equal(response.status, 404)
+    assert.equal(body.code, 'NOT_FOUND')
+  })
+})
+
+describe('PATCH /ebooks/:id', () => {
+  it('updates title and html for an e-book owned by the user', async () => {
+    state.updated = {
+      _id: EBOOK_ID,
+      title: 'Título revisado',
+      prompt: 'Um guia prático sobre foco.',
+      html: '<html>editado</html>',
+      status: 'ready',
+      createdAt: new Date('2026-01-02T10:00:00.000Z'),
+      settings: {
+        style: 'professional',
+        theme: 'prisma',
+        language: 'pt-BR',
+        chapters: 5,
+      },
+    }
+
+    const { response, body } = await request(`/ebooks/${EBOOK_ID}`, {
+      method: 'PATCH',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        title: '  Título revisado  ',
+        html: '<html>editado</html>',
+      }),
+    })
+
+    assert.equal(response.status, 200)
+    assert.equal(body.success, true)
+    assert.equal(body.ebook.title, 'Título revisado')
+    assert.equal(body.ebook.html, '<html>editado</html>')
+    assert.deepEqual(state.calls, [
+      {
+        op: 'update',
+        userId: USER_ID,
+        id: EBOOK_ID,
+        data: { title: 'Título revisado', html: '<html>editado</html>' },
+      },
+    ])
+  })
+
+  it('rejects an empty update payload', async () => {
+    const { response, body } = await request(`/ebooks/${EBOOK_ID}`, {
+      method: 'PATCH',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({}),
+    })
+
+    assert.equal(response.status, 400)
+    assert.equal(body.code, 'INVALID_INPUT')
+    assert.deepEqual(body.fields, ['title', 'html'])
+    assert.equal(state.calls.length, 0)
+  })
+
+  it('returns 404 when the e-book does not belong to the user', async () => {
+    state.updated = null
+
+    const { response, body } = await request(`/ebooks/${EBOOK_ID}`, {
+      method: 'PATCH',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ title: 'Outro' }),
+    })
 
     assert.equal(response.status, 404)
     assert.equal(body.code, 'NOT_FOUND')

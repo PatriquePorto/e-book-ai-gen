@@ -117,7 +117,15 @@ export default function SignUp() {
 
           <Button
             type="button"
-            onClick={() => navigate('/login')}
+            onClick={() =>
+              navigate('/login', {
+                state: {
+                  from: template
+                    ? `/generate?theme=${template.id}`
+                    : '/dashboard',
+                },
+              })
+            }
             className="mt-7"
           >
             Entrar na minha conta
@@ -131,7 +139,7 @@ export default function SignUp() {
 
           <p className="mt-6 text-[13px] text-ink-500">
             <Link
-              to="/landing"
+              to="/"
               className="rounded-sm font-medium text-ink-900 underline decoration-line-strong decoration-1 underline-offset-4 transition-colors duration-150 ease-smooth hover:text-pine-700 hover:decoration-pine-400 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-pine-800/70 focus-visible:ring-offset-2 focus-visible:ring-offset-paper-50"
             >
               Voltar ao site

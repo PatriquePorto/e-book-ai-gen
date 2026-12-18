@@ -14,6 +14,16 @@ function createEbookRepository({ model = Ebook } = {}) {
       return model.findOne({ _id: id, user: userId }).lean()
     },
 
+    updateByIdForUser(userId, id, data) {
+      return model
+        .findOneAndUpdate(
+          { _id: id, user: userId },
+          { $set: data },
+          { new: true, runValidators: true },
+        )
+        .lean()
+    },
+
     deleteByIdForUser(userId, id) {
       return model.findOneAndDelete({ _id: id, user: userId })
     },

@@ -46,6 +46,33 @@ function parseEbookInput(body = {}) {
   }
 }
 
+function parseEbookUpdateInput(body = {}) {
+  const fields = []
+  const value = {}
+  const hasTitle = typeof body?.title === 'string'
+  const hasHtml = typeof body?.html === 'string'
+
+  if (!hasTitle && !hasHtml) {
+    return { fields: ['title', 'html'], value }
+  }
+
+  if (hasTitle) {
+    const title = body.title.trim()
+    if (!title || title.length > MAX_TITLE_LENGTH) fields.push('title')
+    else value.title = title
+  }
+
+  if (hasHtml) {
+    if (!body.html.trim() || body.html.length > MAX_HTML_LENGTH) {
+      fields.push('html')
+    } else {
+      value.html = body.html
+    }
+  }
+
+  return { fields, value }
+}
+
 function serializeEbook(doc, { includeHtml = false } = {}) {
   const raw = typeof doc?.toObject === 'function' ? doc.toObject() : doc || {}
   const settings = raw.settings || {}
@@ -149,6 +176,37 @@ function createEbooksRouter({
     }
   })
 
+  router.patch('/:id', async (req, res) => {
+    if (!mongoose.isValidObjectId(req.params.id)) return notFound(res)
+
+    const { fields, value } = parseEbookUpdateInput(req.body)
+
+    if (fields.length > 0) {
+      return res.status(400).json({
+        success: false,
+        code: 'INVALID_INPUT',
+        msg: 'Invalid e-book data.',
+        fields,
+      })
+    }
+
+    try {
+      const ebook = await repository.updateByIdForUser(
+        req.user.id,
+        req.params.id,
+        value,
+      )
+      if (!ebook) return notFound(res)
+
+      return res.json({
+        success: true,
+        ebook: serializeEbook(ebook, { includeHtml: true }),
+      })
+    } catch (error) {
+      return serverError(res, 'update', error)
+    }
+  })
+
   router.delete('/:id', async (req, res) => {
     if (!mongoose.isValidObjectId(req.params.id)) return notFound(res)
 
@@ -175,5 +233,6 @@ module.exports = {
   router: createEbooksRouter(),
   createEbooksRouter,
   parseEbookInput,
+  parseEbookUpdateInput,
   serializeEbook,
 }

@@ -5,6 +5,7 @@ import {
   getEbook,
   listEbooks,
   saveGeneratedEbook,
+  updateEbook,
 } from './libraryStore.js'
 
 const originalFetch = globalThis.fetch
@@ -151,6 +152,72 @@ describe('deleteEbook', () => {
     assert.match(request.url, new RegExp(`/ebooks/${RECORD.id}$`))
     assert.equal(request.options.method, 'DELETE')
     assert.equal(request.options.headers.Authorization, 'Bearer test-token')
+  })
+})
+
+describe('updateEbook', () => {
+  it('patches the title and html and returns the updated view', async () => {
+    let request
+
+    globalThis.fetch = async (url, options) => {
+      request = { url, options }
+      return jsonResponse({
+        success: true,
+        ebook: {
+          ...RECORD,
+          title: 'Foco em ação — 2ª edição',
+          html: '<html>atualizado</html>',
+        },
+      })
+    }
+
+    const updated = await updateEbook(RECORD.id, {
+      title: '  Foco em ação — 2ª edição  ',
+      html: '<html>atualizado</html>',
+    })
+
+    assert.match(request.url, new RegExp(`/ebooks/${RECORD.id}$`))
+    assert.equal(request.options.method, 'PATCH')
+    assert.equal(request.options.headers.Authorization, 'Bearer test-token')
+    assert.deepEqual(JSON.parse(request.options.body), {
+      title: 'Foco em ação — 2ª edição',
+      html: '<html>atualizado</html>',
+    })
+    assert.equal(updated.title, 'Foco em ação — 2ª edição')
+    assert.equal(updated.html, '<html>atualizado</html>')
+    assert.equal(updated.settings.chapters, 5)
+  })
+
+  it('accepts partial updates without touching other fields', async () => {
+    let request
+
+    globalThis.fetch = async (url, options) => {
+      request = { url, options }
+      return jsonResponse({ success: true, ebook: RECORD })
+    }
+
+    await updateEbook(RECORD.id, { title: 'Novo título' })
+
+    assert.deepEqual(JSON.parse(request.options.body), { title: 'Novo título' })
+  })
+
+  it('rejects when there is nothing to save', async () => {
+    let called = false
+
+    globalThis.fetch = async () => {
+      called = true
+      return jsonResponse({ success: true })
+    }
+
+    await assert.rejects(() => updateEbook(RECORD.id, {}), (error) => {
+      assert.equal(error.code, 'EMPTY_UPDATE')
+      return true
+    })
+    await assert.rejects(() => updateEbook(RECORD.id, { html: 42 }), (error) => {
+      assert.equal(error.code, 'EMPTY_UPDATE')
+      return true
+    })
+    assert.equal(called, false)
   })
 })
 
