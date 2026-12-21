@@ -16,6 +16,8 @@ services:
       PORT: 3000
     expose:
       - "3000"
+    networks:
+      - default
 
   web:
     build:
@@ -27,3 +29,12 @@ services:
     depends_on:
       api:
         condition: service_healthy
+    networks:
+      - default
+      - easypanel
+
+networks:
+  # Easypanel attaches its Traefik proxy to this external network. The web
+  # container must join it as well for domain routing to reach Nginx.
+  easypanel:
+    external: true
