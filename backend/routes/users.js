@@ -2,13 +2,20 @@ const express = require('express')
 const bcrypt = require('bcryptjs')
 const mongoose = require('mongoose')
 const userRepository = require('../repositories/userRepository')
+const ebookRepository = require('../repositories/ebookRepository')
 const { createAuthMiddleware } = require('../middleware/auth')
+const { createRateLimiter } = require('../middleware/rateLimit')
 
 const MIN_NAME_LENGTH = 2
 const MAX_NAME_LENGTH = 80
 const MIN_PASSWORD_LENGTH = 8
 const MAX_PASSWORD_LENGTH = 128
 const SALT_ROUNDS = 10
+
+const deleteAccountLimiter = createRateLimiter({
+  max: 10,
+  message: 'Too many account deletion attempts. Try again later.',
+})
 
 function parseNameInput(body = {}) {
   const name = typeof body?.name === 'string' ? body.name.trim() : ''
@@ -39,6 +46,16 @@ function parsePasswordInput(body = {}) {
   return { fields, value: { currentPassword, newPassword } }
 }
 
+function parseDeleteAccountInput(body = {}) {
+  const password = typeof body?.password === 'string' ? body.password : ''
+
+  if (!password) {
+    return { fields: ['password'], value: {} }
+  }
+
+  return { fields: [], value: { password } }
+}
+
 function serializeUser(doc) {
   return {
     id: String(doc._id ?? doc.id),
@@ -58,6 +75,7 @@ function serverError(res, scope, error) {
 
 function createUsersRouter({
   repository = userRepository,
+  ebooksRepository = ebookRepository,
   authenticate = createAuthMiddleware(),
 } = {}) {
   const router = express.Router()
@@ -143,6 +161,55 @@ function createUsersRouter({
     }
   })
 
+  router.delete('/me', deleteAccountLimiter, async (req, res) => {
+    const { fields, value } = parseDeleteAccountInput(req.body)
+
+    if (fields.length > 0) {
+      return res.status(400).json({
+        success: false,
+        code: 'INVALID_INPUT',
+        msg: 'Password is required to delete the account.',
+        fields,
+      })
+    }
+
+    if (!mongoose.isValidObjectId(req.user.id)) {
+      return sendError(res, 404, 'USER_NOT_FOUND', 'User not found.')
+    }
+
+    try {
+      const record = await repository.findPasswordById(req.user.id)
+      if (!record) {
+        return sendError(res, 404, 'USER_NOT_FOUND', 'User not found.')
+      }
+
+      const matches = await bcrypt.compare(value.password, record.password || '')
+
+      if (!matches) {
+        return sendError(
+          res,
+          400,
+          'INVALID_PASSWORD',
+          'Password is incorrect.',
+        )
+      }
+
+      await ebooksRepository.deleteByUser(req.user.id)
+      const deleted = await repository.deleteById(req.user.id)
+
+      if (!deleted) {
+        return sendError(res, 404, 'USER_NOT_FOUND', 'User not found.')
+      }
+
+      return res.json({
+        success: true,
+        msg: 'Account deleted successfully.',
+      })
+    } catch (error) {
+      return serverError(res, 'delete-account', error)
+    }
+  })
+
   return router
 }
 
@@ -151,4 +218,5 @@ module.exports = {
   createUsersRouter,
   parseNameInput,
   parsePasswordInput,
+  parseDeleteAccountInput,
 }

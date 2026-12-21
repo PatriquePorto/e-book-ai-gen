@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { useNavigate } from 'react-router-dom'
 import { motion, useReducedMotion } from 'framer-motion'
 import {
   AlertCircle,
@@ -11,9 +12,11 @@ import {
   RotateCcw,
   Save,
   SlidersHorizontal,
+  Trash2,
   UserRound,
 } from 'lucide-react'
 import { toast } from 'sonner'
+import Dialog from '../components/ui/Dialog'
 import PageHeader from '../components/ui/PageHeader'
 import TextField from '../components/ui/TextField'
 import PasswordField from '../components/ui/PasswordField'
@@ -23,8 +26,8 @@ import { READER_FONT_SIZES } from '../lib/reader'
 import useDocumentTitle from '../hooks/useDocumentTitle'
 import { initials } from '../lib/format'
 import { getPreferences, resetPreferences, savePreferences } from '../lib/preferences'
-import { getUser, updateSessionUser } from '../lib/session'
-import { changePassword, updateProfile } from '../lib/userApi'
+import { clearSession, getUser, updateSessionUser } from '../lib/session'
+import { changePassword, deleteAccount, updateProfile } from '../lib/userApi'
 import {
   chapterOptions,
   ebookThemes,
@@ -82,7 +85,9 @@ function SectionCard({
       ? 'bg-sage-100 text-sage-700'
       : tone === 'lavender'
         ? 'bg-lavender-100 text-lavender-700'
-        : 'bg-primary-100 text-primary-700'
+        : tone === 'danger'
+          ? 'bg-danger/10 text-danger'
+          : 'bg-primary-100 text-primary-700'
 
   return (
     <motion.section
@@ -118,6 +123,7 @@ function SectionCard({
 export default function Settings() {
   useDocumentTitle('Configurações · E-bookFlow')
 
+  const navigate = useNavigate()
   const [user, setUser] = useState(() => getUser())
   const [profileName, setProfileName] = useState(user?.name || '')
   const [profileErrors, setProfileErrors] = useState({})
@@ -135,6 +141,12 @@ export default function Settings() {
 
   const [preferences, setPreferences] = useState(() => getPreferences())
   const [preferencesSaved, setPreferencesSaved] = useState('')
+
+  const [deleteOpen, setDeleteOpen] = useState(false)
+  const [deletePassword, setDeletePassword] = useState('')
+  const [deleteConfirmation, setDeleteConfirmation] = useState('')
+  const [deleteErrors, setDeleteErrors] = useState({})
+  const [deleting, setDeleting] = useState(false)
 
   const updatePreference = (patch) => {
     setPreferences((current) => ({ ...current, ...patch }))
@@ -269,8 +281,75 @@ export default function Settings() {
     })
   }
 
+  const openDeleteDialog = () => {
+    setDeletePassword('')
+    setDeleteConfirmation('')
+    setDeleteErrors({})
+    setDeleteOpen(true)
+  }
+
+  const closeDeleteDialog = () => {
+    if (deleting) return
+    setDeleteOpen(false)
+  }
+
+  const handleDeleteAccount = async (event) => {
+    event.preventDefault()
+    if (deleting) return
+
+    const nextErrors = {}
+
+    if (!deletePassword) {
+      nextErrors.password = 'Informe sua senha para confirmar.'
+    }
+
+    if (deleteConfirmation.trim().toUpperCase() !== 'EXCLUIR') {
+      nextErrors.confirmation = 'Digite EXCLUIR para confirmar a exclusão.'
+    }
+
+    if (Object.keys(nextErrors).length > 0) {
+      setDeleteErrors(nextErrors)
+      const fieldId = nextErrors.password
+        ? 'delete-account-password'
+        : 'delete-account-confirmation'
+      document.getElementById(fieldId)?.focus()
+      return
+    }
+
+    setDeleteErrors({})
+    setDeleting(true)
+
+    try {
+      await deleteAccount({ password: deletePassword })
+      clearSession()
+      resetPreferences()
+      setDeleteOpen(false)
+      toast.success('Conta excluída.', {
+        description:
+          'Seus e-books e dados foram removidos permanentemente. Até a próxima.',
+      })
+      navigate('/', { replace: true })
+    } catch (caught) {
+      if (caught?.code === 'INVALID_PASSWORD') {
+        setDeleteErrors({ password: 'A senha está incorreta.' })
+        document.getElementById('delete-account-password')?.focus()
+      } else if (caught?.fields?.includes('password')) {
+        setDeleteErrors({ password: 'Informe sua senha para confirmar.' })
+        document.getElementById('delete-account-password')?.focus()
+      }
+
+      toast.error('Não foi possível excluir a conta', {
+        description: caught instanceof Error ? caught.message : undefined,
+      })
+    } finally {
+      setDeleting(false)
+    }
+  }
+
   const profileDirty = profileName.replace(/\s+/g, ' ').trim() !== (user?.name || '')
   const passwordFilled = Object.values(passwordValues).some(Boolean)
+  const deleteConfirmed =
+    Boolean(deletePassword) && deleteConfirmation.trim().toUpperCase() === 'EXCLUIR'
 
   return (
     <div>
@@ -303,6 +382,7 @@ export default function Settings() {
                   { href: '#perfil', label: 'Perfil', icon: UserRound },
                   { href: '#seguranca', label: 'Senha e segurança', icon: LockKeyhole },
                   { href: '#preferencias', label: 'Preferências de criação', icon: SlidersHorizontal },
+                  { href: '#zona-de-perigo', label: 'Excluir conta', icon: Trash2 },
                 ].map(({ href, label, icon: Icon }) => (
                   <li key={href}>
                     <a
@@ -744,8 +824,127 @@ export default function Settings() {
               </div>
             </form>
           </SectionCard>
+
+          <SectionCard
+            id="zona-de-perigo"
+            icon={Trash2}
+            tone="danger"
+            title="Zona de perigo"
+            description="Excluir a conta é permanente. Seu perfil, seus e-books e todo o conteúdo salvo serão removidos do E-bookFlow."
+            delay={0.12}
+          >
+            <div className="rounded-xl border border-danger/20 bg-danger/[0.04] p-4">
+              <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+                <div className="min-w-0">
+                  <p className="text-[13px] font-semibold text-ink-900">
+                    Excluir minha conta
+                  </p>
+                  <p className="mt-1 max-w-[420px] text-[12px] leading-relaxed text-ink-500">
+                    Você precisará confirmar sua senha. Esta ação não pode ser desfeita
+                    e não há como recuperar os e-books depois.
+                  </p>
+                </div>
+                <button
+                  type="button"
+                  onClick={openDeleteDialog}
+                  className={buttonClass({
+                    variant: 'danger',
+                    size: 'md',
+                    className: 'shrink-0',
+                  })}
+                >
+                  <Trash2 size={14} strokeWidth={1.9} aria-hidden="true" />
+                  Excluir conta
+                </button>
+              </div>
+            </div>
+          </SectionCard>
         </div>
       </div>
+
+      <Dialog
+        open={deleteOpen}
+        onClose={closeDeleteDialog}
+        title="Excluir sua conta?"
+        description="Esta ação é permanente e remove seu perfil e todos os seus e-books."
+        footer={
+          <div className="flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">
+            <button
+              type="button"
+              onClick={closeDeleteDialog}
+              disabled={deleting}
+              className={buttonClass({ variant: 'secondary', size: 'md' })}
+            >
+              Cancelar
+            </button>
+            <button
+              type="submit"
+              form="delete-account-form"
+              disabled={deleting || !deleteConfirmed}
+              aria-busy={deleting || undefined}
+              className={buttonClass({ variant: 'danger-solid', size: 'md' })}
+            >
+              {deleting ? (
+                <Loader2 size={14} strokeWidth={2} aria-hidden="true" className="animate-spin" />
+              ) : (
+                <Trash2 size={14} strokeWidth={1.9} aria-hidden="true" />
+              )}
+              {deleting ? 'Excluindo…' : 'Excluir conta'}
+            </button>
+          </div>
+        }
+      >
+        <form id="delete-account-form" noValidate onSubmit={handleDeleteAccount}>
+          <div className="flex items-start gap-2.5 rounded-xl border border-danger/20 bg-danger/[0.04] px-3.5 py-3 text-[12px] leading-relaxed text-ink-600">
+            <AlertCircle
+              size={15}
+              strokeWidth={1.9}
+              aria-hidden="true"
+              className="mt-0.5 shrink-0 text-danger"
+            />
+            <p>
+              Todos os seus e-books, capítulos e preferências da conta serão removidos.
+              Baixe ou exporte o que precisar antes de continuar.
+            </p>
+          </div>
+
+          <div className="mt-4 space-y-1">
+            <PasswordField
+              id="delete-account-password"
+              name="password"
+              label="Senha da conta"
+              placeholder="Digite sua senha"
+              autoComplete="current-password"
+              value={deletePassword}
+              onChange={(event) => {
+                setDeletePassword(event.target.value)
+                if (deleteErrors.password) {
+                  setDeleteErrors((current) => ({ ...current, password: undefined }))
+                }
+              }}
+              error={deleteErrors.password}
+            />
+
+            <TextField
+              id="delete-account-confirmation"
+              name="confirmation"
+              label="Confirmação"
+              placeholder="EXCLUIR"
+              autoComplete="off"
+              spellCheck={false}
+              value={deleteConfirmation}
+              onChange={(event) => {
+                setDeleteConfirmation(event.target.value)
+                if (deleteErrors.confirmation) {
+                  setDeleteErrors((current) => ({ ...current, confirmation: undefined }))
+                }
+              }}
+              error={deleteErrors.confirmation}
+              hint="Digite EXCLUIR para liberar o botão de exclusão."
+            />
+          </div>
+        </form>
+      </Dialog>
     </div>
   )
 }

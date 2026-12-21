@@ -27,6 +27,10 @@ function createEbookRepository({ model = Ebook } = {}) {
     deleteByIdForUser(userId, id) {
       return model.findOneAndDelete({ _id: id, user: userId })
     },
+
+    deleteByUser(userId) {
+      return model.deleteMany({ user: userId })
+    },
   }
 }
 

@@ -147,8 +147,9 @@ explicar **por que** o código está organizado assim.
   `views/*.ejs`, `routes/users.js` e `public/`.
 - **Frontend**: aplicação Vite + React, inicialmente com páginas de autenticação e uma
   área logada simples.
-- **Banco**: MongoDB local (`mongodb://127.0.0.1:27017/EbookFlow`) e, depois, suporte a
-  qualquer URI (inclusive Atlas).
+- **Banco**: MongoDB local (`mongodb://127.0.0.1:27017/EbookFlow`) em desenvolvimento e
+  MongoDB Atlas (`mongodb+srv://…`) em nuvem, via `DBURI` + `DB_NAME`. `config/db.js` aceita
+  os dois formatos, aplica timeouts de conexão, faz `ping` no boot e redige a URI em erros.
 
 ### Linha do tempo (commits reais)
 
@@ -735,9 +736,10 @@ Isso evita migração de dados e mantém e-books já salvos visualmente idêntic
 - `epub` + `zip` montam o EPUB 3 no cliente; `download` cuida de HTML download e PDF.
 - `preferences` persiste tema, tom, idioma, capítulos e tamanho de fonte do leitor em
   `localStorage` (`ebookflow:preferences`); o criador salva preferências ao concluir.
-- `userApi` encapsula `PATCH /users/me` e `PATCH /users/me/password` com tradução PT-BR dos
-  códigos de erro; `updateSessionUser` emite `ebookflow:user-updated` para o shell refletir
-  mudanças de nome.
+- `userApi` encapsula `PATCH /users/me`, `PATCH /users/me/password` e `DELETE /users/me`
+  com tradução PT-BR dos códigos de erro; `updateSessionUser` emite
+  `ebookflow:user-updated` para o shell refletir mudanças de nome. Ao excluir a conta, o
+  cliente limpa sessão (`token`/`user`), preferências locais e volta para a landing.
 - `libraryStore` e `ebookApi` centralizam o acesso à API; páginas controlam `loading`,
   `error`, `empty` e `ready`.
 
@@ -820,6 +822,7 @@ dotenv → morgan → express.json (5 MB) → urlencoded → cookieParser → st
 | DELETE | `/ebooks/:id` | Bearer | exclui |
 | PATCH | `/users/me` | Bearer | atualiza nome (2–80 caracteres) |
 | PATCH | `/users/me/password` | Bearer | confere senha atual com bcrypt e grava nova (8–128) |
+| DELETE | `/users/me` | Bearer + rate limit | confere senha, apaga e-books do usuário, apaga a conta e encerra a sessão |
 
 ### Validação e limites
 
@@ -885,9 +888,10 @@ dotenv → morgan → express.json (5 MB) → urlencoded → cookieParser → st
 | `config/ai.test.js` | request, headers, fallback, cooldown, retries, erros HTTP, timeout, abort |
 | `middleware/auth.test.js` | token válido, ausente, malformado, expirado, secret ausente |
 | `middleware/rateLimit.test.js` | limite, headers, reset, isolamento por usuário, fallback por IP |
-| `repositories/ebookRepository.test.js` | queries sempre escopadas por usuário (listar, buscar, atualizar, excluir) |
+| `repositories/ebookRepository.test.js` | queries sempre escopadas por usuário (listar, buscar, atualizar, excluir, excluir por usuário) |
+| `repositories/userRepository.test.js` | exclusão do usuário por id |
 | `routes/ebooks.test.js` | CRUD, PATCH parcial, validação, 404, isolamento, HTML grande |
-| `routes/users.test.js` | `PATCH /users/me` (nome, validação, 404) e senha (senha atual, hash, erros) |
+| `routes/users.test.js` | `PATCH /users/me` (nome, validação, 404), senha (senha atual, hash, erros) e exclusão de conta (senha obrigatória, senha errada, cascata de e-books, 404) |
 | `routes/generateEbook.test.js` | auth e rate limit |
 | `services/ebookGenerator.test.js` | pipeline, retry de outline/capítulo, erro propagado, abort |
 | `services/ebookFormat.test.js` | parse, sanitização, temas, idiomas, render e print |
@@ -895,11 +899,11 @@ dotenv → morgan → express.json (5 MB) → urlencoded → cookieParser → st
 | `frontend/lib/ebookApi.test.js` | normalização de HTML, título, tradução de erros, payload |
 | `frontend/lib/libraryStore.test.js` | listar, buscar, salvar, atualizar (PATCH), excluir, erros |
 | `frontend/lib/preferences.test.js` | sanitização, merge parcial, reset e storage indisponível |
-| `frontend/lib/userApi.test.js` | perfil, senha, `INVALID_INPUT`, `INVALID_PASSWORD`, rede e sessão |
+| `frontend/lib/userApi.test.js` | perfil, senha, exclusão de conta, `INVALID_INPUT`, `INVALID_PASSWORD`, `RATE_LIMITED`, rede e sessão |
 | `frontend/lib/epub.test.js` | CRC32, estrutura ZIP, EPUB 3 (OPF/nav/capítulos) e nome do arquivo |
 | `frontend/data/themePalettes.test.js` | paridade dos 8 temas entre landing e gerador |
 
-O total é **106 testes no backend + 62 no frontend = 168**. Um fluxo E2E com Playwright
+O total é **119 testes no backend + 65 no frontend = 184**. Um fluxo E2E com Playwright
 (landing, redirect protegido, login, templates, wizard, biblioteca, leitor, editor com
 persistência, exportação HTML/EPUB, configurações e mobile 390 px) foi executado localmente
 contra backend + Vite + MongoDB reais.
@@ -1108,8 +1112,8 @@ Essa resposta mostra domínio do trade-off, não apego a tecnologia.
 6. **Sem paginação** na biblioteca.
 7. **Edição de capítulos** atua nas seções do HTML original (título do e-book, título e
    corpo de cada seção); ainda não há histórico, versionamento nem estrutura por blocos.
-8. **Sem verificação de e-mail, reset de senha ou refresh token** (perfil e troca de senha
-   com senha atual já existem em Configurações).
+8. **Sem verificação de e-mail, reset de senha ou refresh token** (perfil, troca de senha
+   com senha atual e exclusão de conta com confirmação já existem em Configurações).
 9. **Sem testes E2E versionados** no repositório/CI.
 10. **Bundle principal acima de 500 kB** (aviso do Vite); a landing é lazy, mas ainda há
     espaço para code splitting.
@@ -1259,7 +1263,7 @@ de orquestração (outline/capítulos) e validar cada etapa antes de seguir.
 | `backend/services/ebookFormat.js` | Parse, sanitização, temas e HTML final |
 | `backend/routes/index.js` | Auth e geração |
 | `backend/routes/ebooks.js` | CRUD, PATCH parcial e contratos da biblioteca |
-| `backend/routes/users.js` | Perfil e troca de senha (`PATCH /users/me`, `/users/me/password`) |
+| `backend/routes/users.js` | Perfil, senha e exclusão de conta (`PATCH /users/me`, `/users/me/password`, `DELETE /users/me`) |
 | `backend/repositories/ebookRepository.js` | Isolamento por usuário (list/get/update/delete) |
 | `backend/repositories/userRepository.js` | Busca e atualização de nome/senha |
 | `backend/middleware/auth.js` | Verificação JWT |
@@ -1288,7 +1292,8 @@ de orquestração (outline/capítulos) e validar cada etapa antes de seguir.
 
 Para rodar e mostrar o projeto:
 
-1. Subir MongoDB local (`127.0.0.1:27017`).
+1. Banco: MongoDB Atlas configurado em `backend/.env` (`DBURI` + `DB_NAME=EbookFlow`) ou
+   MongoDB local (`127.0.0.1:27017`) como fallback.
 2. `cd backend && npm install && npm run db:init && npm start`.
 3. `cd frontend && npm install && npm run dev`.
 4. Abrir `http://localhost:5173` → landing.

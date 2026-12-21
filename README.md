@@ -63,7 +63,7 @@ Creating an e-book involves three different jobs: **structuring** the narrative,
 | **Reader** | `/ebooks/:id` | Theme-driven reading view with sticky table of contents, active chapter tracking and font size (`sm`, `md`, `lg`). |
 | **Chapter editor** | `/ebooks/:id/editor` | Section navigation, title and body editing with a lightweight toolbar, live preview, sanitized save and unsaved-change guard. |
 | **Export** | `/ebooks/:id/export` | PDF (browser print dialog), EPUB 3 (built client-side) and standalone HTML download. |
-| **Settings** | `/settings` | Profile name, password change and persisted creation/reading preferences. |
+| **Settings** | `/settings` | Profile name, password change, persisted creation/reading preferences, and permanent account deletion with password + `EXCLUIR` confirmation. |
 
 Aliases `/create` and `/library` redirect to `/generate` and `/ebooks`.
 
@@ -275,6 +275,7 @@ Local base: `http://localhost:3000`
 | `DELETE` | `/ebooks/:id` | Bearer | Deletes one of the user's e-books. |
 | `PATCH` | `/users/me` | Bearer | Updates the authenticated user's display name. |
 | `PATCH` | `/users/me/password` | Bearer | Verifies the current password and sets a new one. |
+| `DELETE` | `/users/me` | Bearer + rate limit | Verifies the password and permanently deletes the user's e-books, the account and its session. |
 
 ### Example — generate an e-book
 
@@ -317,8 +318,8 @@ Content-Type: application/json
 |---|---|
 | `AUTH_REQUIRED` / `AUTH_INVALID` | Missing, invalid or expired token. |
 | `INVALID_INPUT` | Required fields missing or out of bounds (`fields` lists invalid inputs). |
-| `INVALID_PASSWORD` | Current password does not match on `PATCH /users/me/password`. |
-| `RATE_LIMITED` | Per-user generation limit reached. |
+| `INVALID_PASSWORD` | Current password does not match on `PATCH /users/me/password` or `DELETE /users/me`. |
+| `RATE_LIMITED` | Per-user generation limit or account deletion attempts limit reached. |
 | `NOT_FOUND` | E-book does not exist or belongs to another user. |
 | `USER_NOT_FOUND` | Authenticated user no longer exists. |
 | `AI_MODEL_UNAVAILABLE` | Model blocked or unavailable at the provider. |
@@ -435,7 +436,7 @@ e-book-gen/
 ### Prerequisites
 
 - **Node.js 20+**
-- **MongoDB** locally (`mongodb://127.0.0.1:27017`) or an Atlas URI
+- **MongoDB** locally (`mongodb://127.0.0.1:27017`) or a MongoDB Atlas cluster (`mongodb+srv://…`)
 - An **OpenRouter** and/or **Google AI Studio** key
 
 ### 1. Backend
@@ -453,6 +454,12 @@ npm start
 ```
 
 API at `http://localhost:3000` · health check at `GET /health`.
+
+**Using MongoDB Atlas:** paste the Atlas connection string into `DBURI` in `backend/.env` and
+keep `DB_NAME=EbookFlow`. Atlas SRV strings usually have no database path, so without
+`DB_NAME` the driver would fall back to the default `test` database. `config/db.js` also sets
+sane timeouts, pings the cluster on boot and redacts the URI from connection errors. Add your
+current IP to the cluster's Network Access list before starting the backend.
 
 ### 2. Frontend
 
@@ -482,7 +489,8 @@ File: `backend/.env` (start from `.env.example`).
 | Variable | Required | Default | Description |
 |---|---|---|---|
 | `PORT` | No | `3000` | API port. |
-| `DBURI` | Yes | `mongodb://127.0.0.1:27017/EbookFlow` | MongoDB URI. |
+| `DBURI` | Yes | `mongodb://127.0.0.1:27017/EbookFlow` | MongoDB URI; accepts local `mongodb://` or Atlas `mongodb+srv://`. |
+| `DB_NAME` | No | `EbookFlow` (or the database path in `DBURI`) | Database name; needed when the Atlas URI has no database path. |
 | `JWT_SECRET` | Yes | — | JWT signing secret. |
 | `JWT_EXPIRES_IN` | No | `7d` | Token expiry. |
 | `AI_PROVIDER` | No | `openrouter` | Primary provider (`openrouter` or `gemini`). |

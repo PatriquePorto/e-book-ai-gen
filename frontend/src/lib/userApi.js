@@ -6,6 +6,7 @@ const ERROR_MESSAGES = {
   AUTH_INVALID: 'Sua sessão expirou. Entre novamente para continuar.',
   INVALID_PASSWORD: 'A senha atual está incorreta.',
   INVALID_INPUT: 'Confira os dados informados e tente novamente.',
+  RATE_LIMITED: 'Muitas tentativas. Aguarde alguns minutos e tente novamente.',
   USER_NOT_FOUND: 'Conta não encontrada. Entre novamente para continuar.',
   SERVER_ERROR: 'Não foi possível salvar agora. Tente novamente.',
 }
@@ -72,5 +73,12 @@ export async function changePassword({ currentPassword, newPassword }) {
   return request('/users/me/password', {
     method: 'PATCH',
     body: JSON.stringify({ currentPassword, newPassword }),
+  })
+}
+
+export async function deleteAccount({ password }) {
+  return request('/users/me', {
+    method: 'DELETE',
+    body: JSON.stringify({ password }),
   })
 }

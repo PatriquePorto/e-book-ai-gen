@@ -12,10 +12,10 @@ React 19 SPA built with Vite 8. The public landing page is TypeScript with GSAP 
 | `src/pages/Landing.tsx` | Public landing page, lazy loaded |
 | `src/pages/Dashboard.jsx`, `MyEbooks.jsx`, `GenerateEbook.jsx` | Dashboard, library with search/filters, 3-step generator wizard |
 | `src/pages/EbookViewer.jsx`, `EbookEditor.jsx`, `EbookExport.jsx` | Reading view, chapter editor with live preview, PDF/EPUB/HTML export |
-| `src/pages/TemplatesGallery.jsx`, `Settings.jsx` | Template gallery with preview dialog; profile, password and preferences |
+| `src/pages/TemplatesGallery.jsx`, `Settings.jsx` | Template gallery with preview dialog; profile, password, preferences and account deletion |
 | `src/components/app/RequireAuth.jsx`, `AppLayout.jsx`, `AppSidebar.jsx` | Auth guard, app shell, desktop sidebar and mobile navigation drawer |
 | `src/components/ebook/**` | `EbookReader`, `EbookCover`, `EbookCard` and shared reading/cover presentation |
-| `src/lib/session.js`, `userApi.js` | Session persistence and profile/password API calls |
+| `src/lib/session.js`, `userApi.js` | Session persistence (`clearSession` on logout/account deletion) and profile/password/account deletion API calls |
 | `src/lib/ebookApi.js`, `ebookDocument.js` | Generation client, error code mapping, chapter parser/sanitizer/serializer |
 | `src/lib/libraryStore.js`, `preferences.js` | Library CRUD (`list`/`get`/`save`/`update`/`delete`) and persisted app preferences |
 | `src/lib/epub.js`, `zip.js`, `download.js` | Client-side EPUB 3 builder, stored ZIP writer, HTML download and print-to-PDF helper |
@@ -54,7 +54,7 @@ React 19 SPA built with Vite 8. The public landing page is TypeScript with GSAP 
 - `src/data/themePalettes.js` is imported by `templates.ts` and `generationOptions.js`. The backend has its own copy in `backend/services/ebookFormat.js`; update both when palettes change.
 - `npm test` runs an explicit list of test files (`validation`, `ebookApi`, `libraryStore`, `preferences`, `userApi`, `epub`, `themePalettes`). Add new test files to the script.
 - `npm run lint` uses oxlint with React hook rules; there is no ESLint config.
-- Session tokens live in `localStorage`. `session.js` handles unavailable storage and expired tokens; `updateSessionUser` emits `ebookflow:user-updated` so the shell refreshes profile info after settings changes.
+- Session tokens live in `localStorage`. `session.js` handles unavailable storage and expired tokens; `updateSessionUser` emits `ebookflow:user-updated` so the shell refreshes profile info after settings changes. Account deletion (`DELETE /users/me` with password + typing `EXCLUIR`) clears the session and local preferences, then returns to `/`.
 - The landing chunk is lazy loaded behind a Suspense fallback. Keep that fallback accessible.
 - Legacy components (`EbookPreviewDialog`, `TextField`, `PasswordField`, `Dialog`) still map through legacy Tailwind aliases (`night`, `mist`, `iris`, `paper`, `pine`, `clay`) that `tailwind.config.js` remaps to Soft Indigo & Sage tokens.
 

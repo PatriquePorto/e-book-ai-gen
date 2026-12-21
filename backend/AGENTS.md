@@ -2,7 +2,7 @@
 
 ## Overview
 
-Express 4 API for E-bookFlow. It handles signup and login in `routes/index.js`, authenticated ebook CRUD and chapter updates in `routes/ebooks.js`, user profile/password updates in `routes/users.js`, and the synchronous AI generation endpoint. It persists users and ebooks in MongoDB through Mongoose and returns JSON for the React SPA.
+Express 4 API for E-bookFlow. It handles signup and login in `routes/index.js`, authenticated ebook CRUD and chapter updates in `routes/ebooks.js`, user profile/password/account deletion in `routes/users.js`, and the synchronous AI generation endpoint. It persists users and ebooks in MongoDB through Mongoose and returns JSON for the React SPA.
 
 ## Key files
 
@@ -11,15 +11,15 @@ Express 4 API for E-bookFlow. It handles signup and login in `routes/index.js`, 
 | `app.js` | App wiring, CORS, JSON body limit (5mb), error handler |
 | `routes/index.js` | Health check, signup, login, `POST /generateEbook` (auth lives here despite the file name) |
 | `routes/ebooks.js` | Authenticated CRUD: list, create, get by id, update title/html, delete, input validation, serialization |
-| `routes/users.js` | Authenticated `PATCH /users/me` (name, 2–80 chars) and `PATCH /users/me/password` (bcrypt verification, new password 8–128), mounted at `/users` |
+| `routes/users.js` | Authenticated `PATCH /users/me` (name, 2–80 chars), `PATCH /users/me/password` (bcrypt verification, new password 8–128) and `DELETE /users/me` (password check, deletes owned e-books + user, rate limited), mounted at `/users` |
 | `middleware/auth.js` | JWT HS256 verification, sets `req.user`, returns `{ success, code, msg }` |
 | `middleware/rateLimit.js` | Per user or IP fixed window limiter in memory, sets `RateLimit-*` headers |
-| `repositories/ebookRepository.js`, `repositories/userRepository.js` | Every ebook query scoped by user id; user lookups/updates for profile and password |
+| `repositories/ebookRepository.js`, `repositories/userRepository.js` | Every ebook query scoped by user id; user lookups/updates and account deletion; `deleteByUser` cascades ebooks when an account is removed |
 | `models/userModel.js`, `models/ebookModel.js` | Mongoose schemas. Password is `select: false` and stripped from JSON |
 | `services/ebookGenerator.js` | Pipeline: outline, introduction, chapters, conclusion |
 | `services/ebookPrompts.js`, `services/ebookFormat.js` | Prompt construction, HTML rendering and themes |
 | `config/ai.js`, `config/aiProvider.js` | Provider config, retries, cooldown, cross provider fallback, error codes |
-| `config/db.js` | MongoDB connection |
+| `config/db.js` | MongoDB connection: local `mongodb://` or Atlas `mongodb+srv://`, resolves `DB_NAME`, timeouts, boot ping, URI redaction |
 | `scripts/initDb.js`, `scripts/checkAi.js` | Database seed and AI config smoke check |
 
 ## Conventions
@@ -27,7 +27,7 @@ Express 4 API for E-bookFlow. It handles signup and login in `routes/index.js`, 
 - CommonJS (`require` and `module.exports`) throughout. `routes/ebooks.js` exports `{ router }`.
 - Routes parse and validate input first, then call services or repositories. Repositories never format HTTP responses.
 - Ebook endpoints require auth and derive the owner from `req.user.id`. List and detail shapes are `{ id, title, prompt, status, createdAt, generatedAt, settings }`; `html` is included only on detail, create and update responses. `PATCH /ebooks/:id` accepts partial `{ title?, html? }` with the same 200-char title and 2 MB HTML limits.
-- User endpoints require auth and never accept a user id from the body. `PATCH /users/me` returns `{ success, user: { id, name, email } }`; `PATCH /users/me/password` returns `{ success, msg }`.
+- User endpoints require auth and never accept a user id from the body. `PATCH /users/me` returns `{ success, user: { id, name, email } }`; `PATCH /users/me/password` and `DELETE /users/me` return `{ success, msg }`. `DELETE /users/me` requires `{ password }`, removes all e-books owned by the user before deleting the account, and is limited to 10 attempts per 15 minutes per user.
 - Auth failures use explicit codes (`AUTH_REQUIRED`, `AUTH_INVALID`, `AUTH_NOT_CONFIGURED`). Generation failures use `AI_*` codes plus `INVALID_INPUT`, `RATE_LIMITED`, and `ABORTED`. Profile/password endpoints use `INVALID_INPUT` (with `fields`), `INVALID_PASSWORD`, and `USER_NOT_FOUND`.
 - The generation handler aborts work when the client disconnects (`res.on('close')` plus `AbortController`).
 - Tests use `node:test` and `node:assert/strict` in files next to the module under test. Add a test file beside new logic.

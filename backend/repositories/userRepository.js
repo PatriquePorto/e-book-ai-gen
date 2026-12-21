@@ -25,6 +25,10 @@ function createUserRepository({ model = User } = {}) {
         )
         .lean()
     },
+
+    deleteById(userId) {
+      return model.findByIdAndDelete(userId)
+    },
   }
 }
 

@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import { afterEach, beforeEach, describe, it } from 'node:test'
-import { changePassword, updateProfile, UserApiError } from './userApi.js'
+import { changePassword, deleteAccount, updateProfile, UserApiError } from './userApi.js'
 
 const originalFetch = globalThis.fetch
 
@@ -143,5 +143,53 @@ describe('changePassword', () => {
       return true
     })
     assert.equal(called, false)
+  })
+})
+
+describe('deleteAccount', () => {
+  it('sends the password to DELETE /users/me', async () => {
+    let request
+
+    globalThis.fetch = async (url, options) => {
+      request = { url, options }
+      return jsonResponse({ success: true, msg: 'Account deleted successfully.' })
+    }
+
+    const result = await deleteAccount({ password: 'my-secret-1' })
+
+    assert.match(request.url, /\/users\/me$/)
+    assert.equal(request.options.method, 'DELETE')
+    assert.equal(request.options.headers.Authorization, 'Bearer test-token')
+    assert.equal(request.options.headers['Content-Type'], 'application/json')
+    assert.deepEqual(JSON.parse(request.options.body), { password: 'my-secret-1' })
+    assert.equal(result.success, true)
+  })
+
+  it('maps an incorrect password', async () => {
+    globalThis.fetch = async () =>
+      jsonResponse(
+        { success: false, code: 'INVALID_PASSWORD', msg: 'Password is incorrect.' },
+        400,
+      )
+
+    await assert.rejects(() => deleteAccount({ password: 'wrong' }), (error) => {
+      assert.equal(error.code, 'INVALID_PASSWORD')
+      assert.match(error.message, /senha atual está incorreta/i)
+      return true
+    })
+  })
+
+  it('explains rate limiting in PT-BR', async () => {
+    globalThis.fetch = async () =>
+      jsonResponse(
+        { success: false, code: 'RATE_LIMITED', msg: 'Too many attempts.' },
+        429,
+      )
+
+    await assert.rejects(() => deleteAccount({ password: 'my-secret-1' }), (error) => {
+      assert.equal(error.code, 'RATE_LIMITED')
+      assert.match(error.message, /muitas tentativas/i)
+      return true
+    })
   })
 })

@@ -38,6 +38,10 @@ function createFakeModel() {
       calls.push({ op: 'findOneAndDelete', filter })
       return null
     },
+    async deleteMany(filter) {
+      calls.push({ op: 'deleteMany', filter })
+      return { deletedCount: 2 }
+    },
   }
 }
 
@@ -123,5 +127,17 @@ describe('createEbookRepository', () => {
     assert.deepEqual(model.calls, [
       { op: 'findOneAndDelete', filter: { _id: EBOOK_ID, user: USER_ID } },
     ])
+  })
+
+  it('deletes every e-book owned by a user when the account is removed', async () => {
+    const model = createFakeModel()
+    const repository = createEbookRepository({ model })
+
+    const result = await repository.deleteByUser(USER_ID)
+
+    assert.deepEqual(model.calls, [
+      { op: 'deleteMany', filter: { user: USER_ID } },
+    ])
+    assert.equal(result.deletedCount, 2)
   })
 })

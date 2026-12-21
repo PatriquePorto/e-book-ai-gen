@@ -10,6 +10,7 @@ const state = {
   calls: [],
   user: null,
   passwordRecord: null,
+  ebookCalls: [],
 }
 
 const repository = {
@@ -29,6 +30,17 @@ const repository = {
     state.calls.push({ op: 'updatePassword', userId, password })
     return state.user
   },
+  async deleteById(userId) {
+    state.calls.push({ op: 'deleteById', userId })
+    return state.user
+  },
+}
+
+const ebooksRepository = {
+  async deleteByUser(userId) {
+    state.ebookCalls.push({ op: 'deleteByUser', userId })
+    return { deletedCount: 2 }
+  },
 }
 
 const authenticate = (req, _res, next) => {
@@ -38,7 +50,7 @@ const authenticate = (req, _res, next) => {
 
 const app = express()
 app.use(express.json())
-app.use('/users', createUsersRouter({ repository, authenticate }))
+app.use('/users', createUsersRouter({ repository, ebooksRepository, authenticate }))
 
 let server
 let baseUrl
@@ -56,6 +68,7 @@ after(() => new Promise((resolve) => server.close(resolve)))
 
 beforeEach(() => {
   state.calls = []
+  state.ebookCalls = []
   state.user = { _id: USER_ID, name: 'Ana Lima', email: 'ana@example.com' }
   state.passwordRecord = {
     _id: USER_ID,
@@ -167,5 +180,67 @@ describe('PATCH /users/me/password', () => {
     assert.equal(body.code, 'INVALID_INPUT')
     assert.deepEqual(body.fields, ['newPassword'])
     assert.equal(state.calls.length, 0)
+  })
+})
+
+describe('DELETE /users/me', () => {
+  it('deletes the owned e-books and the account after verifying the password', async () => {
+    const { response, body } = await request('/users/me', {
+      method: 'DELETE',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ password: 'old-password' }),
+    })
+
+    assert.equal(response.status, 200)
+    assert.equal(body.success, true)
+    assert.deepEqual(state.ebookCalls, [{ op: 'deleteByUser', userId: USER_ID }])
+    assert.deepEqual(state.calls, [
+      { op: 'findPasswordById', userId: USER_ID },
+      { op: 'deleteById', userId: USER_ID },
+    ])
+  })
+
+  it('rejects a wrong password without deleting anything', async () => {
+    const { response, body } = await request('/users/me', {
+      method: 'DELETE',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ password: 'wrong-password' }),
+    })
+
+    assert.equal(response.status, 400)
+    assert.equal(body.code, 'INVALID_PASSWORD')
+    assert.equal(state.ebookCalls.length, 0)
+    assert.equal(
+      state.calls.some((call) => call.op === 'deleteById'),
+      false,
+    )
+  })
+
+  it('requires a password', async () => {
+    const { response, body } = await request('/users/me', {
+      method: 'DELETE',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({}),
+    })
+
+    assert.equal(response.status, 400)
+    assert.equal(body.code, 'INVALID_INPUT')
+    assert.deepEqual(body.fields, ['password'])
+    assert.equal(state.calls.length, 0)
+    assert.equal(state.ebookCalls.length, 0)
+  })
+
+  it('returns 404 when the user no longer exists', async () => {
+    state.passwordRecord = null
+
+    const { response, body } = await request('/users/me', {
+      method: 'DELETE',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ password: 'old-password' }),
+    })
+
+    assert.equal(response.status, 404)
+    assert.equal(body.code, 'USER_NOT_FOUND')
+    assert.equal(state.ebookCalls.length, 0)
   })
 })
