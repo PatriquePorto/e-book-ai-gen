@@ -16,7 +16,7 @@
     <img alt="JWT HS256" src="https://img.shields.io/badge/Auth-JWT_HS256-000000?logo=jsonwebtokens&logoColor=white" />
     <img alt="OpenRouter" src="https://img.shields.io/badge/AI-OpenRouter-8B5CF6" />
     <img alt="Gemini fallback" src="https://img.shields.io/badge/Fallback-Gemini-4285F4?logo=google&logoColor=white" />
-    <img alt="168 tests" src="https://img.shields.io/badge/Tests-168_passing-2C5247" />
+    <img alt="188 tests" src="https://img.shields.io/badge/Tests-188_passing-2C5247" />
   </p>
 
   <a href="#overview">Overview</a> · <a href="#interface">Interface</a> · <a href="#features">Features</a> · <a href="#tech-stack">Tech stack</a> · <a href="#architecture">Architecture</a> · <a href="#api">API</a> · <a href="#getting-started">Getting started</a>
@@ -85,7 +85,7 @@ Aliases `/create` and `/library` redirect to `/generate` and `/ebooks`.
 | **Resilient AI** | Cascading fallback across models and providers, cooldown for exhausted quotas, timeouts, retries and error codes translated into user-facing messages. |
 | **Secure by default** | bcrypt passwords, HS256 JWT, protected routes, every query filtered by `req.user.id`, input validation and AI-generated HTML sanitized to an editorial allowlist before reading, editing or exporting. |
 | **Product design** | Soft Indigo & Sage identity (Manrope, Inter, Literata, Instrument Serif), responsive sidebar shell, dashboard, 3-step generator wizard, library, templates gallery, reader, chapter editor, export and settings. |
-| **Testable engineering** | 168 automated tests, dependency injection in middleware, routes and the AI provider, plus unit tests for EPUB/ZIP building, preferences and user APIs. |
+| **Testable engineering** | 188 automated tests, dependency injection in middleware, routes and the AI provider, plus unit tests for EPUB/ZIP building, preferences and user APIs. |
 
 ---
 
@@ -146,10 +146,10 @@ Aliases `/create` and `/library` redirect to `/generate` and `/ebooks`.
 |---|---|---|
 | **OpenRouter** | Primary provider through an OpenAI-compatible endpoint. | Access to free models through a single interface. |
 | **Google Gemini** | Cross-provider fallback through an OpenAI-compatible endpoint. | Continuity when the OpenRouter free quota runs out. |
-| **`stealth/tinsel-alpha`** | Default model for long HTML chapters. | Best speed/quality tradeoff measured in the project. |
-| **Nemotron Ultra + Gemini Flash-Lite** | Model and provider fallbacks. | Graceful degradation instead of errors. |
-| **`node:test`** | 106 backend tests. | Native, fast tests without an extra framework. |
-| **Frontend tests** | 62 tests for validation, API clients, library store, preferences, user profile/password, EPUB/ZIP and palettes. | UI and error contracts covered. |
+| **`nvidia/nemotron-3.5-super-vl:free`** | Default free model for long HTML chapters. | Fast, free and reasoning-capable; produces complete chapters without cost. |
+| **Nemotron Lightning + Gemini Flash-Lite** | Model and provider fallbacks. | Graceful degradation instead of errors. |
+| **`node:test`** | 123 backend tests. | Native, fast tests without an extra framework. |
+| **Frontend tests** | 65 tests for validation, API clients, library store, preferences, user profile/password/account deletion, EPUB/ZIP and palettes. | UI and error contracts covered. |
 
 ---
 
@@ -177,8 +177,8 @@ flowchart LR
   end
 
   Client -->|"HTTPS · Bearer token"| API
-  Provider --> OR["OpenRouter · tinsel-alpha"]
-  Provider -.->|"fallback"| NM["Nemotron Ultra"]
+  Provider --> OR["OpenRouter · nemotron-3.5-super-vl"]
+  Provider -.->|"fallback"| NM["Nemotron 3.5 Lightning"]
   Provider -.->|"fallback"| GM["Gemini 3.8 Flash"]
   GM -.->|"fallback"| GL["Gemini 3.5 Flash-Lite"]
   Repo --> DB[("MongoDB")]
@@ -215,8 +215,8 @@ flowchart LR
 
 | Level | Provider | Model | Role |
 |---|---|---|---|
-| 1 | OpenRouter | `stealth/tinsel-alpha` | Primary: fast and free for long chapters. |
-| 2 | OpenRouter | `nvidia/nemotron-3-ultra-550b-a55b:free` | Same provider, when the primary fails or truncates. |
+| 1 | OpenRouter | `nvidia/nemotron-3.5-super-vl:free` | Primary: free, reasoning-capable and fast for long chapters. |
+| 2 | OpenRouter | `nvidia/nemotron-3.5-lightning:free` | Same provider, when the primary fails or truncates. |
 | 3 | Google Gemini | `gemini-3.8-flash` | Provider switch when OpenRouter does not respond. |
 | 4 | Google Gemini | `gemini-3.5-flash-lite` | Larger quota when 3.8 Flash is exhausted. |
 
@@ -436,7 +436,7 @@ e-book-gen/
 ### Prerequisites
 
 - **Node.js 20+**
-- **MongoDB** locally (`mongodb://127.0.0.1:27017`) or a MongoDB Atlas cluster (`mongodb+srv://…`)
+- A **MongoDB Atlas** cluster (`mongodb+srv://…`) — local MongoDB is intentionally not supported
 - An **OpenRouter** and/or **Google AI Studio** key
 
 ### 1. Backend
@@ -447,7 +447,8 @@ cd e-book-gen/backend
 
 npm install
 cp .env.example .env
-# edit .env with JWT_SECRET, DBURI and the AI keys
+chmod 600 .env
+# edit .env with JWT_SECRET, the Atlas DBURI, DB_NAME and the AI keys
 
 npm run db:init
 npm start
@@ -455,11 +456,22 @@ npm start
 
 API at `http://localhost:3000` · health check at `GET /health`.
 
-**Using MongoDB Atlas:** paste the Atlas connection string into `DBURI` in `backend/.env` and
-keep `DB_NAME=EbookFlow`. Atlas SRV strings usually have no database path, so without
-`DB_NAME` the driver would fall back to the default `test` database. `config/db.js` also sets
-sane timeouts, pings the cluster on boot and redacts the URI from connection errors. Add your
-current IP to the cluster's Network Access list before starting the backend.
+**Secure MongoDB Atlas setup (cloud only):**
+
+1. In Atlas → **Database Access**, create a dedicated application user with the
+   **Read and write to database** role on `EbookFlow` only. Do not use an
+   `atlasAdmin`/`readWriteAnyDatabase` user for the API.
+2. In Atlas → **Network Access**, allow only your current IP (avoid `0.0.0.0/0` in
+   production).
+3. Paste the driver connection string into `DBURI` in `backend/.env` and keep
+   `DB_NAME=EbookFlow`. Atlas SRV strings usually have no database path, so without
+   `DB_NAME` the driver would fall back to the default `test` database.
+4. Keep `backend/.env` private (`chmod 600`) and never commit it.
+
+`config/db.js` accepts **only** `mongodb+srv://` URIs on `*.mongodb.net` with credentials,
+forces TLS, `retryWrites` and `w=majority`, rejects insecure TLS flags, pings the cluster on
+boot and redacts the URI from connection errors. Missing or local URIs fail fast; there is no
+local fallback.
 
 ### 2. Frontend
 
@@ -489,16 +501,16 @@ File: `backend/.env` (start from `.env.example`).
 | Variable | Required | Default | Description |
 |---|---|---|---|
 | `PORT` | No | `3000` | API port. |
-| `DBURI` | Yes | `mongodb://127.0.0.1:27017/EbookFlow` | MongoDB URI; accepts local `mongodb://` or Atlas `mongodb+srv://`. |
+| `DBURI` | Yes | — | MongoDB Atlas `mongodb+srv://` URI with database user credentials. Local `mongodb://` URIs are rejected. |
 | `DB_NAME` | No | `EbookFlow` (or the database path in `DBURI`) | Database name; needed when the Atlas URI has no database path. |
 | `JWT_SECRET` | Yes | — | JWT signing secret. |
 | `JWT_EXPIRES_IN` | No | `7d` | Token expiry. |
 | `AI_PROVIDER` | No | `openrouter` | Primary provider (`openrouter` or `gemini`). |
 | `OPEN_ROUTER_API_KEY` | Yes* | — | OpenRouter key. |
 | `OPEN_ROUTER_BASE_URL` | No | `https://openrouter.ai/api/v1` | OpenAI-compatible endpoint. |
-| `OPEN_ROUTER_MODEL` | No | `stealth/tinsel-alpha` | Primary model. |
-| `OPEN_ROUTER_FALLBACK_MODELS` | No | `nvidia/nemotron-3-ultra-550b-a55b:free` | Same-provider fallbacks (comma-separated). |
-| `OPEN_ROUTER_REASONING_EFFORT` | No | `low` | `low`, `medium` or `high`. |
+| `OPEN_ROUTER_MODEL` | No | `nvidia/nemotron-3.5-super-vl:free` | Primary model. |
+| `OPEN_ROUTER_FALLBACK_MODELS` | No | `nvidia/nemotron-3.5-lightning:free` | Same-provider fallbacks (comma-separated). |
+| `OPEN_ROUTER_REASONING_EFFORT` | No | `none` | `none`, `low`, `medium` or `high`. |
 | `AI_FALLBACK_PROVIDER` | No | `gemini` | Provider used when the primary fails. |
 | `GEMINI_API_KEY` | Yes* | — | Google AI Studio key. |
 | `GEMINI_MODEL` | No | `gemini-3.8-flash` | Primary Gemini model. |
@@ -521,7 +533,7 @@ File: `backend/.env` (start from `.env.example`).
 |---|---|
 | `npm start` | Starts the API with the Express bootstrap. |
 | `npm run db:init` | Creates collections and syncs indexes. |
-| `npm test` | Runs the 106 tests with `node:test`. |
+| `npm test` | Runs the 123 tests with `node:test`. |
 | `npm run ai:check` | Diagnoses provider, key, fallbacks and real connectivity. |
 
 ### Frontend
@@ -531,7 +543,7 @@ File: `backend/.env` (start from `.env.example`).
 | `npm run dev` | Dev server with HMR. |
 | `npm run build` | Production build. |
 | `npm run preview` | Serves the build locally. |
-| `npm test` | Runs the 62 lib, export and validation tests. |
+| `npm test` | Runs the 65 lib, export and validation tests. |
 | `npm run lint` | Oxlint across the project. |
 | `npm run typecheck` | `tsc --noEmit` with `strict`. |
 
@@ -541,9 +553,9 @@ File: `backend/.env` (start from `.env.example`).
 
 | Layer | Tests | Behavior covered |
 |---|---:|---|
-| Backend | 106 | Auth, rate limit, repository, e-book routes and update, user profile/password, generation, prompts, outline parser, provider, fallback, cooldown, timeouts and HTTP errors. |
-| Frontend | 62 | Form validation, generation client, error translation, library store, preferences, user profile/password, EPUB/ZIP building, palettes and session. |
-| **Total** | **168** | All passing. |
+| Backend | 123 | Auth, rate limit, repository, e-book routes and update, user profile/password/account deletion, Atlas-only DB config, generation, prompts, outline parser, provider, fallback, cooldown, timeouts and HTTP errors. |
+| Frontend | 65 | Form validation, generation client, error translation, library store, preferences, user profile/password/account deletion, EPUB/ZIP building, palettes and session. |
+| **Total** | **188** | All passing. |
 
 ```bash
 # backend

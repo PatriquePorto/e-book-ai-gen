@@ -19,7 +19,7 @@ Express 4 API for E-bookFlow. It handles signup and login in `routes/index.js`, 
 | `services/ebookGenerator.js` | Pipeline: outline, introduction, chapters, conclusion |
 | `services/ebookPrompts.js`, `services/ebookFormat.js` | Prompt construction, HTML rendering and themes |
 | `config/ai.js`, `config/aiProvider.js` | Provider config, retries, cooldown, cross provider fallback, error codes |
-| `config/db.js` | MongoDB connection: local `mongodb://` or Atlas `mongodb+srv://`, resolves `DB_NAME`, timeouts, boot ping, URI redaction |
+| `config/db.js` | Atlas-only MongoDB connection: requires `mongodb+srv://` with credentials on `*.mongodb.net`, rejects local URIs and insecure TLS flags, resolves `DB_NAME`, forces TLS/retryWrites/majority, boot ping and URI redaction |
 | `scripts/initDb.js`, `scripts/checkAi.js` | Database seed and AI config smoke check |
 
 ## Conventions

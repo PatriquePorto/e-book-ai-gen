@@ -55,7 +55,7 @@ apresentável**:
 
 | Métrica | Valor |
 |---|---|
-| Testes automatizados | **168** (106 backend + 62 frontend) |
+| Testes automatizados | **188** (123 backend + 65 frontend) |
 | Telas autenticadas | **8** (Dashboard, Criador, Biblioteca, Templates, Leitor, Editor, Exportação, Configurações) |
 | Identidade visual | **Soft Indigo & Sage** |
 | Modelos de tema | **8** + 4 aliases legados |
@@ -130,8 +130,8 @@ briefing, o tom, o tema, o idioma e o número de capítulos; a aplicação cuida
 
 - **OpenRouter** como provedor principal, via endpoint compatível com OpenAI.
 - **Google Gemini** como fallback entre provedores, também via camada compatível com OpenAI.
-- Modelo principal: `stealth/tinsel-alpha` (rápido e gratuito para capítulos longos).
-- Fallbacks: `nvidia/nemotron-3-ultra-550b-a55b:free` → `gemini-3.8-flash` →
+- Modelo principal: `nvidia/nemotron-3.5-super-vl:free` (gratuito, com raciocínio, para capítulos longos).
+- Fallbacks: `nvidia/nemotron-3.5-lightning:free` → `gemini-3.8-flash` →
   `gemini-3.5-flash-lite`.
 
 ---
@@ -147,9 +147,10 @@ explicar **por que** o código está organizado assim.
   `views/*.ejs`, `routes/users.js` e `public/`.
 - **Frontend**: aplicação Vite + React, inicialmente com páginas de autenticação e uma
   área logada simples.
-- **Banco**: MongoDB local (`mongodb://127.0.0.1:27017/EbookFlow`) em desenvolvimento e
-  MongoDB Atlas (`mongodb+srv://…`) em nuvem, via `DBURI` + `DB_NAME`. `config/db.js` aceita
-  os dois formatos, aplica timeouts de conexão, faz `ping` no boot e redige a URI em erros.
+- **Banco**: MongoDB Atlas (`mongodb+srv://…`) exclusivamente, via `DBURI` + `DB_NAME`.
+  `config/db.js` só aceita Atlas (`*.mongodb.net`) com credenciais, exige TLS/`retryWrites`/
+  `w=majority`, rejeita flags TLS inseguras e URIs locais `mongodb://`, faz `ping` no boot e
+  redige a URI em erros.
 
 ### Linha do tempo (commits reais)
 
@@ -186,7 +187,7 @@ explicar **por que** o código está organizado assim.
 - 8 temas no seletor; 4 IDs antigos continuam renderizando por compatibilidade.
 - Identidade **Soft Indigo & Sage** aplicada à landing, autenticação, shell e todas as telas
   do produto, com tokens centralizados em `frontend/tailwind.config.js` e `src/index.css`.
-- 168 testes passando; lint, typecheck e build limpos.
+- 188 testes passando; lint, typecheck e build limpos.
 
 ---
 
@@ -585,8 +586,8 @@ Ordem de alvos:
 
 | Nível | Provedor | Modelo | Papel |
 |---:|---|---|---|
-| 1 | OpenRouter | `stealth/tinsel-alpha` | principal |
-| 2 | OpenRouter | `nvidia/nemotron-3-ultra-550b-a55b:free` | mesmo provedor |
+| 1 | OpenRouter | `nvidia/nemotron-3.5-super-vl:free` | principal |
+| 2 | OpenRouter | `nvidia/nemotron-3.5-lightning:free` | mesmo provedor |
 | 3 | Gemini | `gemini-3.8-flash` | troca de provedor |
 | 4 | Gemini | `gemini-3.5-flash-lite` | cota maior |
 
@@ -844,6 +845,11 @@ dotenv → morgan → express.json (5 MB) → urlencoded → cookieParser → st
 - HTML gerado é tratado como não confiável: sanitização por allowlist editorial antes de
   leitura/edição/EPUB; o diálogo legado mantém iframe sandbox.
 - Chaves de IA ficam apenas no backend, via `.env` (gitignored).
+- Conexão de banco somente com MongoDB Atlas: `config/db.js` rejeita `mongodb://` local,
+  hosts fora de `*.mongodb.net`, URI sem credenciais e flags de TLS inseguras; força TLS,
+  `retryWrites` e `w=majority`, e redige a URI em mensagens de erro. `backend/.env` fica com
+  permissão `600` e fora do git; o usuário de banco da aplicação deve ter apenas `readWrite`
+  no banco `EbookFlow`.
 
 ### Logs e diagnóstico
 
@@ -903,7 +909,7 @@ dotenv → morgan → express.json (5 MB) → urlencoded → cookieParser → st
 | `frontend/lib/epub.test.js` | CRC32, estrutura ZIP, EPUB 3 (OPF/nav/capítulos) e nome do arquivo |
 | `frontend/data/themePalettes.test.js` | paridade dos 8 temas entre landing e gerador |
 
-O total é **119 testes no backend + 65 no frontend = 184**. Um fluxo E2E com Playwright
+O total é **123 testes no backend + 65 no frontend = 188**. Um fluxo E2E com Playwright
 (landing, redirect protegido, login, templates, wizard, biblioteca, leitor, editor com
 persistência, exportação HTML/EPUB, configurações e mobile 390 px) foi executado localmente
 contra backend + Vite + MongoDB reais.
@@ -975,7 +981,7 @@ do produto**.
    reduz mapeamento e código.
 
 6. **Operação simples para o escopo.**
-   MongoDB local + Atlas gratuito; `db:init` cria coleções e sincroniza índices. Para um
+   MongoDB Atlas gratuito; `db:init` cria coleções e sincroniza índices. Para um
    projeto de portfólio, o custo operacional é baixo.
 
 7. **Atomicidade suficiente.**
@@ -1147,7 +1153,7 @@ Essa resposta mostra domínio do trade-off, não apego a tecnologia.
 > com capa e sumário. O diferencial é a resiliência: fallback entre modelos e provedores,
 > cooldown de cota, cancelamento de ponta a ponta e isolamento por usuário. No frontend,
 > React 19 com React Router, Tailwind e animações; no backend, Express, MongoDB, JWT e uma
-> camada de IA testável com injeção de dependências. São 168 testes automatizados."
+> camada de IA testável com injeção de dependências. São 188 testes automatizados."
 
 ### Walkthrough de 3 minutos
 
@@ -1156,7 +1162,7 @@ Essa resposta mostra domínio do trade-off, não apego a tecnologia.
 2. **Geração** — outline → introdução → capítulos → conclusão → HTML; N+3 chamadas.
 3. **Resiliência** — retries, fallback same-provider, fallback cross-provider, cooldown.
 4. **Segurança** — bcrypt, JWT, queries por usuário, rate limit, sanitização/sandbox.
-5. **Qualidade** — DI nos testes, 168 testes, lint/typecheck/build, fluxo E2E manual.
+5. **Qualidade** — DI nos testes, 188 testes, lint/typecheck/build, fluxo E2E manual.
 6. **Trade-offs** — Mongo vs Postgres, geração sequencial, HTML final vs estruturado.
 
 ### Perguntas prováveis (com respostas curtas)
@@ -1292,8 +1298,9 @@ de orquestração (outline/capítulos) e validar cada etapa antes de seguir.
 
 Para rodar e mostrar o projeto:
 
-1. Banco: MongoDB Atlas configurado em `backend/.env` (`DBURI` + `DB_NAME=EbookFlow`) ou
-   MongoDB local (`127.0.0.1:27017`) como fallback.
+1. Atlas: `backend/.env` com `DBURI` do MongoDB Atlas (`mongodb+srv://…`) e
+   `DB_NAME=EbookFlow`. O backend não possui fallback local; use um usuário de aplicação
+   com papel `readWrite` apenas no banco `EbookFlow`.
 2. `cd backend && npm install && npm run db:init && npm start`.
 3. `cd frontend && npm install && npm run dev`.
 4. Abrir `http://localhost:5173` → landing.

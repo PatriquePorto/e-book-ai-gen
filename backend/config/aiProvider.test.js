@@ -11,15 +11,25 @@ describe('resolveAiConfig', () => {
 
     assert.equal(config.provider, 'openrouter')
     assert.equal(config.baseUrl, 'https://openrouter.ai/api/v1')
-    assert.equal(config.model, 'stealth/tinsel-alpha')
+    assert.equal(config.model, 'nvidia/nemotron-3.5-super-vl:free')
     assert.deepEqual(config.fallbackModels, [
-      'nvidia/nemotron-3-ultra-550b-a55b:free',
+      'nvidia/nemotron-3.5-lightning:free',
     ])
     assert.equal(config.apiKey, '')
     assert.equal(config.apiKeyEnv, 'OPEN_ROUTER_API_KEY')
-    assert.equal(config.reasoningEffort, 'low')
+    assert.equal(config.reasoningEffort, 'none')
     assert.equal(config.isOpenRouter, true)
     assert.equal(config.fallbackProvider, '')
+  })
+
+  it('omits the "none" reasoning effort for Gemini', () => {
+    const config = resolveAiConfig({
+      AI_PROVIDER: 'gemini',
+      GEMINI_API_KEY: 'gemini-key',
+      GEMINI_REASONING_EFFORT: 'none',
+    })
+
+    assert.equal(config.reasoningEffort, '')
   })
 
   it('reads the Gemini API key and thinking level', () => {

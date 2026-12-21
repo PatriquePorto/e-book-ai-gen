@@ -18,10 +18,13 @@ const PROVIDERS = {
     // Fastest free model measured for full HTML chapters (~25-50s) with zero
     // cost. Its upstream occasionally caps output near 4k tokens, so chapters
     // get a generous budget and the fallback covers any truncation.
-    model: 'stealth/tinsel-alpha',
+    // Free reasoning models can spend more tokens thinking than writing. The
+    // "none" effort keeps chapters inside the output budget and fast; the
+    // fallback covers any model whose provider ignores this setting.
+    model: 'nvidia/nemotron-3.5-super-vl:free',
     apiKeyEnv: 'OPEN_ROUTER_API_KEY',
-    reasoningEffort: 'low',
-    fallbackModels: ['nvidia/nemotron-3-ultra-550b-a55b:free'],
+    reasoningEffort: 'none',
+    fallbackModels: ['nvidia/nemotron-3.5-lightning:free'],
   },
   freeai: {
     baseUrl: 'https://www.freeai.com/api/v1',
@@ -90,7 +93,12 @@ function normalizeReasoningEffort(value) {
     .trim()
     .toLowerCase()
 
-  if (normalized === 'low' || normalized === 'medium' || normalized === 'high') {
+  if (
+    normalized === 'none' ||
+    normalized === 'low' ||
+    normalized === 'medium' ||
+    normalized === 'high'
+  ) {
     return normalized
   }
 
@@ -215,7 +223,7 @@ function resolveAiConfig(env = process.env, overrides = {}) {
     : firstEnv(env, ['AI_REASONING', 'OPEN_ROUTER_REASONING']).toLowerCase() ===
       'true'
 
-  const reasoningEffort = hasOverride(overrides, 'reasoningEffort')
+  const rawReasoningEffort = hasOverride(overrides, 'reasoningEffort')
     ? normalizeReasoningEffort(overrides.reasoningEffort)
     : normalizeReasoningEffort(
         firstEnv(env, [
@@ -225,6 +233,11 @@ function resolveAiConfig(env = process.env, overrides = {}) {
           'AI_REASONING_EFFORT',
         ]) || preset.reasoningEffort,
       )
+  // Gemini rejects the "none" effort; omitting it uses the provider default.
+  const reasoningEffort =
+    provider === 'gemini' && rawReasoningEffort === 'none'
+      ? ''
+      : rawReasoningEffort
 
   const fallbackModels = resolveFallbackModels(
     env,
