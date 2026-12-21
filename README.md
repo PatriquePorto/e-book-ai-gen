@@ -524,6 +524,8 @@ The app is available at `http://<server-ip>/` (change the public port with `WEB_
 
 For production on a VPS, put a TLS reverse proxy (Caddy, Traefik or another Nginx) in front of port `80` (or bind Compose to `127.0.0.1` and proxy to it), and restrict the Atlas Network Access list to the server's IP.
 
+> **Troubleshooting:** start both containers together with `docker compose up -d --build` from the repository root. If `web` logs `host not found in upstream "api"`, check `docker compose ps -a` and `docker compose logs api`: the API container must be running on the same Compose network (a missing/invalid `backend/.env` or an Atlas connection failure makes it exit). Nginx resolves `api` at request time through Docker's DNS, so it no longer crashes when the API container restarts.
+
 ### 5. Vercel (two projects)
 
 Vercel does not build or run `Dockerfile` deployments. Deploy the API and the SPA as two Vercel projects connected to the same repository:
