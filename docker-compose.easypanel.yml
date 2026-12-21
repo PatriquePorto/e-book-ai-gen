@@ -1,0 +1,29 @@
+# Compose stack for Easypanel's "Compose" service type.
+#
+# Easypanel writes the Environment tab values to .env at the repository root
+# when "Create .env file" is enabled, and Traefik handles public ports/HTTPS.
+# Add a domain in Easypanel pointing to internal service "web" on port 80.
+services:
+  api:
+    build:
+      context: .
+      target: backend
+    restart: unless-stopped
+    env_file:
+      - .env
+    environment:
+      NODE_ENV: production
+      PORT: 3000
+    expose:
+      - "3000"
+
+  web:
+    build:
+      context: .
+      target: frontend
+      args:
+        VITE_API_BASE_URL: /api
+    restart: unless-stopped
+    depends_on:
+      api:
+        condition: service_healthy

@@ -524,7 +524,17 @@ The app is available at `http://<server-ip>/` (change the public port with `WEB_
 
 For production on a VPS, put a TLS reverse proxy (Caddy, Traefik or another Nginx) in front of port `80` (or bind Compose to `127.0.0.1` and proxy to it), and restrict the Atlas Network Access list to the server's IP.
 
-> **Troubleshooting:** start both containers together with `docker compose up -d --build` from the repository root. If `web` logs `host not found in upstream "api"`, check `docker compose ps -a` and `docker compose logs api`: the API container must be running on the same Compose network (a missing/invalid `backend/.env` or an Atlas connection failure makes it exit). Nginx resolves `api` at request time through Docker's DNS, so it no longer crashes when the API container restarts.
+> **Troubleshooting:** start both containers together with `docker compose up -d --build` from the repository root. If `web` logs `host not found in upstream "api"` or `api could not be resolved`, check `docker compose ps -a` and `docker compose logs api`: the API container must be running on the same Compose network (a missing/invalid `backend/.env` or an Atlas connection failure makes it exit). Nginx resolves `api` at request time through Docker's DNS, so it no longer crashes when the API container restarts.
+
+#### Easypanel
+
+Do not deploy this repository as an Easypanel **App**: the Dockerfile's default final stage is the Nginx frontend only, so the Express API is never started and `/api/*` returns `502`. Use an Easypanel **Compose** service instead:
+
+1. Create a service of type **Compose** in the project, using the Git source for this repository with build path `/` and file `docker-compose.easypanel.yml`.
+2. In **Environment**, paste the backend variables from `backend/.env.example` (`JWT_SECRET`, `DBURI`, `DB_NAME`, AI keys, etc.) with real values and enable **Create .env file**. The file is written to the repository root and injected into the `api` container; it is not baked into the images.
+3. Deploy, then add a domain in the Compose service pointing to internal service **`web`** on port **`80`** with HTTPS enabled.
+4. Remove the domain from (or stop) the old App service so only the Compose `web` container receives traffic.
+5. Test `https://<domain>/api/health`; it should return `database: "connected"`.
 
 ### 5. Vercel (two projects)
 
