@@ -30,8 +30,12 @@ services:
       api:
         condition: service_healthy
     networks:
-      - default
-      - easypanel
+      default: {}
+      easypanel:
+        # Easypanel's Traefik routes Compose domains to
+        # <project>_<compose-service>_<internal-service> on the easypanel network.
+        aliases:
+          - ebook_compose_web
 
 networks:
   # Easypanel attaches its Traefik proxy to this external network. The web
