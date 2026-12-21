@@ -23,6 +23,12 @@ const PROVIDERS = {
     reasoningEffort: 'low',
     fallbackModels: ['nvidia/nemotron-3-ultra-550b-a55b:free'],
   },
+  freeai: {
+    baseUrl: 'https://www.freeai.com/api/v1',
+    model: ['auto/coding:free'],
+    apiKeyEnv: 'FREEAI_API_KEY',
+    reasoningEffort: 'low',
+  }
 }
 
 function isFilled(value) {
