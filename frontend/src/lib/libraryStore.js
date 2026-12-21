@@ -14,6 +14,8 @@ const ERROR_MESSAGES = {
   NOT_FOUND: 'Este e-book não foi encontrado.',
   INVALID_INPUT: 'Os dados do e-book são inválidos.',
   RATE_LIMITED: 'Muitas solicitações. Tente novamente em alguns minutos.',
+  DATABASE_UNAVAILABLE:
+    'Não foi possível acessar sua biblioteca agora. O serviço está temporariamente indisponível.',
   SERVER_ERROR: 'Não foi possível acessar sua biblioteca. Tente novamente.',
 }
 

@@ -8,6 +8,8 @@ const ERROR_MESSAGES = {
   INVALID_INPUT: 'Confira os dados informados e tente novamente.',
   RATE_LIMITED: 'Muitas tentativas. Aguarde alguns minutos e tente novamente.',
   USER_NOT_FOUND: 'Conta não encontrada. Entre novamente para continuar.',
+  DATABASE_UNAVAILABLE:
+    'Não foi possível salvar agora. O serviço está temporariamente indisponível.',
   SERVER_ERROR: 'Não foi possível salvar agora. Tente novamente.',
 }
 

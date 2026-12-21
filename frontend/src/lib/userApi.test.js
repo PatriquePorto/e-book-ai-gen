@@ -129,6 +129,24 @@ describe('changePassword', () => {
     })
   })
 
+  it('maps a database outage response', async () => {
+    globalThis.fetch = async () =>
+      jsonResponse(
+        {
+          success: false,
+          code: 'DATABASE_UNAVAILABLE',
+          msg: 'Database connection is not available.',
+        },
+        503,
+      )
+
+    await assert.rejects(() => updateProfile({ name: 'Ana' }), (error) => {
+      assert.equal(error.code, 'DATABASE_UNAVAILABLE')
+      assert.match(error.message, /temporariamente indisponível/i)
+      return true
+    })
+  })
+
   it('requires a session token before calling the API', async () => {
     stubStorage(null)
     let called = false

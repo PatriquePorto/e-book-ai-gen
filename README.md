@@ -399,8 +399,10 @@ e-book-gen/
 │   │   ├── ai.js                # retries, fallback, cooldown, errors
 │   │   ├── aiProvider.js        # presets and environment resolution
 │   │   └── db.js                # MongoDB connection
+│   ├── vercel.json              # Vercel Function duration and included views
 │   ├── middleware/
 │   │   ├── auth.js              # HS256 JWT
+│   │   ├── ensureDatabase.js    # lazy Atlas connection for serverless (Vercel)
 │   │   └── rateLimit.js         # in-memory sliding window
 │   ├── models/                  # User and Ebook
 │   ├── repositories/            # ebookRepository, userRepository (user-scoped)
@@ -414,6 +416,8 @@ e-book-gen/
 │   │   └── initDb.js            # collections and indexes
 │   └── app.js
 ├── frontend/
+│   ├── vercel.json              # Vercel Vite build and SPA rewrites
+│   ├── .env.example             # VITE_API_BASE_URL reference
 │   └── src/
 │       ├── components/          # app shell, auth, ebook reader/cards, landing, ui
 │       ├── data/                # theme palettes, styles, languages, templates
@@ -421,6 +425,9 @@ e-book-gen/
 │       ├── lib/                 # API clients, session, library, document, EPUB/ZIP, preferences, reader
 │       ├── pages/               # Landing, auth, Dashboard, Generate, Ebooks, Editor, Viewer, Export, Templates, Settings
 │       └── index.css            # Soft Indigo & Sage tokens, prose and Tailwind layers
+├── Dockerfile                   # multi-stage API and Nginx images
+├── docker-compose.yml           # API + web containers for a VPS
+├── nginx.conf                   # SPA fallback and /api proxy
 ├── docs/
 │   ├── banner.svg
 │   ├── LEVANTAMENTO-TECNICO.md  # technical study guide (PT-BR)
@@ -492,6 +499,56 @@ npm run ai:check
 
 The command prints provider, model, fallbacks, endpoint and key status, then makes a real call — including showing the provider switch when needed.
 
+### 4. Docker (VPS)
+
+The repository includes a multi-stage `Dockerfile` and `docker-compose.yml` that run the full stack as two containers:
+
+- **`api`** — Express backend on the internal port `3000`, built from `node:22-alpine` and running as the non-root `node` user.
+- **`web`** — Nginx serving the built React SPA and proxying `/api/*` to the backend (prefix stripped, timeouts raised for long generations).
+
+```bash
+# 1. Prepare the private runtime environment (never baked into the image)
+cp backend/.env.example backend/.env
+chmod 600 backend/.env
+# edit backend/.env with JWT_SECRET, Atlas DBURI/DB_NAME and the AI keys
+
+# 2. Build and start
+docker compose up -d --build
+
+# Check status and logs
+docker compose ps
+docker compose logs -f api
+```
+
+The app is available at `http://<server-ip>/` (change the public port with `WEB_PORT=8080 docker compose up -d`). There is **no MongoDB container**: the backend connects only to MongoDB Atlas through `DBURI`. The frontend is built with `VITE_API_BASE_URL=/api`; the API itself is not published to the host, only reached through Nginx.
+
+For production on a VPS, put a TLS reverse proxy (Caddy, Traefik or another Nginx) in front of port `80` (or bind Compose to `127.0.0.1` and proxy to it), and restrict the Atlas Network Access list to the server's IP.
+
+### 5. Vercel (two projects)
+
+Vercel does not build or run `Dockerfile` deployments. Deploy the API and the SPA as two Vercel projects connected to the same repository:
+
+**Project 1 — API (`backend`)**
+
+1. Import the repository, set **Root Directory** to `backend` and keep the detected Express framework preset.
+2. `app.js` exports the Express app and runs as one Vercel Function. `backend/vercel.json` sets `maxDuration: 300` and includes `views/**` in the function bundle.
+3. In **Settings → Environment Variables**, add the backend variables from `backend/.env.example` for Production and Preview (`JWT_SECRET`, `DBURI`, `DB_NAME`, AI keys, etc.). Never upload a `.env` file: `backend/.vercelignore` keeps env files out of the deployment.
+4. Deploy and confirm `https://<api-project>.vercel.app/health` returns `database: "connected"`.
+
+On Vercel, `bin/www` is not used. When `VERCEL=1` (set automatically by Vercel), `app.js` opens the Atlas connection lazily on the first request through `middleware/ensureDatabase.js`; concurrent requests share the connection, and an Atlas failure returns `503` with `code: "DATABASE_UNAVAILABLE"` so the next request can retry.
+
+**Project 2 — Frontend (`frontend`)**
+
+1. Import the same repository into a second Vercel project, set **Root Directory** to `frontend` and use the **Vite** framework preset (`frontend/vercel.json` sets `npm ci`, `npm run build` and output `dist`).
+2. Add `VITE_API_BASE_URL=https://<api-project>.vercel.app` in **Settings → Environment Variables** for Production and Preview before deploying. Vite inlines this value at build time, so redeploy after changing it (a trailing slash is normalized by `src/helper.js`).
+3. `frontend/vercel.json` rewrites client-side React Router routes to `/index.html` while serving hashed assets with long-lived immutable caching.
+
+Only `VITE_API_BASE_URL` belongs in the frontend project. Never add `JWT_SECRET`, `DBURI` or AI provider keys there, because `VITE_*` values are embedded in the public browser bundle.
+
+> **Duration limit:** e-book generation is sequential and can take several minutes for long books. Vercel Functions are capped at 300 seconds on Hobby (and default to 300 on Pro); requests that exceed the limit return `504`. Keep `backend/vercel.json` at `300` for Hobby, or raise `maxDuration` on Pro (up to `800`) when generating long e-books. For unrestricted generation time, use the Docker setup on a VPS.
+
+> **Atlas Network Access:** Vercel Functions use dynamic egress IPs by default. To keep the Atlas allowlist restrictive on Vercel, use Vercel Static IPs/Secure Compute and allow only those egress IPs in Atlas; otherwise prefer the fixed-IP VPS Docker setup for database network isolation.
+
 ---
 
 ## Environment variables
@@ -523,6 +580,8 @@ File: `backend/.env` (start from `.env.example`).
 
 \* At least one AI key is required. `AI_BASE_URL`, `AI_API_KEY`, `AI_MODEL`, `AI_APP_NAME`, `AI_SITE_URL` and `AI_REASONING` work as advanced overrides.
 
+Frontend build-time variable: `VITE_API_BASE_URL` (optional, defaults to `http://localhost:3000`; set by Docker to `/api` or on Vercel to `https://<api-project>.vercel.app`). See `frontend/.env.example`.
+
 ---
 
 ## Scripts
@@ -533,7 +592,7 @@ File: `backend/.env` (start from `.env.example`).
 |---|---|
 | `npm start` | Starts the API with the Express bootstrap. |
 | `npm run db:init` | Creates collections and syncs indexes. |
-| `npm test` | Runs the 123 tests with `node:test`. |
+| `npm test` | Runs the 127 tests with `node:test`. |
 | `npm run ai:check` | Diagnoses provider, key, fallbacks and real connectivity. |
 
 ### Frontend
@@ -543,7 +602,7 @@ File: `backend/.env` (start from `.env.example`).
 | `npm run dev` | Dev server with HMR. |
 | `npm run build` | Production build. |
 | `npm run preview` | Serves the build locally. |
-| `npm test` | Runs the 65 lib, export and validation tests. |
+| `npm test` | Runs the 68 lib, export and validation tests. |
 | `npm run lint` | Oxlint across the project. |
 | `npm run typecheck` | `tsc --noEmit` with `strict`. |
 
@@ -553,9 +612,9 @@ File: `backend/.env` (start from `.env.example`).
 
 | Layer | Tests | Behavior covered |
 |---|---:|---|
-| Backend | 123 | Auth, rate limit, repository, e-book routes and update, user profile/password/account deletion, Atlas-only DB config, generation, prompts, outline parser, provider, fallback, cooldown, timeouts and HTTP errors. |
-| Frontend | 65 | Form validation, generation client, error translation, library store, preferences, user profile/password/account deletion, EPUB/ZIP building, palettes and session. |
-| **Total** | **188** | All passing. |
+| Backend | 127 | Auth, rate limit, repository, e-book routes and update, user profile/password/account deletion, Atlas-only DB config, serverless DB guard, generation, prompts, outline parser, provider, fallback, cooldown, timeouts and HTTP errors. |
+| Frontend | 68 | Form validation, generation client, error translation, library store, preferences, user profile/password/account deletion, EPUB/ZIP building, palettes and session. |
+| **Total** | **195** | All passing. |
 
 ```bash
 # backend
@@ -592,7 +651,8 @@ The strategy relies on **injectable dependencies** (`createAuthMiddleware`, `cre
 - [ ] Cover upload and image library.
 - [ ] OAuth (Google/GitHub) and password recovery.
 - [ ] Per-plan quotas and billing.
-- [ ] Docker Compose + CI pipeline.
+- [x] Docker Compose (VPS) and Vercel deployment configuration.
+- [ ] CI pipeline.
 - [ ] Playwright E2E tests.
 - [ ] Extra code splitting for the main bundle (>500 kB) and performance analysis.
 - [ ] CORS allowlist and security headers in production.

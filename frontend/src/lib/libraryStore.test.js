@@ -222,6 +222,24 @@ describe('updateEbook', () => {
 })
 
 describe('library errors', () => {
+  it('reports a database outage in PT-BR', async () => {
+    globalThis.fetch = async () =>
+      jsonResponse(
+        {
+          success: false,
+          code: 'DATABASE_UNAVAILABLE',
+          msg: 'Database connection is not available.',
+        },
+        503,
+      )
+
+    await assert.rejects(() => listEbooks(), (error) => {
+      assert.equal(error.code, 'DATABASE_UNAVAILABLE')
+      assert.match(error.message, /temporariamente indisponível/i)
+      return true
+    })
+  })
+
   it('rejects with a friendly message when the session expired', async () => {
     globalThis.fetch = async () =>
       jsonResponse(

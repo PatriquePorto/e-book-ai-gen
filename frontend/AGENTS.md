@@ -28,7 +28,7 @@ React 19 SPA built with Vite 8. The public landing page is TypeScript with GSAP 
 ## Conventions
 
 - App, auth, and ebook screens are JSX and shared libs are `.js`; landing files and shared landing helpers are `.ts` or `.tsx` under strict TypeScript (`strict`, `noUnusedLocals`, `noUnusedParameters`).
-- The API base URL comes from `src/helper.js`, currently hardcoded to `http://localhost:3000`.
+- The API base URL comes from `src/helper.js`: `import.meta.env.VITE_API_BASE_URL` when set at build time (Docker passes `/api`; Vercel sets the deployed API URL), otherwise `http://localhost:3000` for local development and tests.
 - Protected routes render inside `RequireAuth`. The guard stores the intended path in router state so login can return there. Template links from the landing/signup carry the chosen theme through login state to `/generate?theme=<id>`.
 - User facing strings, toasts, and validation messages are PT-BR. Toasts use Sonner through `AppToaster` (bottom-right).
 - Icons come from `lucide-react`. Animations use GSAP or Framer Motion and respect reduced motion; prefer `transform` and `opacity`.

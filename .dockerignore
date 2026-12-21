@@ -1,0 +1,21 @@
+.git
+.gitignore
+.dockerignore
+Dockerfile
+docker-compose.yml
+
+# Never bake environment files into images
+**/.env
+**/.env.*
+!**/.env.example
+
+**/node_modules
+**/dist
+**/*.log
+.vscode
+.cursor
+.claude
+.agents
+docs
+README.md
+skills-lock.json

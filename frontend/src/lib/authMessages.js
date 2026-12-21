@@ -5,6 +5,8 @@ const messages = {
     'Preencha todos os campos para continuar.',
   'Error comparing passwords!':
     'Não foi possível verificar suas credenciais. Tente novamente.',
+  'Database connection is not available.':
+    'O serviço está temporariamente indisponível. Tente novamente em instantes.',
 }
 
 export function translateAuthMessage(message, fallback) {

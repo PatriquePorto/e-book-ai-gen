@@ -1,0 +1,28 @@
+services:
+  api:
+    build:
+      context: .
+      target: backend
+    image: ebookflow-api:latest
+    restart: unless-stopped
+    env_file:
+      - backend/.env
+    environment:
+      NODE_ENV: production
+      PORT: 3000
+    expose:
+      - "3000"
+
+  web:
+    build:
+      context: .
+      target: frontend
+      args:
+        VITE_API_BASE_URL: /api
+    image: ebookflow-web:latest
+    restart: unless-stopped
+    depends_on:
+      api:
+        condition: service_healthy
+    ports:
+      - "${WEB_PORT:-80}:80"

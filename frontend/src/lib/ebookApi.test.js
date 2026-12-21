@@ -146,6 +146,16 @@ describe('translateGenerationMessage', () => {
     )
   })
 
+  it('translates database outage codes', () => {
+    assert.match(
+      translateGenerationMessage(
+        'Database connection is not available.',
+        'DATABASE_UNAVAILABLE',
+      ),
+      /banco de dados está temporariamente indisponível/i,
+    )
+  })
+
   it('falls back for unknown or empty messages', () => {
     assert.equal(
       translateGenerationMessage('Provider exploded'),

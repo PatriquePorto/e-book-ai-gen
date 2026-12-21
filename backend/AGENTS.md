@@ -13,6 +13,7 @@ Express 4 API for E-bookFlow. It handles signup and login in `routes/index.js`, 
 | `routes/ebooks.js` | Authenticated CRUD: list, create, get by id, update title/html, delete, input validation, serialization |
 | `routes/users.js` | Authenticated `PATCH /users/me` (name, 2–80 chars), `PATCH /users/me/password` (bcrypt verification, new password 8–128) and `DELETE /users/me` (password check, deletes owned e-books + user, rate limited), mounted at `/users` |
 | `middleware/auth.js` | JWT HS256 verification, sets `req.user`, returns `{ success, code, msg }` |
+| `middleware/ensureDatabase.js` | On Vercel (`VERCEL=1`), lazily opens the Atlas connection on the first request, shares one attempt across concurrent requests and returns `503 DATABASE_UNAVAILABLE` when connection fails |
 | `middleware/rateLimit.js` | Per user or IP fixed window limiter in memory, sets `RateLimit-*` headers |
 | `repositories/ebookRepository.js`, `repositories/userRepository.js` | Every ebook query scoped by user id; user lookups/updates and account deletion; `deleteByUser` cascades ebooks when an account is removed |
 | `models/userModel.js`, `models/ebookModel.js` | Mongoose schemas. Password is `select: false` and stripped from JSON |
@@ -52,6 +53,7 @@ Express 4 API for E-bookFlow. It handles signup and login in `routes/index.js`, 
 
 - `routes/index.js` is mounted at `/` and holds all auth and generation routes; `routes/users.js` is mounted at `/users` and `routes/ebooks.js` at `/ebooks`.
 - `JWT_SECRET` is read at module load in `routes/index.js`. Tests use dependency factories with their own secret instead of real env values.
+- On Vercel, `bin/www` is bypassed and `app.js` is the function entrypoint; `VERCEL=1` (set by Vercel) enables `ensureDatabase.js`. `backend/vercel.json` sets `maxDuration: 300` and includes `views/**` in the bundle.
 - Rate limiting and model cooldowns live in memory, so they reset on restart and are not shared across instances.
 - Unknown API paths fall through to the EJS error view, not a JSON 404.
 - CORS is open (`app.use(cors())`). The frontend calls the URL in `frontend/src/helper.js`.

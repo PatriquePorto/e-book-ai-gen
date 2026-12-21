@@ -4,6 +4,9 @@ var path = require('path');
 require('dotenv').config({ path: path.join(__dirname, '.env') });
 var cookieParser = require('cookie-parser');
 var logger = require('morgan');
+var mongoose = require('mongoose');
+var connectDB = require('./config/db');
+var { createEnsureDatabase } = require('./middleware/ensureDatabase');
 
 let cors = require('cors');
 
@@ -24,6 +27,20 @@ app.use(cookieParser());
 app.use(express.static(path.join(__dirname, 'public')));
 
 app.use(cors());
+
+// On Vercel the Express app runs as a single function without bin/www, so the
+// Atlas connection is opened lazily on the first request.
+if (process.env.VERCEL) {
+  app.use(
+    createEnsureDatabase({
+      connectDb: connectDB,
+      isConnected: () => mongoose.connection.readyState === 1,
+      onError: (error) => {
+        console.error('[vercel] MongoDB connection failed:', error?.message);
+      },
+    }),
+  );
+}
 
 app.use('/', indexRouter);
 app.use('/users', usersRouter);

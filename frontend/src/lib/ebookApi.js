@@ -40,6 +40,8 @@ const GENERATION_CODES = {
   AI_PROVIDER_ERROR:
     'O provedor de IA está temporariamente indisponível. Tente novamente em instantes.',
   AI_NOT_CONFIGURED: 'O serviço de IA não está configurado no servidor.',
+  DATABASE_UNAVAILABLE:
+    'O banco de dados está temporariamente indisponível. Tente novamente em instantes.',
 }
 
 const FALLBACK_MESSAGE =
