@@ -16,7 +16,7 @@
     <img alt="JWT HS256" src="https://img.shields.io/badge/Auth-JWT_HS256-000000?logo=jsonwebtokens&logoColor=white" />
     <img alt="OpenRouter" src="https://img.shields.io/badge/AI-OpenRouter-8B5CF6" />
     <img alt="Gemini fallback" src="https://img.shields.io/badge/Fallback-Gemini-4285F4?logo=google&logoColor=white" />
-    <img alt="188 tests" src="https://img.shields.io/badge/Tests-188_passing-2C5247" />
+    <img alt="195 tests" src="https://img.shields.io/badge/Tests-195_passing-2C5247" />
   </p>
 
   <a href="#overview">Overview</a> · <a href="#interface">Interface</a> · <a href="#features">Features</a> · <a href="#tech-stack">Tech stack</a> · <a href="#architecture">Architecture</a> · <a href="#api">API</a> · <a href="#getting-started">Getting started</a>
@@ -85,7 +85,7 @@ Aliases `/create` and `/library` redirect to `/generate` and `/ebooks`.
 | **Resilient AI** | Cascading fallback across models and providers, cooldown for exhausted quotas, timeouts, retries and error codes translated into user-facing messages. |
 | **Secure by default** | bcrypt passwords, HS256 JWT, protected routes, every query filtered by `req.user.id`, input validation and AI-generated HTML sanitized to an editorial allowlist before reading, editing or exporting. |
 | **Product design** | Soft Indigo & Sage identity (Manrope, Inter, Literata, Instrument Serif), responsive sidebar shell, dashboard, 3-step generator wizard, library, templates gallery, reader, chapter editor, export and settings. |
-| **Testable engineering** | 188 automated tests, dependency injection in middleware, routes and the AI provider, plus unit tests for EPUB/ZIP building, preferences and user APIs. |
+| **Testable engineering** | 195 automated tests, dependency injection in middleware, routes and the AI provider, plus unit tests for EPUB/ZIP building, preferences and user APIs. |
 
 ---
 
@@ -148,8 +148,8 @@ Aliases `/create` and `/library` redirect to `/generate` and `/ebooks`.
 | **Google Gemini** | Cross-provider fallback through an OpenAI-compatible endpoint. | Continuity when the OpenRouter free quota runs out. |
 | **`nvidia/nemotron-3.5-super-vl:free`** | Default free model for long HTML chapters. | Fast, free and reasoning-capable; produces complete chapters without cost. |
 | **Nemotron Lightning + Gemini Flash-Lite** | Model and provider fallbacks. | Graceful degradation instead of errors. |
-| **`node:test`** | 123 backend tests. | Native, fast tests without an extra framework. |
-| **Frontend tests** | 65 tests for validation, API clients, library store, preferences, user profile/password/account deletion, EPUB/ZIP and palettes. | UI and error contracts covered. |
+| **`node:test`** | 127 backend tests. | Native, fast tests without an extra framework. |
+| **Frontend tests** | 68 tests for validation, API clients, library store, preferences, user profile/password/account deletion, EPUB/ZIP and palettes. | UI and error contracts covered. |
 
 ---
 
@@ -427,6 +427,7 @@ e-book-gen/
 │       └── index.css            # Soft Indigo & Sage tokens, prose and Tailwind layers
 ├── Dockerfile                   # multi-stage API and Nginx images
 ├── docker-compose.yml           # API + web containers for a VPS
+├── docker-compose.easypanel.yml # Compose stack for Easypanel (Traefik network/alias)
 ├── nginx.conf                   # SPA fallback and /api proxy
 ├── docs/
 │   ├── banner.svg
@@ -530,11 +531,14 @@ For production on a VPS, put a TLS reverse proxy (Caddy, Traefik or another Ngin
 
 Do not deploy this repository as an Easypanel **App**: the Dockerfile's default final stage is the Nginx frontend only, so the Express API is never started and `/api/*` returns `502`. Use an Easypanel **Compose** service instead:
 
-1. Create a service of type **Compose** in the project, using the Git source for this repository with build path `/` and file `docker-compose.easypanel.yml`.
-2. In **Environment**, paste the backend variables from `backend/.env.example` (`JWT_SECRET`, `DBURI`, `DB_NAME`, AI keys, etc.) with real values and enable **Create .env file**. The file is written to the repository root and injected into the `api` container; it is not baked into the images.
-3. Deploy, then add a domain in the Compose service pointing to internal service **`web`** on port **`80`** with HTTPS enabled.
-4. Remove the domain from (or stop) the old App service so only the Compose `web` container receives traffic.
-5. Test `https://<domain>/api/health`; it should return `database: "connected"`.
+1. Create a project named `ebook` and a **Compose** service named `compose` using the Git source for this repository, **Build Path** `/` and **Docker Compose File** `docker-compose.easypanel.yml`. The names matter: the compose file attaches `web` to the external `easypanel` network with the alias `ebook_compose_web`, matching Easypanel's `<project>_<service>_<internal-service>` target. Keep these names, or update the alias in `docker-compose.easypanel.yml` to match.
+2. In **Environment**, paste the backend variables from `backend/.env.example` (`JWT_SECRET`, `DBURI`, `DB_NAME`, AI keys, etc.) with real values and enable **Create `.env` file**. The file is written to the repository root and injected into the `api` container; it is not baked into the images.
+3. Deploy and check the internal stack before adding a domain: both `ebook_compose-api-1` and `ebook_compose-web-1` must be healthy, `ebook_compose-web-1` must be on `ebook_compose_default` and `easypanel`, and `docker exec ebook_compose-web-1 wget -qO- http://127.0.0.1/api/health` must return `database: "connected"`.
+4. In **Domains**, add the public hostname with **Internal Service** `web`, **Port** `80` and **Internal Protocol** `HTTP` (the public HTTPS certificate is terminated by Traefik with Let's Encrypt — do not select HTTPS for the internal `web:80` connection). Save and deploy.
+5. Confirm the generated Traefik route in `/etc/easypanel/traefik/config/main.yaml` points to `http://ebook_compose_web:80/` — not `ebook_compose_undefined` or `https://...:80`.
+6. Test `https://<domain>/api/health`; it should return `database: "connected"`.
+
+> **Troubleshooting:** if the domain returns Easypanel's "Service is not reachable" or "Service is not started" page, inspect the Traefik route and container networks as shown in steps 3 and 5. If the generated internal service name is `ebook_compose_undefined`, the domain's internal service was not saved as `web`; if it is `https://...:80`, the internal protocol is set to HTTPS instead of HTTP. Keep the Atlas Network Access list restricted to the VPS public IP and use a least-privilege database user.
 
 ### 5. Vercel (two projects)
 
@@ -663,7 +667,7 @@ The strategy relies on **injectable dependencies** (`createAuthMiddleware`, `cre
 - [ ] Cover upload and image library.
 - [ ] OAuth (Google/GitHub) and password recovery.
 - [ ] Per-plan quotas and billing.
-- [x] Docker Compose (VPS) and Vercel deployment configuration.
+- [x] Docker Compose (VPS), Easypanel and Vercel deployment configuration.
 - [ ] CI pipeline.
 - [ ] Playwright E2E tests.
 - [ ] Extra code splitting for the main bundle (>500 kB) and performance analysis.
